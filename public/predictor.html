@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+  <script>
+    (function(){
+      var isAuth = sessionStorage.getItem('mc_session_authenticated') === 'true' && localStorage.getItem('mc_token');
+      if (!isAuth) {
+        sessionStorage.setItem('mc_redirect_after_login', window.location.pathname + window.location.search);
+        window.location.replace('/index.html');
+      }
+    })();
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description"
+    content="Advanced College Predictor — Predict your engineering college options based on official historical JoSAA, CSAB, and UPTAC round-wise cutoffs.">
+  <title>MyCollegio</title>
+  <link rel="icon" type="image/png" href="/images/logo.png">
+  <link rel="shortcut icon" type="image/png" href="/images/logo.png">
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@400;500;600;700;800;900&display=swap"
+    rel="stylesheet">
+
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .pred-hero-header {
+      padding: 130px 0 40px;
+      text-align: center;
+      background: radial-gradient(circle at 50% 15%, rgba(247, 181, 25, 0.14) 0%, #F9F8F3 70%);
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ========== NAVBAR ========== -->
+  <nav class="navbar" id="navbar">
+    <div class="container">
+      <a href="/home.html" class="nav-logo">
+        <img src="/images/logo.png" alt="MyCollegio Logo" class="nav-logo-img">
+        <div class="brand-text-col">
+          <span class="brand-text"><span class="brand-my">My</span><span class="brand-collegio">Collegio</span></span>
+        </div>
+      </a>
+      <div class="nav-links">
+        <a href="/home.html">Home</a>
+        <a href="/counselling.html">Counselling</a>
+        <a href="/hackathons.html">Hackathons</a>
+        <a href="/mycollegio-ai" style="color: #F28C0F; font-weight: 800;">MyCollegio AI</a>
+        <a href="/senior-connect.html">Senior Connect</a>
+        <a href="/predictor.html" style="color: var(--primary); font-weight:700;">Predictor</a>
+      </div>
+      <div class="nav-cta" style="display: flex; gap: 10px;">
+        <button class="btn btn-secondary" onclick="toggleShortlistDrawer()"
+          style="padding: 8px 16px; font-size: 0.85rem;">
+          ⭐ Shortlist (<span id="shortlistBadgeCount">0</span>)
+        </button>
+        <a href="#predictorForm" class="btn btn-primary" style="padding: 8px 18px; font-size: 0.85rem;">Predict Now</a>
+      </div>
+      <button class="hamburger" id="hamburger" aria-label="Toggle navigation">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Mobile Navigation -->
+  <div class="mobile-nav" id="mobileNav">
+    <a href="/home.html">Home</a>
+    <a href="/counselling.html">Counselling Hub</a>
+    <a href="/hackathons.html">Hackathons</a>
+    <a href="/mycollegio-ai" style="color: #F28C0F; font-weight: 800;">MyCollegio AI</a>
+    <a href="/senior-connect.html">Senior Connect</a>
+    <a href="/predictor.html">Predictor</a>
+    <a href="/dashboard.html" style="color: var(--primary); font-weight: 700;">Student Dashboard</a>
+  </div>
+
+  <!-- ========== HERO HEADER ========== -->
+  <header class="pred-hero-header">
+    <div class="container">
+      <span class="section-label"><span class="dot"></span> MYCOLLEGIO Multi-Authority Engine</span>
+      <h1 class="section-title" style="margin-top: 12px;">
+        Advanced <span class="g">College Predictor</span>
+      </h1>
+      <p class="section-sub mx-auto" style="max-width: 760px;">
+        Compare your exam rank against hundreds of official, round-wise historical cutoffs across JoSAA, CSAB, and
+        UPTAC. Grouped into High, Moderate, Low, and Reach admission chances.
+      </p>
+
+      <!-- Sub Navigation Tabs -->
+      <div class="feature-tabs-wrap">
+        <button class="tab-btn active" id="tabBtn-predict" onclick="switchPredictorTab('predict')">
+          📈 College Predictor Form
+        </button>
+        <button class="tab-btn" id="tabBtn-results" onclick="switchPredictorTab('results')">
+          🏛️ Prediction Results
+        </button>
+        <button class="tab-btn" id="tabBtn-data" onclick="switchPredictorTab('data')">
+          📂 Admin Cutoff Data Management
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" style="padding-bottom: 90px;">
+
+    <!-- ========================================== -->
+    <!-- TAB 1: STUDENT INPUT FORM                  -->
+    <!-- ========================================== -->
+    <section id="tabContent-predict">
+      <div class="pred-card" style="max-width: 960px; margin: 0 auto; box-shadow: var(--shadow-glow);">
+        <form id="advancedPredictorForm" onsubmit="handlePredictorSubmit(event)">
+
+          <!-- Authority & Exam Row -->
+          <div style="display: flex; gap: 10px; margin-bottom: 24px; flex-wrap: wrap;">
+            <div style="flex: 1; min-width: 220px;">
+              <label
+                style="font-size: 0.78rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; display: block; margin-bottom: 6px;">
+                Entrance Examination
+              </label>
+              <select id="predExam" class="filter-control" onchange="onExamSelectionChange()">
+                <option value="jee-main" selected>JEE Main (B.Tech / B.E.)</option>
+                <option value="jee-advanced">JEE Advanced (IITs)</option>
+                <option value="neet-ug">NEET UG (MBBS / BDS / AIIMS)</option>
+                <option value="cuet-ug">CUET UG (Central Universities)</option>
+                <option value="uptac">UPTAC State Merit (B.Tech)</option>
+              </select>
+            </div>
+
+            <div style="flex: 1; min-width: 220px;">
+              <label
+                style="font-size: 0.78rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; display: block; margin-bottom: 6px;">
+                Counselling Authority
+              </label>
+              <select id="predAuthority" class="filter-control" onchange="updateDynamicExamFields()">
+                <option value="all">All Relevant Authorities</option>
+                <option value="JoSAA" selected>JoSAA (IITs, NITs, IIITs, GFTIs)</option>
+                <option value="CSAB">CSAB (NIT+ System Special Rounds)</option>
+                <option value="UPTAC">UPTAC / AKTU (State Govt &amp; Top Autonomous)</option>
+                <option value="JAC_DELHI">JAC Delhi (DTU, NSUT, IIIT-D)</option>
+                <option value="MCC">MCC (NEET 15% AIQ &amp; AIIMS)</option>
+                <option value="DGME_UP">UP DGME State Medical (85% Quota)</option>
+                <option value="DU_CSAS">Delhi University (CUET CSAS)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Rank, Score & Category Inputs -->
+          <div class="pred-form-grid" style="margin-bottom: 24px;">
+            <div class="form-field" id="predRankWrap">
+              <label for="predRank" id="predRankLabel">All India Rank (AIR)</label>
+              <input type="number" class="form-control" id="predRank" placeholder="e.g. 45000">
+              <span id="predRankHint" style="font-size: 0.72rem; color: var(--text-muted); margin-top: 4px; display: block;">Enter your Common Rank List (CRL)</span>
+            </div>
+
+            <div class="form-field" id="predScoreWrap" style="display: none;">
+              <label for="predScore" id="predScoreLabel">Normalized Exam Score / Marks</label>
+              <input type="number" step="0.1" class="form-control" id="predScore" placeholder="e.g. 680 or 760">
+              <span id="predScoreHint" style="font-size: 0.72rem; color: var(--text-muted); margin-top: 4px; display: block;">Exam marks or normalized score</span>
+            </div>
+
+            <div class="form-field" id="predPercentileWrap">
+              <label for="predPercentile">Percentile (Optional)</label>
+              <input type="text" class="form-control" id="predPercentile" placeholder="e.g. 96.8">
+              <span style="font-size: 0.72rem; color: var(--text-muted); margin-top: 4px; display: block;">NTA Score</span>
+            </div>
+
+            <div class="form-field">
+              <label for="predCategory">Counselling Category</label>
+              <select class="form-control" id="predCategory" required>
+                <option value="OPEN" selected>General / OPEN</option>
+                <option value="EWS">GEN-EWS</option>
+                <option value="OBC-NCL">OBC-NCL</option>
+                <option value="SC">SC (Scheduled Caste)</option>
+                <option value="ST">ST (Scheduled Tribe)</option>
+                <option value="PwD">PwD</option>
+              </select>
+            </div>
+
+            <div class="form-field" id="predGenderWrap">
+              <label for="predGender">Gender Seat Pool</label>
+              <select class="form-control" id="predGender">
+                <option value="Gender-Neutral" selected>Gender-Neutral</option>
+                <option value="Female-only">Female-Only (Supernumerary)</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label for="predHomeState">State of Domicile</label>
+              <select class="form-control" id="predHomeState">
+                <option value="Uttar Pradesh" selected>Uttar Pradesh</option>
+                <option value="Maharashtra">Maharashtra</option>
+                <option value="Delhi">Delhi</option>
+                <option value="West Bengal">West Bengal</option>
+                <option value="Rajasthan">Rajasthan</option>
+                <option value="Tamil Nadu">Tamil Nadu</option>
+                <option value="Karnataka">Karnataka</option>
+                <option value="Madhya Pradesh">Madhya Pradesh</option>
+                <option value="Bihar">Bihar</option>
+                <option value="Other">Other State</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label for="predQuota">Counselling Quota</label>
+              <select class="form-control" id="predQuota">
+                <option value="all" selected>Auto-Match (Home State &amp; All India)</option>
+                <option value="HS">Home State (HS) Only</option>
+                <option value="OS">Other State (OS) Only</option>
+                <option value="AI">All India (AI) Quota</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Preferred Course/Branch Multi-select Chips (Adapted dynamically by Exam) -->
+          <div style="margin-bottom: 24px;">
+            <label id="branchChipHeading"
+              style="font-size: 0.78rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; display: block;">
+              Preferred Engineering Branches (Click to toggle)
+            </label>
+            <div class="chip-container" id="branchChipContainer">
+              <div class="chip-item active" data-branch="CSE" onclick="toggleBranchChip(this)">Computer Science (CSE)</div>
+              <div class="chip-item active" data-branch="IT" onclick="toggleBranchChip(this)">Information Tech (IT)</div>
+              <div class="chip-item active" data-branch="AI_DS" onclick="toggleBranchChip(this)">AI &amp; Data Science</div>
+              <div class="chip-item active" data-branch="ECE" onclick="toggleBranchChip(this)">Electronics (ECE)</div>
+              <div class="chip-item" data-branch="EE" onclick="toggleBranchChip(this)">Electrical (EE)</div>
+              <div class="chip-item" data-branch="ME" onclick="toggleBranchChip(this)">Mechanical (ME)</div>
+              <div class="chip-item" data-branch="CE" onclick="toggleBranchChip(this)">Civil Engineering</div>
+              <div class="chip-item" data-branch="CHE" onclick="toggleBranchChip(this)">Chemical Engg</div>
+            </div>
+          </div>
+
+          <!-- College Type, Preferred State, Round & Historical Year -->
+          <div class="mc-grid-2" style="margin-bottom: 18px;">
+            <div>
+              <label
+                style="font-size: 0.78rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; display: block; margin-bottom: 6px;">
+                College Type Preference
+              </label>
+              <select id="predCollegeType" class="filter-control">
+                <option value="all" selected>All Institute Types</option>
+                <option value="IIT">IITs (Indian Institutes of Technology)</option>
+                <option value="NIT">NITs (National Institutes of Technology)</option>
+                <option value="IIIT">IIITs</option>
+                <option value="Govt">Government / AIIMS / State Govt</option>
+                <option value="Central">Central Universities</option>
+                <option value="Private">Private / Deemed</option>
+              </select>
+            </div>
+            <div>
+              <label
+                style="font-size: 0.78rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; display: block; margin-bottom: 6px;">
+                Preferred State (Optional)
+              </label>
+              <select id="predPreferredState" class="filter-control">
+                <option value="all" selected>All States (Pan India)</option>
+                <option value="Delhi">Delhi</option>
+                <option value="Uttar Pradesh">Uttar Pradesh</option>
+                <option value="Maharashtra">Maharashtra</option>
+                <option value="West Bengal">West Bengal</option>
+                <option value="Tamil Nadu">Tamil Nadu</option>
+                <option value="Karnataka">Karnataka</option>
+                <option value="Telangana">Telangana</option>
+                <option value="Uttarakhand">Uttarakhand</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Round, Academic Year & Preferred College Selection -->
+          <div class="mc-grid-2" style="margin-bottom: 18px;">
+            <div>
+              <label
+                style="font-size: 0.78rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; display: block; margin-bottom: 6px;">
+                Counselling Round
+              </label>
+              <select id="predRound" class="filter-control">
+                <option value="all" selected>All Rounds (Best Match)</option>
+                <option value="6">Round 6 (Final JoSAA)</option>
+                <option value="5">Round 5</option>
+                <option value="3">Round 3 (Main / Stray)</option>
+                <option value="2">Round 2</option>
+                <option value="1">Round 1 (Initial Cutoffs)</option>
+              </select>
+            </div>
+            <div>
+              <label
+                style="font-size: 0.78rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; display: block; margin-bottom: 6px;">
+                Historical Academic Year
+              </label>
+              <select id="predYear" class="filter-control">
+                <option value="all">Latest Multi-Year Best (2023–2026)</option>
+                <option value="2025" selected>2025 Historical Cutoffs</option>
+                <option value="2024">2024 Historical Cutoffs</option>
+                <option value="2023">2023 Historical Cutoffs</option>
+                <option value="2026">2026 Official Reference</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="margin-bottom: 24px;">
+            <label
+              style="font-size: 0.78rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; display: block; margin-bottom: 6px;">
+              Preferred College Filter (Optional)
+            </label>
+            <input type="text" id="predPreferredCollege" class="filter-control"
+              placeholder="e.g. NIT Trichy, IIIT Allahabad, IET Lucknow, KNIT...">
+          </div>
+
+          <!-- Official Admissions Disclaimer -->
+          <div
+            style="margin-bottom: 20px; font-size: 0.78rem; color: #CBD5E1; background: rgba(255,255,255,0.03); padding: 12px 16px; border-radius: 8px; border-left: 3px solid var(--primary);">
+            ℹ️ <strong>Legal & Accuracy Notice:</strong> Predictions are generated through statistical matching against
+            legitimate, verifiable counselling opening and closing rank archives. This engine is for guidance and does
+            not guarantee official admission.
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-predict-large" id="btnRunPrediction">
+            Run Advanced College Predictor →
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- TAB 2: PREDICTION RESULTS DASHBOARD        -->
+    <!-- ========================================== -->
+    <section id="tabContent-results" style="display: none;">
+      <!-- KPI Summary Banner -->
+      <div class="kpi-summary-strip" id="predictionKpiStrip">
+        <div class="kpi-box total">
+          <div class="kpi-val" id="kpiTotalMatches">0</div>
+          <div class="kpi-lbl">Total Matches</div>
+        </div>
+        <div class="kpi-box high">
+          <div class="kpi-val" id="kpiHighCount" style="color: #10B981;">0</div>
+          <div class="kpi-lbl">Safe Options</div>
+        </div>
+        <div class="kpi-box mod">
+          <div class="kpi-val" id="kpiModCount" style="color: #F59E0B;">0</div>
+          <div class="kpi-lbl">Target Options</div>
+        </div>
+        <div class="kpi-box low">
+          <div class="kpi-val" id="kpiLowCount" style="color: #38BDF8;">0</div>
+          <div class="kpi-lbl">Reach (Spot/Stretch)</div>
+        </div>
+        <div class="kpi-box reach">
+          <div class="kpi-val" id="kpiReachCount" style="color: #F43F5E;">0</div>
+          <div class="kpi-lbl">Far Reach</div>
+        </div>
+      </div>
+
+      <!-- Results Control Toolbar -->
+      <div
+        style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 24px;">
+        <!-- Filter Chips -->
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button class="chip-item active" onclick="filterResultsTier('all', this)">All Options</button>
+          <button class="chip-item" onclick="filterResultsTier('high', this)">Safe Options</button>
+          <button class="chip-item" onclick="filterResultsTier('mod', this)">Target Options</button>
+          <button class="chip-item" onclick="filterResultsTier('low', this)">Reach (Close)</button>
+          <button class="chip-item" onclick="filterResultsTier('reach', this)">Reach (Stretch)</button>
+        </div>
+
+        <!-- Actions: Export & Shortlist -->
+        <div style="display: flex; gap: 10px;">
+          <button class="btn btn-secondary" onclick="exportResultsCSV()" style="padding: 8px 16px; font-size: 0.85rem;">
+            📥 Download CSV
+          </button>
+          <button class="btn btn-primary" onclick="window.print()" style="padding: 8px 16px; font-size: 0.85rem;">
+            🖨️ Print Report
+          </button>
+        </div>
+      </div>
+
+      <!-- Results Feed -->
+      <div class="pred-results-container" id="predictionCardsFeed">
+        <!-- Cards rendered dynamically -->
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- TAB 3: ADMIN CUTOFF DATA MANAGEMENT        -->
+    <!-- ========================================== -->
+    <section id="tabContent-data" style="display: none;">
+      <div class="admin-card-wrap">
+        <div
+          style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-bottom: 24px;">
+          <div>
+            <h2 style="font-family: var(--font-heading); font-size: 1.5rem; color: #F4C27A;">
+              Historical Cutoff Database Administration
+            </h2>
+            <p style="color: var(--text-muted); font-size: 0.88rem; margin-top: 4px;">
+              Upload official CSV/Excel datasets, verify opening-closing records, and manage counselling authorities.
+            </p>
+          </div>
+          <div id="dataDbStatsBadge"
+            style="padding: 6px 14px; border-radius: var(--radius-pill); font-size: 0.82rem; font-weight: 700; background: rgba(16, 185, 129, 0.15); color: #10B981; border: 1px solid #10B981;">
+            Verified Cutoffs: Checking...
+          </div>
+        </div>
+
+        <!-- CSV Bulk Upload Card -->
+        <div
+          style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-subtle); border-radius: 14px; padding: 24px; margin-bottom: 30px;">
+          <h3 style="font-family: var(--font-heading); font-size: 1.2rem; color: #F4C27A; margin-bottom: 12px;">
+            📤 Bulk Import Official Cutoff CSV
+          </h3>
+          <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 16px;">
+            Upload official counselling allotment data. Validates college name, branch, quota, and closing ranks before
+            publishing.
+          </p>
+
+          <div
+            style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 16px;">
+            <div>
+              <label style="font-size: 0.78rem; color: var(--text-muted); display: block; margin-bottom: 4px;">Authority
+                Code</label>
+              <select id="csvUploadAuth" class="filter-control">
+                <option value="JoSAA">JoSAA</option>
+                <option value="CSAB">CSAB</option>
+                <option value="UPTAC">UPTAC</option>
+                <option value="AKTU">AKTU</option>
+                <option value="JAC_DELHI">JAC Delhi</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size: 0.78rem; color: var(--text-muted); display: block; margin-bottom: 4px;">Academic
+                Year</label>
+              <input type="number" id="csvUploadYear" class="filter-control" value="2024">
+            </div>
+            <div>
+              <label style="font-size: 0.78rem; color: var(--text-muted); display: block; margin-bottom: 4px;">Data
+                Source Citation</label>
+              <input type="text" id="csvUploadSource" class="filter-control"
+                placeholder="e.g. Official NIC Allotment Archive" value="Official JoSAA Round 6 Allotment">
+            </div>
+          </div>
+
+          <div style="margin-bottom: 16px;">
+            <label style="font-size: 0.78rem; color: var(--text-muted); display: block; margin-bottom: 6px;">
+              Paste CSV Records or Sample Rows (Columns: college_name, branch_code, branch_name, category, quota,
+              round_number, closing_rank)
+            </label>
+            <textarea id="csvDataInput" class="filter-control" rows="5"
+              placeholder="Institute of Engineering and Technology Lucknow,CSE,Computer Science and Engineering,OPEN,HS,3,34500&#10;Kamla Nehru Institute of Technology Sultanpur,IT,Information Technology,OPEN,HS,3,62000"></textarea>
+          </div>
+
+          <button class="btn btn-primary" onclick="handleCsvBulkImport()">
+            Validate & Bulk Import Dataset →
+          </button>
+        </div>
+
+        <!-- Recent Official Data Sources Table -->
+        <h3 style="font-family: var(--font-heading); font-size: 1.2rem; color: #F4C27A; margin-bottom: 14px;">
+          Active Official Cutoff Sources & Verification Audit
+        </h3>
+        <div style="overflow-x: auto;">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Authority</th>
+                <th>Year</th>
+                <th>Source Name</th>
+                <th>Status</th>
+                <th>Verification Date</th>
+              </tr>
+            </thead>
+            <tbody id="adminSourcesTbody">
+              <!-- Loaded dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================================================== -->
+  <!-- REALITY REVIEW VIDEO MODAL                           -->
+  <!-- ==================================================== -->
+  <div class="modal-overlay" id="reviewVideoModal">
+    <div class="booking-modal-box" style="max-width: 720px;">
+      <div class="booking-step-hdr">
+        <div>
+          <h3 id="videoModalCollegeTitle" style="color: #F4C27A; font-size: 1.35rem; font-family: var(--font-heading);">
+            Campus Reality Video
+          </h3>
+          <p style="color: var(--primary-light); font-size: 0.85rem;">Standardized student ground-truth reviews</p>
+        </div>
+        <button onclick="closeVideoModal()"
+          style="background: none; color: var(--text-muted); font-size: 1.3rem;">✕</button>
+      </div>
+
+      <!-- Video Preview Box -->
+      <div
+        style="background: #000; border-radius: 12px; overflow: hidden; margin-bottom: 20px; position: relative; aspect-ratio: 16/9; display: flex; align-items: center; justify-content: center;">
+        <img src="/images/insider_campus.jpg" id="videoModalPoster"
+          style="width: 100%; height: 100%; object-fit: cover; opacity: 0.7;">
+        <div style="position: absolute; text-align: center;">
+          <div
+            style="width: 68px; height: 68px; border-radius: 50%; background: var(--primary); color: #06132A; display: inline-flex; align-items: center; justify-content: center; font-size: 2rem; box-shadow: 0 0 30px rgba(245, 158, 11, 0.6); cursor: pointer;">
+            ▶
+          </div>
+          <div style="color: #F4C27A; font-weight: 700; margin-top: 10px; text-shadow: 0 2px 8px rgba(0,0,0,0.8);"
+            id="videoModalTopic">
+            Full Campus Reality Tour
+          </div>
+        </div>
+      </div>
+
+      <!-- Structured Topics Strip -->
+      <label
+        style="font-size: 0.78rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; display: block; margin-bottom: 8px;">
+        Explore Standardized Reality Segments:
+      </label>
+      <div
+        style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 20px;">
+        <button class="btn-action-pill active"
+          onclick="switchVideoTopic('Campus Tour', '/images/insider_campus.jpg')">🏛️ Campus Reality</button>
+        <button class="btn-action-pill"
+          onclick="switchVideoTopic('Placement Statistics', '/images/insider_placements.jpg')">💼 Placements
+          Truth</button>
+        <button class="btn-action-pill" onclick="switchVideoTopic('Labs & Equipment', '/images/insider_labs.jpg')">💻
+          Labs & Tech</button>
+        <button class="btn-action-pill"
+          onclick="switchVideoTopic('Hostel & Mess Life', '/images/insider_hostel.jpg')">🛏️ Hostel & Food</button>
+      </div>
+
+      <div style="display: flex; gap: 10px;">
+        <a href="/senior-connect.html" id="videoModalSeniorLink" class="btn btn-primary"
+          style="flex: 1; text-align: center;">
+          👥 Talk to Seniors from this College →
+        </a>
+        <button class="btn btn-secondary" onclick="closeVideoModal()" style="flex: 0.5;">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================================================== -->
+  <!-- SHORTLISTED COLLEGES DRAWER                          -->
+  <!-- ==================================================== -->
+  <div class="compare-drawer" id="shortlistDrawer">
+    <div class="compare-drawer-content">
+      <div>
+        <h4 style="color: #F4C27A; font-family: var(--font-heading); font-size: 1.15rem;">
+          ⭐ My Saved College Shortlist (<span id="shortlistDrawerCount">0</span>)
+        </h4>
+        <div class="compare-list-chips" id="shortlistItemsContainer" style="margin-top: 8px;">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+      <div style="display: flex; gap: 10px; align-items: center;">
+        <button class="btn btn-primary" onclick="exportShortlistCSV()" style="padding: 8px 16px; font-size: 0.85rem;">
+          Download List CSV
+        </button>
+        <button class="btn btn-secondary" onclick="toggleShortlistDrawer()"
+          style="padding: 8px 12px; font-size: 0.85rem;">
+          ✕ Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Historical Cutoff Comparison Modal -->
+  <div id="cutoffHistoryModal" style="display:none; position:fixed; inset:0; background:rgba(8,36,71,0.65); z-index:9999; align-items:center; justify-content:center; padding:18px;">
+    <div style="background:#FFFFFF; color:#082447; max-width:860px; width:100%; max-height:85vh; overflow-y:auto; border-radius:18px; padding:26px; box-shadow:0 20px 50px rgba(0,0,0,0.35);">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:14px;">
+        <div>
+          <h3 id="historyModalTitle" style="margin:0; font-size:1.35rem; color:#082447;">Multi-Year Historical Cutoff Comparison</h3>
+          <p id="historyModalMeta" style="margin:4px 0 0; font-size:0.85rem; color:#475569;"></p>
+        </div>
+        <button type="button" onclick="closeCutoffHistoryModal()" style="background:#EEF2F6; border:none; border-radius:999px; width:34px; height:34px; font-weight:800; cursor:pointer;">✕</button>
+      </div>
+      <div id="historyModalFeesBox" style="background:#FFF9EB; border:1px solid #FCE6A4; border-radius:12px; padding:12px 16px; margin-bottom:14px; font-size:0.84rem; color:#082447;"></div>
+      <div id="historyModalBody" style="overflow-x:auto;"></div>
+      <p style="margin:12px 0 0; font-size:0.76rem; color:#64748B;">Historical cutoffs are reference indicators published from past counselling rounds and do not guarantee future admission.</p>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <!-- ========== COMPREHENSIVE FOOTER ========== -->
+  <footer class="footer">
+    <div class="container">
+      
+      <!-- Top Proof Points Bar -->
+      <div class="footer-top-proof">
+        <div class="footer-proof-item">
+          <span class="footer-proof-icon">🏛️</span>
+          <div>500+ Verified Colleges &amp; Cutoffs</div>
+        </div>
+        <div class="footer-proof-item">
+          <span class="footer-proof-icon">📹</span>
+          <div>1000+ Ground Reality Videos</div>
+        </div>
+        <div class="footer-proof-item">
+          <span class="footer-proof-icon">🤝</span>
+          <div>1-on-1 Zoom Senior Mentorship</div>
+        </div>
+        <div class="footer-proof-item">
+          <span class="footer-proof-icon">🍯</span>
+          <div>Guide Students for Lifetime Success</div>
+        </div>
+      </div>
+
+      <!-- 5-Column Navigation Grid -->
+      <div class="footer-grid">
+        <!-- Brand Column -->
+        <div class="footer-brand">
+          <div class="footer-logo-wrap">
+            <img src="/images/logo.png" alt="MyCollegio Logo" class="footer-logo-img">
+            <span class="footer-brand-title"><span class="brand-my">My</span><span class="brand-collegio" style="color: #FFF9EB !important;">Collegio</span></span>
+          </div>
+          <div class="footer-tagline-text">Right College &bull; Real Guidance &bull; Brighter Future</div>
+          <p>Choose the right college, with someone who's already there. India's trusted student-to-student admission mentorship and cutoff intelligence platform.</p>
+          <div class="badge-honey" style="display:inline-block; margin-top:4px; font-size:0.8rem; width:fit-content;">#MyCollegio &bull; Guide Students for Lifetime Success</div>
+        </div>
+
+        <!-- Column 1: Guidance Hub -->
+        <div class="footer-col">
+          <h4>Guidance Hub</h4>
+          <ul>
+            <li><a href="/predictor.html">College Cutoff Predictor</a></li>
+            <li><a href="/senior-connect.html">1-on-1 Senior Mentorship</a></li>
+            <li><a href="/counselling.html">Counselling Roadmap &amp; Plans</a></li>
+            <li><a href="/dashboard.html">Choice Filling Preferences</a></li>
+            <li><a href="/dashboard.html">Document Reporting Vault</a></li>
+          </ul>
+        </div>
+
+        <!-- Column 2: Exams & Cutoffs -->
+        <div class="footer-col">
+          <h4>Exams &amp; Cutoffs</h4>
+          <ul>
+            <li><a href="/predictor.html">JoSAA Cutoffs (IIT, NIT, IIIT)</a></li>
+            <li><a href="/predictor.html">CSAB Special Round Trends</a></li>
+            <li><a href="/predictor.html">UPTAC / AKTU Engineering</a></li>
+            <li><a href="/predictor.html">JAC Delhi (DTU, NSUT, IIIT-D)</a></li>
+            <li><a href="/predictor.html">NEET UG Medical &amp; CUET Central</a></li>
+          </ul>
+        </div>
+
+        <!-- Column 3: Student Community -->
+        <div class="footer-col">
+          <h4>Student Network</h4>
+          <ul>
+            <li><a href="/hackathons.html">Smart India Hackathon (SIH 2026)</a></li>
+            <li><a href="/hackathons.html">Coding Contests &amp; Internships</a></li>
+            <li><a href="/senior-connect.html">Become a Senior Mentor</a></li>
+            <li><a href="/home.html#testimonials">Student Success Stories</a></li>
+            <li><a href="/home.html#faq">Admissions FAQ &amp; Doubts</a></li>
+          </ul>
+        </div>
+
+        <!-- Column 4: Platform & Support -->
+        <div class="footer-col">
+          <h4>Support &amp; Trust</h4>
+          <ul>
+            <li><a href="/dashboard.html">Student &amp; Senior Dashboard</a></li>
+            <li><a href="/admin.html">Admin Control Center</a></li>
+            <li><a href="/index.html">Centralized Portal Login</a></li>
+            <li><a href="/counselling.html">Counsellor Live Chat</a></li>
+            <li><a href="mailto:support@mycollegio.in">support@mycollegio.in</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Bottom Copyright & Credit Bar -->
+      <div class="footer-bottom">
+        <div>&copy; 2026 MyCollegio. All rights reserved. Right College &bull; Real Guidance &bull; Brighter Future.</div>
+        <div class="footer-bottom-links">
+          <a href="#">Privacy Policy</a>
+          <a href="#">Terms of Service</a>
+          <a href="#">Fair Guidance Policy</a>
+        </div>
+      </div>
+      <div class="footer-dev-credit">Developed by TechnoCat Arya</div>
+    </div>
+  </footer>
+
+  <!-- Master Predictor Client Script -->
+  <script>
+    (function () {
+      'use strict';
+
+      let currentPredictions = [];
+      let currentGrouped = {};
+      let savedColleges = [];
+      const getActiveEmail = () => (window.MyCollegioAuth ? (window.MyCollegioAuth.getUser()?.email || '') : '');
+
+      document.addEventListener('DOMContentLoaded', () => {
+        // Check URL params (e.g. if arriving with pre-filled college)
+        const urlParams = new URLSearchParams(window.location.search);
+        const colParam = urlParams.get('college');
+        if (colParam) {
+          const authEl = document.getElementById('predAuthority');
+          if (authEl) authEl.value = 'all';
+        }
+
+        loadSavedColleges();
+        loadCutoffDataStats();
+        onExamSelectionChange();
+      });
+
+      window.onExamSelectionChange = function () {
+        const exam = document.getElementById('predExam')?.value || 'jee-main';
+        const authSelect = document.getElementById('predAuthority');
+        const quotaSelect = document.getElementById('predQuota');
+        const chipContainer = document.getElementById('branchChipContainer');
+        const chipHeading = document.getElementById('branchChipHeading');
+        const genderWrap = document.getElementById('predGenderWrap');
+        const scoreWrap = document.getElementById('predScoreWrap');
+        const percWrap = document.getElementById('predPercentileWrap');
+        const rankLabel = document.getElementById('predRankLabel');
+        const rankHint = document.getElementById('predRankHint');
+        const rankInput = document.getElementById('predRank');
+
+        if (exam === 'neet-ug') {
+          if (authSelect) authSelect.value = 'MCC';
+          if (genderWrap) genderWrap.style.display = 'none';
+          if (percWrap) percWrap.style.display = 'none';
+          if (scoreWrap) {
+            scoreWrap.style.display = 'block';
+            document.getElementById('predScoreLabel').textContent = 'NEET Marks (Optional, out of 720)';
+            document.getElementById('predScoreHint').textContent = 'Used alongside or when AIR rank is entered';
+          }
+          if (rankLabel) rankLabel.textContent = 'NEET All India Rank (AIR)';
+          if (rankHint) rankHint.textContent = 'Enter your NEET UG All India Rank (or Marks)';
+          if (rankInput) rankInput.placeholder = 'e.g. 2100';
+          if (quotaSelect) {
+            quotaSelect.innerHTML = '<option value="all" selected>All Medical Quotas (AIQ 15% + State 85%)</option><option value="AIQ 15%">All India Quota (15% AIQ)</option><option value="Open Seat Quota">Open Seat Quota (AIIMS/Central)</option><option value="State Quota 85%">State Quota (85%)</option>';
+          }
+          if (chipHeading) chipHeading.textContent = 'Preferred Medical Courses (Click to toggle)';
+          if (chipContainer) {
+            chipContainer.innerHTML = '<div class="chip-item active" data-branch="MBBS" onclick="toggleBranchChip(this)">MBBS</div><div class="chip-item" data-branch="BDS" onclick="toggleBranchChip(this)">BDS (Dental)</div>';
+          }
+        } else if (exam === 'cuet-ug') {
+          if (authSelect) authSelect.value = 'DU_CSAS';
+          if (genderWrap) genderWrap.style.display = 'none';
+          if (percWrap) percWrap.style.display = 'block';
+          if (scoreWrap) {
+            scoreWrap.style.display = 'block';
+            document.getElementById('predScoreLabel').textContent = 'CUET Normalized Score (Out of 800)';
+            document.getElementById('predScoreHint').textContent = 'Primary metric for DU CSAS / Central Universities';
+          }
+          if (rankLabel) rankLabel.textContent = 'CUET Category Rank (Optional)';
+          if (rankHint) rankHint.textContent = 'Leave blank to predict via Normalized Score';
+          if (rankInput) rankInput.placeholder = 'e.g. 500 or leave blank';
+          if (quotaSelect) {
+            quotaSelect.innerHTML = '<option value="AI" selected>All India Central University Seat</option>';
+          }
+          if (chipHeading) chipHeading.textContent = 'Preferred University Programmes (Click to toggle)';
+          if (chipContainer) {
+            chipContainer.innerHTML = '<div class="chip-item active" data-branch="BCOM_H" onclick="toggleBranchChip(this)">B.Com (Hons)</div><div class="chip-item active" data-branch="BA_ECO" onclick="toggleBranchChip(this)">B.A. (Hons) Economics</div><div class="chip-item" data-branch="BSC_CS" onclick="toggleBranchChip(this)">B.Sc (Hons) CS</div>';
+          }
+        } else {
+          if (genderWrap) genderWrap.style.display = 'block';
+          if (percWrap) percWrap.style.display = 'block';
+          if (scoreWrap) scoreWrap.style.display = 'none';
+          if (rankLabel) rankLabel.textContent = 'All India Rank (AIR)';
+          if (rankHint) rankHint.textContent = 'Enter your Common Rank List (CRL)';
+          if (rankInput) rankInput.placeholder = 'e.g. 45000';
+          if (authSelect && (authSelect.value === 'MCC' || authSelect.value === 'DGME_UP' || authSelect.value === 'DU_CSAS')) {
+            authSelect.value = exam === 'uptac' ? 'UPTAC' : 'JoSAA';
+          }
+          if (chipHeading) chipHeading.textContent = 'Preferred Engineering Branches (Click to toggle)';
+          if (chipContainer) {
+            chipContainer.innerHTML = '<div class="chip-item active" data-branch="CSE" onclick="toggleBranchChip(this)">Computer Science (CSE)</div><div class="chip-item active" data-branch="IT" onclick="toggleBranchChip(this)">Information Tech (IT)</div><div class="chip-item active" data-branch="AI_DS" onclick="toggleBranchChip(this)">AI &amp; Data Science</div><div class="chip-item active" data-branch="ECE" onclick="toggleBranchChip(this)">Electronics (ECE)</div><div class="chip-item" data-branch="EE" onclick="toggleBranchChip(this)">Electrical (EE)</div><div class="chip-item" data-branch="ME" onclick="toggleBranchChip(this)">Mechanical (ME)</div><div class="chip-item" data-branch="CE" onclick="toggleBranchChip(this)">Civil Engineering</div>';
+          }
+          updateDynamicExamFields();
+        }
+      };
+
+      // Dynamic authority changes
+      window.updateDynamicExamFields = function () {
+        const exam = document.getElementById('predExam')?.value || 'jee-main';
+        if (exam === 'neet-ug' || exam === 'cuet-ug') return;
+        const auth = document.getElementById('predAuthority')?.value || 'all';
+        const quotaSelect = document.getElementById('predQuota');
+        if (!quotaSelect) return;
+
+        if (auth === 'UPTAC') {
+          quotaSelect.innerHTML = '<option value="all">All Quotas (HS + AI)</option><option value="HS" selected>Home State (Uttar Pradesh)</option><option value="AI">All India (Open to all states)</option>';
+        } else if (auth === 'JAC_DELHI') {
+          quotaSelect.innerHTML = '<option value="all" selected>All Quotas (Delhi + Outside Delhi)</option><option value="HS">Delhi Candidate (85% Quota)</option><option value="OS">Outside Delhi Candidate (15% Quota)</option>';
+        } else {
+          quotaSelect.innerHTML = '<option value="all" selected>All Quotas (AI + HS + OS)</option><option value="AI">All India (AI)</option><option value="HS">Home State (HS)</option><option value="OS">Other State (OS)</option>';
+        }
+      };
+
+      // Tab Switching
+      window.switchPredictorTab = function (tabName) {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        const btn = document.getElementById(`tabBtn-${tabName}`);
+        if (btn) btn.classList.add('active');
+
+        document.getElementById('tabContent-predict').style.display = tabName === 'predict' ? 'block' : 'none';
+        document.getElementById('tabContent-results').style.display = tabName === 'results' ? 'block' : 'none';
+        document.getElementById('tabContent-data').style.display = tabName === 'data' ? 'block' : 'none';
+      };
+
+      // Branch Multi-select Chip Toggle
+      window.toggleBranchChip = function (el) {
+        el.classList.toggle('active');
+      };
+
+      function getSelectedBranches() {
+        const activeChips = document.querySelectorAll('#branchChipContainer .chip-item.active');
+        const branches = [];
+        activeChips.forEach(c => branches.push(c.dataset.branch));
+        return branches.length > 0 ? branches : ['all'];
+      }
+
+      window.handlePredictorSubmit = function (e) {
+        e.preventDefault();
+        triggerPredictor();
+      };
+
+      async function triggerPredictor() {
+        const exam = document.getElementById('predExam').value;
+        const rawRank = document.getElementById('predRank').value.trim();
+        const rawScore = document.getElementById('predScore')?.value.trim() || '';
+        const rawPercentile = document.getElementById('predPercentile').value.trim();
+
+        const rank = parseInt(rawRank, 10) || 0;
+        const score = rawScore ? parseFloat(rawScore) : null;
+        const allowScoreOnly = (exam === 'cuet-ug' || exam === 'neet-ug') && score !== null && !isNaN(score) && score > 0;
+
+        if (!allowScoreOnly && (rank <= 0 || rank > 2500000)) {
+          alert('Please enter a valid Rank (1 - 2,500,000) or Exam Score.');
+          document.getElementById('predRank').focus();
+          return;
+        }
+
+        if (rawPercentile) {
+          const perc = parseFloat(rawPercentile);
+          if (isNaN(perc) || perc < 0 || perc > 100) {
+            alert('Percentile must be between 0 and 100.');
+            document.getElementById('predPercentile').focus();
+            return;
+          }
+        }
+
+        const btn = document.getElementById('btnRunPrediction');
+        btn.innerHTML = '⚡ Computing Multi-Year Historical Cutoffs...';
+        btn.style.pointerEvents = 'none';
+
+        const payload = {
+          authority: document.getElementById('predAuthority').value,
+          exam,
+          rank: rank || undefined,
+          score,
+          percentile: rawPercentile ? parseFloat(rawPercentile) : null,
+          category: document.getElementById('predCategory').value,
+          gender: document.getElementById('predGender')?.value || 'Gender-Neutral',
+          home_state: document.getElementById('predHomeState').value,
+          preferred_state: document.getElementById('predPreferredState')?.value || 'all',
+          college_type: document.getElementById('predCollegeType')?.value || 'all',
+          quota: document.getElementById('predQuota').value,
+          round: document.getElementById('predRound').value,
+          academic_year: document.getElementById('predYear').value,
+          preferred_college: document.getElementById('predPreferredCollege')?.value.trim() || '',
+          branches: getSelectedBranches()
+        };
+
+        try {
+          try {
+            sessionStorage.setItem('mc_last_predictor_inputs', JSON.stringify({
+              exam: payload.exam,
+              authority: payload.authority,
+              rank: payload.rank,
+              score: payload.score,
+              category: payload.category,
+              home_state: payload.home_state
+            }));
+          } catch (_) {}
+          const fetchFn = window.MyCollegioAuth ? window.MyCollegioAuth.authFetch.bind(window.MyCollegioAuth) : fetch;
+          const res = await fetchFn('/api/predictor/advanced', {
+            method: 'POST',
+            credentials: 'include',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json();
+
+          btn.innerHTML = 'Run Advanced College Predictor →';
+          btn.style.pointerEvents = '';
+
+          if (!res.ok) {
+            alert(data.error || 'Failed to generate prediction.');
+            return;
+          }
+
+          currentGrouped = data.results;
+          updateKpis(data.summary);
+          renderResultsList('all');
+          switchPredictorTab('results');
+        } catch (err) {
+          console.error(err);
+          btn.innerHTML = 'Run Advanced College Predictor →';
+          btn.style.pointerEvents = '';
+          alert('Network error while predicting cutoffs.');
+        }
+      }
+
+      function updateKpis(summary) {
+        document.getElementById('kpiTotalMatches').textContent = summary.totalMatches;
+        document.getElementById('kpiHighCount').textContent = summary.highCount;
+        document.getElementById('kpiModCount').textContent = summary.modCount;
+        document.getElementById('kpiLowCount').textContent = summary.lowCount;
+        document.getElementById('kpiReachCount').textContent = summary.reachCount;
+      }
+
+      window.filterResultsTier = function (tier, el) {
+        document.querySelectorAll('#tabContent-results .chip-item').forEach(c => c.classList.remove('active'));
+        el.classList.add('active');
+        renderResultsList(tier);
+      };
+
+      function renderResultsList(tier) {
+        const container = document.getElementById('predictionCardsFeed');
+        container.innerHTML = '';
+
+        let items = [];
+        if (tier === 'all') {
+          items = [
+            ...(currentGrouped.highChances || []),
+            ...(currentGrouped.moderateChances || []),
+            ...(currentGrouped.lowChances || []),
+            ...(currentGrouped.reachOptions || [])
+          ];
+        } else if (tier === 'high') {
+          items = currentGrouped.highChances || [];
+        } else if (tier === 'mod') {
+          items = currentGrouped.moderateChances || [];
+        } else if (tier === 'low') {
+          items = currentGrouped.lowChances || [];
+        } else if (tier === 'reach') {
+          items = currentGrouped.reachOptions || [];
+        }
+
+        if (items.length === 0) {
+          container.innerHTML = `
+        <div style="text-align: center; padding: 50px; background: var(--bg-card); border-radius: 16px; color: var(--text-muted);">
+          Insufficient historical data for a reliable prediction under these exact filters. Try expanding branch preferences, quota, or year.
+        </div>
+      `;
+          return;
+        }
+
+        items.forEach(c => {
+          const card = document.createElement('div');
+          card.className = 'pred-result-card';
+          const feesStr = c.annual_tuition_fees ? `₹${Number(c.annual_tuition_fees).toLocaleString()}/yr` : 'Official Portal';
+          const pkgStr = c.avg_package_lpa ? `Avg ₹${c.avg_package_lpa} LPA` : 'Not Published';
+          const prevCrText = c.prev_year_closing_rank ? `Prev Year CR: #${Number(c.prev_year_closing_rank).toLocaleString()}` : '';
+
+          card.innerHTML = `
+        <div class="pred-card-top-row">
+          <div class="college-main-info">
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap:wrap;">
+              <span class="chance-tag ${c.chance}">${c.predictionCategory || c.chanceLabel}</span>
+              <span class="source-stamp">🏛️ ${c.college_type || 'Public Institute'}</span>
+            </div>
+            <h3 style="margin-top: 8px;">${c.college_name}</h3>
+            <div class="college-branch-title">🎓 ${c.course_name || c.branch_name} (${c.branch_code})</div>
+            <div class="college-sub-meta">
+              📍 Location: ${c.location || c.college_state || 'Pan India'} &bull; NIRF: ${c.nirf_rank ? '#' + c.nirf_rank : 'Unranked'} &bull; Quota: <strong>${c.quota}</strong> &bull; Category: <strong>${c.category}</strong>
+            </div>
+            <div style="font-size:0.78rem; color:#CBD5E1; margin-top:6px;">
+              💡 ${c.explanation || ''}
+            </div>
+          </div>
+          <div style="text-align: right;">
+            <div style="font-size: 0.82rem; font-weight: 700; color: ${c.rankDifference >= 0 ? '#10B981' : '#F43F5E'};">
+              ${c.marginStatus}
+            </div>
+            <div style="font-size: 0.72rem; color: var(--text-muted); margin-top: 4px;">
+              ${c.round_name || ('Round ' + c.round_number)} (${c.academic_year}) ${prevCrText ? '&bull; ' + prevCrText : ''}
+            </div>
+            <div style="font-size: 0.72rem; color: #FDE68A; margin-top: 2px;">
+              Trend: ${c.multiYearTrend || c.yearTrend || 'Historical'}
+            </div>
+          </div>
+        </div>
+
+        <!-- Cutoff, Fee & Placement Metrics -->
+        <div class="cutoff-metric-strip">
+          <div>
+            <div class="metric-col-val" style="color: var(--primary-light);">${c.opening_rank ? '#' + c.opening_rank.toLocaleString() : 'N/A'}</div>
+            <div class="metric-col-lbl">Opening Rank</div>
+          </div>
+          <div>
+            <div class="metric-col-val" style="color: #F4C27A;">${c.closing_score && c.exam_code === 'CUET_UG' ? `${c.closing_score} Marks` : '#' + c.closing_rank.toLocaleString()}</div>
+            <div class="metric-col-lbl">${c.exam_code === 'CUET_UG' ? 'Closing Score' : 'Closing Rank'}</div>
+          </div>
+          <div>
+            <div class="metric-col-val" style="color: #38BDF8;">${feesStr}</div>
+            <div class="metric-col-lbl">Annual Tuition Fees</div>
+          </div>
+          <div>
+            <div class="metric-col-val" style="color: #10B981;">${pkgStr}</div>
+            <div class="metric-col-lbl">Placement Benchmark</div>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="pred-actions-strip">
+          <div class="pred-actions-left">
+            <button class="btn-action-pill" onclick="openCutoffHistoryModal('${String(c.college_name).replace(/'/g, "\\'")}', '${c.branch_code}', '${c.category}', '${c.quota}')">
+              📊 View Cutoff History
+            </button>
+            ${c.reviewVideoAvailable ? `<button class="btn-action-pill btn-watch-review" onclick="openVideoModal('${String(c.college_name).replace(/'/g, "\\'")}')">Watch Reality Review</button>` : ''}
+            <a href="/senior-connect.html?college=${encodeURIComponent(c.college_name)}" class="btn-action-pill btn-talk-senior">
+              Talk to Senior
+            </a>
+            <button class="btn-action-pill" onclick="saveToShortlist('${String(c.college_name).replace(/'/g, "\\'")}', '${String(c.branch_name).replace(/'/g, "\\'")}', '${c.chance}')">
+              Save to Shortlist
+            </button>
+          </div>
+          <div class="source-stamp">
+            Source: <a href="${c.source_url || '#'}" target="_blank" rel="noopener noreferrer" style="color: #60A5FA; text-decoration: underline;">${c.source_attribution || c.data_source || c.authority_code}</a>
+          </div>
+        </div>
+      `;
+          container.appendChild(card);
+        });
+      }
+
+      window.openCutoffHistoryModal = async function (collegeName, branchCode, category, quota) {
+        const modal = document.getElementById('cutoffHistoryModal');
+        const body = document.getElementById('historyModalBody');
+        const feesBox = document.getElementById('historyModalFeesBox');
+        document.getElementById('historyModalTitle').textContent = `${collegeName} — Historical Cutoff Trend`;
+        document.getElementById('historyModalMeta').textContent = `Branch/Course: ${branchCode} • Category: ${category} • Quota: ${quota}`;
+        body.innerHTML = '<div style="padding:18px; color:#64748B;">Loading multi-year round-wise history...</div>';
+        modal.style.display = 'flex';
+
+        try {
+          const params = new URLSearchParams({ college_name: collegeName, branch_code: branchCode });
+          const res = await fetch(`/api/predictor/history?${params.toString()}`);
+          const data = await res.json();
+          const f = data.fees;
+          const rk = data.rankings;
+          feesBox.innerHTML = `
+            <strong>Tuition Fees:</strong> ${f?.annual_tuition_fees ? '₹' + Number(f.annual_tuition_fees).toLocaleString() + '/yr' : 'Not available'} &bull;
+            <strong>Hostel Fees:</strong> ${f?.hostel_fees ? '₹' + Number(f.hostel_fees).toLocaleString() + '/yr' : 'Not available'} &bull;
+            <strong>NIRF Rank:</strong> ${rk?.nirf_rank ? '#' + rk.nirf_rank : 'Unranked'} &bull;
+            <strong>Placements:</strong> ${rk?.avg_package_lpa ? `Avg ₹${rk.avg_package_lpa} LPA (Max ₹${rk.highest_package_lpa || '-'} LPA)` : 'Not available'}
+          `;
+          if (!data.history || data.history.length === 0) {
+            body.innerHTML = '<div style="padding:18px; color:#64748B;">No additional historical years stored for this combination.</div>';
+            return;
+          }
+          body.innerHTML = `
+            <table style="width:100%; border-collapse:collapse; font-size:0.84rem; text-align:left;">
+              <thead>
+                <tr style="background:#EFF6FF; color:#082447;">
+                  <th style="padding:8px;">Year</th>
+                  <th style="padding:8px;">Board</th>
+                  <th style="padding:8px;">Round</th>
+                  <th style="padding:8px;">Category</th>
+                  <th style="padding:8px;">Quota</th>
+                  <th style="padding:8px;">Opening</th>
+                  <th style="padding:8px;">Closing Rank</th>
+                  <th style="padding:8px;">Score</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${data.history.map(h => `
+                  <tr style="border-bottom:1px solid #E2E8F0;">
+                    <td style="padding:8px; font-weight:700;">${h.academic_year}</td>
+                    <td style="padding:8px;">${h.authority_code}</td>
+                    <td style="padding:8px;">${h.round_name || ('Round ' + h.round_number)}</td>
+                    <td style="padding:8px;">${h.category}</td>
+                    <td style="padding:8px;">${h.quota}</td>
+                    <td style="padding:8px;">${h.opening_rank ? '#' + h.opening_rank.toLocaleString() : '-'}</td>
+                    <td style="padding:8px; font-weight:700; color:#0A74DA;">#${h.closing_rank.toLocaleString()}</td>
+                    <td style="padding:8px;">${h.closing_score ? h.closing_score : '-'}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          `;
+        } catch (err) {
+          body.innerHTML = '<div style="padding:18px; color:#DC2626;">Error loading cutoff history.</div>';
+        }
+      };
+
+      window.closeCutoffHistoryModal = function () {
+        document.getElementById('cutoffHistoryModal').style.display = 'none';
+      };
+
+      // Reality Video Modal
+      window.openVideoModal = function (collegeName) {
+        document.getElementById('videoModalCollegeTitle').textContent = `Reality Review of ${collegeName}`;
+        document.getElementById('videoModalSeniorLink').href = `/senior-connect.html?college=${encodeURIComponent(collegeName)}`;
+        document.getElementById('reviewVideoModal').classList.add('show');
+      };
+      window.closeVideoModal = function () {
+        document.getElementById('reviewVideoModal').classList.remove('show');
+      };
+      window.switchVideoTopic = function (topic, poster) {
+        document.getElementById('videoModalTopic').textContent = topic;
+        if (poster) document.getElementById('videoModalPoster').src = poster;
+      };
+
+      // Shortlist Drawer
+      window.toggleShortlistDrawer = function () {
+        document.getElementById('shortlistDrawer').classList.toggle('show');
+      };
+
+      window.saveToShortlist = async function (college, branch, chance) {
+        const email = getActiveEmail();
+        if (!email) {
+          alert('Please sign in at /index.html with your student account to save colleges to your shortlist.');
+          return;
+        }
+        try {
+          const fetchFn = window.MyCollegioAuth ? window.MyCollegioAuth.authFetch.bind(window.MyCollegioAuth) : fetch;
+          const res = await fetchFn('/api/colleges/saved', {
+            method: 'POST',
+            credentials: 'include',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              student_email: email,
+              college_name: college,
+              branch_name: branch,
+              chance_level: chance
+            })
+          });
+          loadSavedColleges();
+          toggleShortlistDrawer();
+        } catch (e) {
+          console.error(e);
+        }
+      };
+
+      async function loadSavedColleges() {
+        const email = getActiveEmail();
+        if (!email) {
+          document.getElementById('shortlistBadgeCount').textContent = '0';
+          document.getElementById('shortlistDrawerCount').textContent = '0';
+          const container = document.getElementById('shortlistItemsContainer');
+          if (container) container.innerHTML = '<span style="color:var(--text-muted);font-size:0.85rem">Sign in with your student account to sync and view your saved shortlist.</span>';
+          return;
+        }
+        try {
+          const res = await fetch(`/api/colleges/saved?email=${encodeURIComponent(email)}`);
+          const data = await res.json();
+          savedColleges = data.saved || [];
+
+          document.getElementById('shortlistBadgeCount').textContent = savedColleges.length;
+          document.getElementById('shortlistDrawerCount').textContent = savedColleges.length;
+
+          const container = document.getElementById('shortlistItemsContainer');
+          container.innerHTML = '';
+
+          if (savedColleges.length === 0) {
+            container.innerHTML = '<span style="color:var(--text-muted);font-size:0.85rem">No colleges saved yet. Click "Save to Shortlist" on any result card.</span>';
+            return;
+          }
+
+          savedColleges.forEach(s => {
+            const chip = document.createElement('div');
+            chip.className = 'compare-chip';
+            chip.innerHTML = `
+          <span>${s.college_name.split('(')[0]} (${s.branch_name})</span>
+          <button onclick="removeSavedCollege(${s.id})" style="background:none;color:#F43F5E;font-size:0.9rem;">✕</button>
+        `;
+            container.appendChild(chip);
+          });
+        } catch (e) {
+          console.error(e);
+        }
+      }
+
+      window.removeSavedCollege = async function (id) {
+        const fetchFn = window.MyCollegioAuth ? window.MyCollegioAuth.authFetch.bind(window.MyCollegioAuth) : fetch;
+        await fetchFn(`/api/colleges/saved/${id}`, { method: 'DELETE', credentials: 'include' });
+        loadSavedColleges();
+      };
+
+      // Export Results to CSV
+      window.exportResultsCSV = function () {
+        const items = [
+          ...(currentGrouped.highChances || []),
+          ...(currentGrouped.moderateChances || []),
+          ...(currentGrouped.lowChances || []),
+          ...(currentGrouped.reachOptions || [])
+        ];
+
+        if (items.length === 0) {
+          alert('No prediction results to export.');
+          return;
+        }
+
+        let csv = 'College Name,Branch,Category,Quota,Round,Opening Rank,Closing Rank,Chance Category,Data Source\n';
+        items.forEach(c => {
+          csv += `"${c.college_name}","${c.branch_name}","${c.category}","${c.quota}",${c.round_number},${c.opening_rank || ''},${c.closing_rank},"${c.chanceLabel}","${c.data_source}"\n`;
+        });
+
+        const blob = new Blob([csv], { type: 'text/csv' });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `MyCollegio_Prediction_Report_${new Date().toISOString().split('T')[0]}.csv`;
+        a.click();
+      };
+
+      window.exportShortlistCSV = function () {
+        if (savedColleges.length === 0) {
+          alert('No colleges shortlisted.');
+          return;
+        }
+
+        let csv = 'College Name,Branch,Chance Level,Saved At\n';
+        savedColleges.forEach(s => {
+          csv += `"${s.college_name}","${s.branch_name}","${s.chance_level}","${s.created_at}"\n`;
+        });
+
+        const blob = new Blob([csv], { type: 'text/csv' });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `MyCollegio_Choice_List.csv`;
+        a.click();
+      };
+
+      // Admin Cutoff Data Management
+      async function loadCutoffDataStats() {
+        try {
+          const res = await fetch('/api/admin/cutoffs/stats');
+          const data = await res.json();
+
+          document.getElementById('dataDbStatsBadge').textContent = `Verified Records: ${data.totalRecords || 0}`;
+
+          const tbody = document.getElementById('adminSourcesTbody');
+          tbody.innerHTML = '';
+          (data.recentSources || []).forEach(s => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+          <td><strong>${s.authority_code}</strong></td>
+          <td>${s.academic_year}</td>
+          <td>${s.source_name}</td>
+          <td><span class="status-pill confirmed">Verified</span></td>
+          <td>${s.created_at ? s.created_at.split('T')[0] : '2026-10-15'}</td>
+        `;
+            tbody.appendChild(tr);
+          });
+        } catch (e) {
+          console.error(e);
+        }
+      }
+
+      window.handleCsvBulkImport = async function () {
+        const raw = document.getElementById('csvDataInput').value.trim();
+        if (!raw) {
+          alert('Please paste CSV rows to import.');
+          return;
+        }
+
+        const lines = raw.split('\n');
+        const rows = [];
+        lines.forEach(l => {
+          const parts = l.split(',');
+          if (parts.length >= 4) {
+            rows.push({
+              college_name: parts[0]?.trim(),
+              branch_code: parts[1]?.trim() || 'CSE',
+              branch_name: parts[2]?.trim() || parts[0]?.trim(),
+              category: parts[3]?.trim() || 'OPEN',
+              quota: parts[4]?.trim() || 'HS',
+              round_number: parts[5]?.trim() || 1,
+              closing_rank: parts[6]?.trim() || parts[3]?.trim()
+            });
+          }
+        });
+
+        if (rows.length === 0) {
+          alert('Could not parse rows. Ensure comma-separated format.');
+          return;
+        }
+
+        try {
+          const fetchFn = window.MyCollegioAuth ? window.MyCollegioAuth.authFetch.bind(window.MyCollegioAuth) : fetch;
+          const res = await fetchFn('/api/admin/cutoffs/upload', {
+            method: 'POST',
+            credentials: 'include',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              authority_code: document.getElementById('csvUploadAuth').value,
+              academic_year: document.getElementById('csvUploadYear').value,
+              source_name: document.getElementById('csvUploadSource').value,
+              rows
+            })
+          });
+          const data = await res.json();
+          alert(data.message || 'Cutoffs imported!');
+          loadCutoffDataStats();
+          document.getElementById('csvDataInput').value = '';
+        } catch (e) {
+          console.error(e);
+        }
+      };
+
+    })();
+  </script>
+  <script src="/js/platform.js"></script>
+</body>
+
+</html>

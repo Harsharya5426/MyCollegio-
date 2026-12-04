@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "crons": [
+    {
+      "path": "/api/cron/sync-opportunities",
+      "schedule": "0 */12 * * *"
+    }
+  ]
+}

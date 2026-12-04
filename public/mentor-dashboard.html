@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+  <script>
+    (function(){
+      var isAuth = sessionStorage.getItem('mc_session_authenticated') === 'true' && localStorage.getItem('mc_token');
+      if (!isAuth) {
+        sessionStorage.setItem('mc_redirect_after_login', window.location.pathname + window.location.search);
+        window.location.replace('/index.html');
+      }
+    })();
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mentor Dashboard &bull; MyCollegio</title>
+  <link rel="icon" type="image/png" href="/images/logo.png">
+  <link rel="shortcut icon" type="image/png" href="/images/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800;900&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    body {
+      background: #F9F8F3 !important;
+      color: #082447 !important;
+      min-height: 100vh;
+    }
+
+    .dash-hero {
+      padding: 120px 0 35px;
+      background: radial-gradient(circle at 50% 10%, rgba(247, 181, 25, 0.12) 0%, #F9F8F3 70%);
+      border-bottom: 1px solid rgba(13, 59, 112, 0.12);
+    }
+
+    .role-toggle-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-top: 24px;
+      background: var(--pale-honey-light, #FFF9EB);
+      padding: 12px 20px;
+      border-radius: var(--radius-lg);
+      border: 1.5px solid var(--pale-honey-border, #FCE6A4);
+      box-shadow: 0 4px 14px var(--pale-honey-glow);
+    }
+
+    .role-pill-group {
+      display: flex;
+      gap: 8px;
+    }
+
+    .role-pill {
+      padding: 8px 18px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-subtle);
+      background: transparent;
+      color: var(--text-secondary);
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: default;
+    }
+
+    .role-pill.active {
+      background: var(--gradient-primary);
+      color: #06132A;
+      border-color: var(--primary);
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);
+    }
+
+    .user-badge-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    .user-avatar-mini {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 2px solid var(--primary);
+      object-fit: cover;
+    }
+
+    .dash-nav-tabs {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 28px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .dash-tab-btn {
+      padding: 12px 20px;
+      border-radius: var(--radius-md);
+      background: var(--pale-honey-light, #FFF9EB);
+      border: 1px solid var(--pale-honey-border, #FCE6A4);
+      color: var(--text-secondary);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dash-tab-btn:hover {
+      background: var(--pale-honey, #FFF3D1);
+      color: #082447;
+      border-color: #F7B519;
+    }
+
+    .dash-tab-btn.active {
+      background: var(--pale-honey, #FFF3D1);
+      border-color: var(--primary, #F7B519);
+      color: #082447;
+      font-weight: 700;
+      box-shadow: 0 4px 14px var(--pale-honey-glow);
+    }
+
+    .dash-grid-card {
+      background: var(--pale-honey-light, #FFF9EB);
+      border: 1.5px solid var(--pale-honey-border, #FCE6A4);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 8px 24px rgba(8, 36, 71, 0.05), 0 0 16px var(--pale-honey-glow);
+    }
+
+    .stat-counter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .stat-card-box {
+      background: var(--pale-honey-light, #FFF9EB);
+      border: 1.5px solid var(--pale-honey-border, #FCE6A4);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      transition: all 0.25s ease;
+    }
+
+    .stat-card-box:hover {
+      background: var(--pale-honey, #FFF3D1);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px var(--pale-honey-glow, rgba(247, 181, 25, 0.22));
+    }
+
+    .stat-card-icon {
+      font-size: 2.2rem;
+      line-height: 1;
+    }
+
+    .stat-card-val {
+      font-size: 1.5rem;
+      font-weight: 800;
+      font-family: var(--font-heading);
+      color: #082447;
+    }
+
+    .stat-card-label {
+      font-size: 0.8rem;
+      color: #0D3B70;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-weight: 600;
+    }
+
+    .session-item-card {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 20px;
+      align-items: center;
+      background: var(--pale-honey-light, #FFF9EB);
+      border: 1px solid var(--pale-honey-border, #FCE6A4);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      margin-bottom: 16px;
+      transition: all 0.2s;
+    }
+
+    .session-item-card:hover {
+      background: var(--pale-honey, #FFF3D1);
+      border-color: #F7B519;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px var(--pale-honey-glow);
+    }
+
+    .zoom-link-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #2D8CFF;
+      color: #FFFFFF;
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+
+    .zoom-link-pill:hover {
+      background: #1A73E8;
+      box-shadow: 0 4px 14px rgba(45, 140, 255, 0.4);
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .status-confirmed {
+      background: rgba(16, 185, 129, 0.15);
+      color: #10B981;
+      border: 1px solid #10B981;
+    }
+
+    @media (max-width: 768px) {
+      .session-item-card {
+        grid-template-columns: 1fr;
+        text-align: left;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ========== NAVBAR ========== -->
+  <nav class="navbar" id="navbar">
+    <div class="container">
+      <a href="/home.html" class="nav-logo">
+        <img src="/images/logo.png" alt="MyCollegio Logo" class="nav-logo-img">
+        <div class="brand-text-col">
+          <span class="brand-text"><span class="brand-my">My</span><span class="brand-collegio">Collegio</span></span>
+        </div>
+      </a>
+      <div class="nav-links">
+        <a href="/home.html">Home</a>
+        <a href="/counselling.html">Counselling</a>
+        <a href="/hackathons.html">Hackathons</a>
+        <a href="/mycollegio-ai" style="color: #F28C0F; font-weight: 800;">MyCollegio AI</a>
+        <a href="/senior-connect.html">Senior Connect</a>
+        <a href="/predictor.html">Predictor</a>
+      </div>
+      <div class="nav-cta" style="display: flex; gap: 10px;"></div>
+      <button class="hamburger" id="hamburger" aria-label="Toggle navigation">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Mobile Navigation Menu -->
+  <div class="mobile-nav" id="mobileNav">
+    <a href="/home.html">Home</a>
+    <a href="/counselling.html">Counselling Hub</a>
+    <a href="/hackathons.html">Hackathons &amp; Competitions</a>
+    <a href="/mycollegio-ai" style="color: #F28C0F; font-weight: 800;">MyCollegio AI</a>
+    <a href="/senior-connect.html">Senior Connect (Zoom)</a>
+    <a href="/predictor.html">College Predictor</a>
+    <a href="/mentor-dashboard" style="color: var(--primary); font-weight: 700;">Mentor Dashboard</a>
+  </div>
+
+  <!-- ========== DASHBOARD HEADER ========== -->
+  <header class="dash-hero">
+    <div class="container">
+      <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
+        <div>
+          <div class="hero-badge" style="display: inline-flex; align-items: center; gap: 8px; margin-bottom: 10px;">
+            <span class="pulse-dot"></span> Verified Mentor Workspace
+          </div>
+          <h1 class="section-title" style="margin: 0; font-size: 2.2rem; text-align: left;">
+            MyCollegio <span class="g">Mentor Dashboard</span>
+          </h1>
+          <p style="color: var(--text-secondary); margin-top: 6px; font-size: 0.95rem;">
+            Manage your assigned students, upcoming 1-on-1 consultations, availability schedule, and campus reporting assistance.
+          </p>
+        </div>
+
+        <!-- Quick Profile Indicator -->
+        <div class="user-badge-meta"
+          style="background: var(--pale-honey, #FFF3D1); padding: 8px 18px; border-radius: var(--radius-pill); border: 1.5px solid var(--pale-honey-border, #FCE6A4); box-shadow: 0 4px 14px var(--pale-honey-glow);">
+          <img src="/images/mentor_hero.jpg" alt="Mentor Profile" class="user-avatar-mini" id="dashUserAvatar">
+          <div>
+            <div style="font-weight: 700; color: #082447;" id="dashUserName">Verified Mentor</div>
+            <div style="font-size: 0.78rem; color: #0D3B70; font-weight: 600;" id="dashUserEmail">Active Mentor Session</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="role-toggle-bar" style="justify-content:space-between;">
+        <div class="role-pill-group">
+          <span class="role-pill active" id="activeRoleBadge">🎓 Mentor Dashboard</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+          <span style="font-size: 0.85rem; color: var(--text-muted);" id="activeRoleDesc">Verified Mentor Portal</span>
+          <button type="button" onclick="window.MyCollegioAuth && window.MyCollegioAuth.logout()" class="btn btn-secondary" style="padding:6px 14px; font-size:0.8rem;">Logout</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========== MENTOR DASHBOARD CONTENT ========== -->
+  <main class="container" style="padding: 40px 24px 90px;">
+    <div id="viewSenior">
+      <!-- Senior Profile Top Banner -->
+      <div class="dash-grid-card"
+        style="background: linear-gradient(135deg, #FFFFFF 0%, #FFF9EB 100%); border: 1.5px solid #FCE6A4;">
+        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 20px;">
+          <div style="display: flex; align-items: center; gap: 20px;">
+            <img src="/images/mentor_hero.jpg" alt="Mentor Profile" id="mentorBannerAvatar"
+              style="width: 80px; height: 80px; border-radius: 50%; border: 3px solid var(--primary); object-fit: cover; box-shadow: none !important; filter: none !important;">
+            <div>
+              <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                <h2 id="mentorBannerName" style="font-size: 1.6rem; color: #082447; margin: 0; font-family: var(--font-heading);">Mentor Profile</h2>
+                <span class="status-badge status-confirmed" id="mentorBannerBadge">✓ Verified Mentor</span>
+                <span id="mentorBannerCode" style="background:#EFF6FF; color:#1E40AF; border:1px solid #BFDBFE; padding:4px 10px; border-radius:999px; font-family:monospace; font-weight:800; font-size:0.82rem;">MC-MNT-PENDING</span>
+              </div>
+              <p id="mentorBannerOrg" style="color: #0D3B70; margin: 4px 0; font-weight: 600;">
+                MyCollegio Senior Mentorship Panel
+              </p>
+              <p id="mentorBannerStats" style="color: #475569; font-size: 0.85rem; margin: 0;">
+                Guide Students with Verified Campus &amp; Admission Mentorship
+              </p>
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 10px;">
+            <button class="btn btn-secondary" onclick="openAvailabilityModal()" style="font-size: 0.85rem;">
+              📅 Set Availability Slots
+            </button>
+            <a href="/senior-connect.html" class="btn btn-primary" style="font-size: 0.85rem;">
+              View Public Profile
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Assigned Students & Enrollment IDs -->
+      <div class="dash-grid-card" id="mentorAssignedStudentsCard" style="background:#FFFFFF; border:1px solid #E2E8F0; margin-bottom:24px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+          <div>
+            <h3 style="font-size:1.25rem; color:#082447; margin:0; font-family:var(--font-heading);">Assigned Students &amp; Enrollment IDs</h3>
+            <p style="color:#475569; font-size:0.85rem; margin:4px 0 0 0;">Students directly paired with your Mentor ID for academic &amp; admission guidance.</p>
+          </div>
+          <span id="mentorAssignedCountBadge" style="background:#FFF3D1; color:#92400E; border:1px solid #FCE6A4; padding:5px 12px; border-radius:999px; font-weight:700; font-size:0.82rem;">0 Assigned</span>
+        </div>
+        <div id="mentorAssignedStudentsList" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:12px;">
+          <div style="color:#64748B; font-size:0.88rem;">Loading assigned students...</div>
+        </div>
+      </div>
+
+      <!-- Senior Tabs -->
+      <div class="dash-nav-tabs">
+        <button class="dash-tab-btn active" onclick="switchSeniorTab('upcomingConsultations', this)">
+          🎥 Upcoming Student Consultations
+        </button>
+        <button class="dash-tab-btn" onclick="switchSeniorTab('assignedReporting', this)">
+          🤝 Assigned Campus Reporting Tasks
+        </button>
+        <button class="dash-tab-btn" onclick="switchSeniorTab('mentorStats', this)">
+          📊 Mentor Stats &amp; Earnings
+        </button>
+      </div>
+
+      <!-- SENIOR TAB 1: UPCOMING SESSIONS -->
+      <div id="tabUpcomingConsultations" class="senior-tab-content">
+        <div class="dash-grid-card">
+          <h3 style="font-size: 1.3rem; color: #082447; margin-bottom: 16px; font-family: var(--font-heading);">
+            Scheduled 1-on-1 Student Guidance Meetings
+          </h3>
+          <div id="seniorBookingsList">
+            <div style="text-align: center; padding: 24px; color: var(--text-muted);">
+              Loading your student guidance bookings...
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SENIOR TAB 2: ASSIGNED REPORTING -->
+      <div id="tabAssignedReporting" class="senior-tab-content" style="display: none;">
+        <div class="dash-grid-card">
+          <h3 style="font-size: 1.3rem; color: #082447; margin-bottom: 16px; font-family: var(--font-heading);">
+            Physical Reporting Students Assigned to Your Campus
+          </h3>
+          <div id="seniorReportingList">
+            <div style="text-align: center; padding: 24px; color: var(--text-muted);">Loading reporting tasks...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SENIOR TAB 3: MENTOR STATS -->
+      <div id="tabMentorStats" class="senior-tab-content" style="display: none;">
+        <div class="dash-grid-card">
+          <div class="stat-counter-grid">
+            <div class="stat-card-box">
+              <div class="stat-card-icon">💰</div>
+              <div>
+                <div class="stat-card-val" id="mentorStatEarnings">₹0</div>
+                <div class="stat-card-label">Session Payouts</div>
+              </div>
+            </div>
+            <div class="stat-card-box">
+              <div class="stat-card-icon">🧑‍🎓</div>
+              <div>
+                <div class="stat-card-val" id="mentorStatAssignedCount">0</div>
+                <div class="stat-card-label">Assigned Students</div>
+              </div>
+            </div>
+            <div class="stat-card-box">
+              <div class="stat-card-icon">👥</div>
+              <div>
+                <div class="stat-card-val" id="mentorStatCompletedSessions">0</div>
+                <div class="stat-card-label">Sessions Completed</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="background: #FFFFFF; padding: 20px; border-radius: var(--radius-md); border: 1px solid #E2E8F0;">
+            <h4 style="color: #082447; margin-bottom: 8px;">Mentor Payout Policy</h4>
+            <p style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.6; margin: 0;">
+              Consultation payouts are processed directly to your registered UPI ID every Sunday. For each ₹99 session
+              completed, mentors receive 85% directly, with 15% contributing to platform Zoom and cloud infrastructure.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ========== AVAILABILITY MODAL FOR MENTORS ========== -->
+  <div id="availabilityModal"
+    style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 9999; align-items: center; justify-content: center; padding: 20px;">
+    <div
+      style="background: var(--navy-card); border: 1px solid var(--border-glow); border-radius: var(--radius-lg); max-width: 500px; width: 100%; padding: 28px; box-shadow: 0 15px 40px rgba(0,0,0,0.6);">
+      <h3 style="color: #082447; font-family: var(--font-heading); margin-bottom: 8px;">Add Available Slots</h3>
+      <p style="color: var(--text-secondary); font-size: 0.88rem; margin-bottom: 20px;">
+        Set your available consultation dates and timings for junior aspirants.
+      </p>
+
+      <form id="availForm" onsubmit="saveAvailabilitySlots(event)">
+        <div style="margin-bottom: 16px;">
+          <label style="display: block; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 6px;">Date</label>
+          <input type="date" id="availDate" class="form-control" required style="width: 100%;">
+        </div>
+
+        <div style="margin-bottom: 16px;">
+          <label style="display: block; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 6px;">Time Slot</label>
+          <select id="availTime" class="form-control" style="width: 100%;" required>
+            <option value="10:00 AM">10:00 AM - 10:30 AM</option>
+            <option value="11:30 AM">11:30 AM - 12:00 PM</option>
+            <option value="03:00 PM">03:00 PM - 03:30 PM</option>
+            <option value="05:00 PM">05:00 PM - 05:30 PM</option>
+            <option value="06:30 PM">06:30 PM - 07:00 PM</option>
+            <option value="08:00 PM">08:00 PM - 08:30 PM</option>
+          </select>
+        </div>
+
+        <div style="display: flex; gap: 10px; justify-content: flex-end;">
+          <button type="button" class="btn btn-secondary" onclick="closeAvailabilityModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btnSaveAvail">Publish Slot</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========== FOOTER ========== -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <div>&copy; 2026 MyCollegio. All rights reserved. Right College &bull; Real Guidance &bull; Brighter Future.</div>
+        <div class="footer-bottom-links">
+          <a href="/home.html">Home</a>
+          <a href="/counselling.html">Counselling</a>
+          <a href="mailto:support@mycollegio.in">support@mycollegio.in</a>
+        </div>
+      </div>
+      <div class="footer-dev-credit">Developed by TechnoCat Arya</div>
+    </div>
+  </footer>
+
+  <script>
+    function getStoredAuthUser() {
+      if (typeof window.MyCollegioAuth !== 'undefined' && window.MyCollegioAuth.getUser) {
+        const u = window.MyCollegioAuth.getUser();
+        if (u) return u;
+      }
+      try {
+        return JSON.parse(localStorage.getItem('mc_user') || 'null');
+      } catch {
+        return null;
+      }
+    }
+    const activeUser = getStoredAuthUser();
+    const seniorId = (activeUser && (activeUser.senior_id || activeUser.id)) || 9;
+    let liveDashboardIdentity = null;
+
+    function getCookieValue(name) {
+      const m = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
+      return m ? decodeURIComponent(m[1]) : '';
+    }
+
+    function getDashAuthHeaders(withJson = false) {
+      const headers = {};
+      const tok = localStorage.getItem('mc_token');
+      if (tok) headers['Authorization'] = `Bearer ${tok}`;
+      const csrf = getCookieValue('mc_csrf');
+      if (csrf) headers['X-CSRF-Token'] = csrf;
+      if (withJson) headers['Content-Type'] = 'application/json';
+      return headers;
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!activeUser) {
+        window.location.replace('/index.html?authRequired=1');
+        return;
+      }
+      const role = activeUser.role || 'student';
+      if (role === 'student') {
+        window.location.replace('/student-dashboard');
+        return;
+      }
+      if (['admin', 'super_admin', 'counselling_admin', 'hackathon_admin', 'mentorship_admin'].includes(role)) {
+        window.location.replace('/admin-dashboard');
+        return;
+      }
+      if (role === 'senior' && activeUser.approval_status && activeUser.approval_status !== 'approved') {
+        window.location.replace('/mentor-pending.html');
+        return;
+      }
+
+      const mentorDisplayName = activeUser.name || 'Verified Mentor';
+      const mentorDisplayCode = activeUser.mentor_id || '';
+      document.getElementById('dashUserName').innerText = mentorDisplayCode ? `${mentorDisplayName} (${mentorDisplayCode})` : mentorDisplayName;
+      document.getElementById('dashUserEmail').innerText = activeUser.email || 'Active Mentor Session';
+      document.getElementById('dashUserAvatar').src = activeUser.avatar_url || '/images/mentor_hero.jpg';
+
+      const tomorrow = new Date();
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      const dateInput = document.getElementById('availDate');
+      if (dateInput) dateInput.value = tomorrow.toISOString().split('T')[0];
+
+      loadMentorIdentity();
+      loadSeniorData();
+    });
+
+    async function loadMentorIdentity() {
+      try {
+        const res = await fetch('/api/auth/me', {
+          credentials: 'include',
+          headers: getDashAuthHeaders()
+        });
+        if (res.status === 401) {
+          window.location.replace('/index.html?authRequired=1');
+          return;
+        }
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data.success || !data.user) return;
+
+        localStorage.setItem('mc_user', JSON.stringify(data.user));
+        if (data.user.role !== 'senior') {
+          window.location.replace('/student-dashboard');
+          return;
+        }
+        if (data.user.approval_status && data.user.approval_status !== 'approved') {
+          window.location.replace('/mentor-pending.html');
+          return;
+        }
+
+        liveDashboardIdentity = data.identity || null;
+        if (liveDashboardIdentity) {
+          const mentorName = liveDashboardIdentity.mentorName || data.user.name || 'Mentor Profile';
+          const mentorCode = liveDashboardIdentity.mentorId || data.user.mentor_id || 'MC-MNT';
+          document.getElementById('dashUserName').innerText = `${mentorName} (${mentorCode})`;
+          document.getElementById('dashUserEmail').innerText = data.user.email || '';
+
+          const bName = document.getElementById('mentorBannerName');
+          const bCode = document.getElementById('mentorBannerCode');
+          const bOrg = document.getElementById('mentorBannerOrg');
+          const bStats = document.getElementById('mentorBannerStats');
+          if (bName) bName.textContent = mentorName;
+          if (bCode) bCode.textContent = mentorCode;
+          if (bOrg) bOrg.textContent = [liveDashboardIdentity.organization, liveDashboardIdentity.department].filter(Boolean).join(' • ') || 'MyCollegio Verified Mentor';
+          if (bStats) bStats.textContent = [liveDashboardIdentity.expertise ? `Expertise: ${liveDashboardIdentity.expertise}` : '', liveDashboardIdentity.qualification || ''].filter(Boolean).join(' • ') || 'Verified Campus Mentor';
+
+          const assigned = liveDashboardIdentity.assignedStudents || [];
+          renderAssignedStudentsList(assigned);
+          const statAssigned = document.getElementById('mentorStatAssignedCount');
+          if (statAssigned) statAssigned.textContent = String(assigned.length);
+        }
+      } catch (err) {
+        console.warn('Could not refresh mentor identity:', err);
+      }
+    }
+
+    function renderAssignedStudentsList(students) {
+      const container = document.getElementById('mentorAssignedStudentsList');
+      const countBadge = document.getElementById('mentorAssignedCountBadge');
+      if (countBadge) countBadge.textContent = `${students.length} Assigned`;
+      if (!container) return;
+
+      if (!students.length) {
+        container.innerHTML = '<div style="grid-column:1/-1; padding:16px; background:#F8FAFC; border:1px dashed #CBD5E1; border-radius:10px; color:#475569; font-size:0.88rem;">No students are currently paired with your Mentor ID. Once an administrator assigns students or students connect with you, their names and Enrollment IDs will appear here.</div>';
+        return;
+      }
+
+      container.innerHTML = students.map(st => `
+        <div style="background:#FFF9EB; border:1px solid #FCE6A4; border-radius:12px; padding:14px;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:6px;">
+            <strong style="color:#082447; font-size:0.98rem;">${escapeHtml(st.studentName || st.name || 'Student')}</strong>
+            <span style="background:#EFF6FF; color:#1E40AF; border:1px solid #BFDBFE; padding:2px 8px; border-radius:999px; font-family:monospace; font-size:0.74rem; font-weight:700;">${escapeHtml(st.studentId || 'MC-STU')}</span>
+          </div>
+          <div style="font-size:0.8rem; color:#475569; margin-bottom:4px;">📧 ${escapeHtml(st.email || 'Registered Student')}</div>
+          <div style="font-size:0.8rem; color:#92400E; font-weight:600;">🎯 Dream College: ${escapeHtml(st.dreamCollege || 'Not Specified')}</div>
+        </div>
+      `).join('');
+    }
+
+    function switchSeniorTab(tabId, btn) {
+      document.querySelectorAll('#viewSenior .dash-tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('#viewSenior .senior-tab-content').forEach(c => c.style.display = 'none');
+
+      if (btn) btn.classList.add('active');
+      const target = document.getElementById('tab' + tabId.charAt(0).toUpperCase() + tabId.slice(1));
+      if (target) target.style.display = 'block';
+    }
+
+    async function loadSeniorData() {
+      const bContainer = document.getElementById('seniorBookingsList');
+      if (!bContainer) return;
+      try {
+        const bRes = await fetch(`/api/bookings/senior/${seniorId}`);
+        const bData = await bRes.json();
+
+        const bookings = Array.isArray(bData.bookings) ? bData.bookings : [];
+        const completedCount = bookings.filter(b => b.status === 'completed').length;
+        const statCompleted = document.getElementById('mentorStatCompletedSessions');
+        const statEarnings = document.getElementById('mentorStatEarnings');
+        if (statCompleted) statCompleted.textContent = String(completedCount);
+        if (statEarnings) statEarnings.textContent = `₹${(completedCount * 84).toLocaleString('en-IN')}`;
+
+        if (bookings.length === 0) {
+          bContainer.innerHTML = '<div style="text-align: center; padding: 24px; color: var(--text-muted);">No student consultation sessions booked yet.</div>';
+        } else {
+          bContainer.innerHTML = bookings.map(b => `
+          <div class="session-item-card">
+            <div style="font-size: 2.2rem;">🧑‍🎓</div>
+            <div>
+              <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 4px;">
+                <h4 style="font-size: 1.15rem; color: #082447; margin: 0;">${escapeHtml(b.student_name)}</h4>
+                <span class="status-badge status-${escapeHtml(b.status)}">${escapeHtml((b.status || '').toUpperCase())}</span>
+              </div>
+              <div style="color: var(--primary); font-size: 0.85rem;">
+                Rank: ${escapeHtml(b.student_rank || 'N/A')} (${escapeHtml(b.student_category || 'General')}) &bull; Phone: ${escapeHtml(b.student_phone || '')}
+              </div>
+              <div style="color: var(--text-secondary); font-size: 0.84rem; margin-top: 4px;">
+                📅 <strong>${escapeHtml(b.session_date)}</strong> at <strong>${escapeHtml(b.session_time)}</strong> (${escapeHtml(b.duration_minutes || 30)} Mins)
+              </div>
+              <div style="color: var(--text-muted); font-size: 0.82rem; margin-top: 4px;">
+                Student Questions: <em>"${escapeHtml(b.topics_to_discuss || '')}"</em>
+              </div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 8px; align-items: flex-end;">
+              <a href="${escapeHtml(b.zoom_join_url || '#')}" target="_blank" rel="noopener noreferrer" class="zoom-link-pill">
+                Start Zoom Meeting
+              </a>
+              ${b.status !== 'completed' ? `
+                <button onclick="markSessionCompleted(${Number(b.id)})" class="btn btn-secondary" style="padding: 4px 12px; font-size: 0.75rem;">
+                  ✓ Mark Completed
+                </button>
+              ` : `
+                <span style="color: #10B981; font-size: 0.82rem;">✓ Completed</span>
+              `}
+            </div>
+          </div>
+        `).join('');
+        }
+
+        const rRes = await fetch(`/api/counselling/reporting-assistance?senior_id=${seniorId}`);
+        const rData = await rRes.json();
+        const rContainer = document.getElementById('seniorReportingList');
+
+        if (!rData.requests || rData.requests.length === 0) {
+          rContainer.innerHTML = '<div style="text-align: center; padding: 24px; color: var(--text-muted);">No campus reporting tasks currently assigned.</div>';
+        } else {
+          rContainer.innerHTML = rData.requests.map(r => `
+          <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: var(--radius-md); padding: 18px; margin-bottom: 12px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 8px;">
+              <h4 style="color: #082447; font-size: 1.1rem; margin: 0;">Junior: ${escapeHtml(r.student_name)}</h4>
+              <span class="status-badge status-confirmed">Reporting Date: ${escapeHtml(r.expected_reporting_date)}</span>
+            </div>
+            <div style="color: var(--primary); font-size: 0.85rem; margin-bottom: 6px;">
+              Allotted: ${escapeHtml(r.allotted_college)} &bull; ${escapeHtml(r.allotted_branch)}
+            </div>
+            <div style="color: var(--text-muted); font-size: 0.82rem;">
+              Student Phone: <strong>${escapeHtml(r.student_phone)}</strong> &bull; Email: ${escapeHtml(r.student_email)}
+            </div>
+          </div>
+        `).join('');
+        }
+      } catch (err) {
+        console.error('Error loading senior data:', err);
+      }
+    }
+
+    async function markSessionCompleted(bookingId) {
+      try {
+        await fetch(`/api/bookings/${bookingId}/status`, {
+          method: 'POST',
+          headers: getDashAuthHeaders(true),
+          body: JSON.stringify({ status: 'completed' })
+        });
+        loadSeniorData();
+      } catch (err) {
+        alert('Error: ' + err.message);
+      }
+    }
+
+    function openAvailabilityModal() {
+      document.getElementById('availabilityModal').style.display = 'flex';
+    }
+    function closeAvailabilityModal() {
+      document.getElementById('availabilityModal').style.display = 'none';
+    }
+    async function saveAvailabilitySlots(e) {
+      e.preventDefault();
+      const date = document.getElementById('availDate').value;
+      const time = document.getElementById('availTime').value;
+
+      try {
+        const res = await fetch(`/api/seniors/${seniorId}/availability`, {
+          method: 'POST',
+          headers: getDashAuthHeaders(true),
+          body: JSON.stringify({
+            slots: [{ available_date: date, start_time: time, end_time: time }]
+          })
+        });
+        const data = await res.json();
+        if (data.success) {
+          alert('Availability slot added successfully!');
+          closeAvailabilityModal();
+        }
+      } catch (err) {
+        alert('Error saving slot: ' + err.message);
+      }
+    }
+  </script>
+  <script src="/js/platform.js"></script>
+</body>
+
+</html>

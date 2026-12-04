@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <script>
+    (function(){
+      var isAuth = sessionStorage.getItem('mc_session_authenticated') === 'true' && localStorage.getItem('mc_token');
+      if (!isAuth) {
+        sessionStorage.setItem('mc_redirect_after_login', window.location.pathname + window.location.search);
+        window.location.replace('/index.html');
+      }
+    })();
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="MyCollegio Hackathons & Competitions — National student discovery platform for hackathons, Smart India Hackathon (SIH), coding challenges, and AI/ML competitions.">
+  <title>MyCollegio</title>
+  <link rel="icon" type="image/png" href="/images/logo.png">
+  <link rel="shortcut icon" type="image/png" href="/images/logo.png">
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .hack-hero {
+      padding: 130px 0 40px;
+      text-align: center;
+      background: radial-gradient(circle at 50% 20%, rgba(10, 116, 218, 0.10) 0%, #F9F8F3 75%);
+    }
+    .sih-spotlight-card {
+      background: #FFFFFF;
+      border: 2px solid rgba(247, 181, 25, 0.45);
+      border-radius: var(--radius-xl);
+      padding: 28px 32px;
+      margin-bottom: 36px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 24px;
+      box-shadow: 0 10px 40px rgba(8, 36, 71, 0.06), 0 0 25px rgba(247, 181, 25, 0.2);
+    }
+    .competition-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      transition: all 0.3s var(--ease-out);
+      position: relative;
+    }
+    .competition-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--primary);
+      box-shadow: 0 12px 36px rgba(0,0,0,0.45);
+    }
+    .comp-badge-live {
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .comp-badge-live.open { background: rgba(16, 185, 129, 0.15); color: #10B981; border: 1px solid #10B981; }
+    .comp-badge-live.closing { background: rgba(244, 63, 94, 0.15); color: #F43F5E; border: 1px solid #F43F5E; }
+    .comp-badge-live.upcoming { background: rgba(56, 189, 248, 0.15); color: #38BDF8; border: 1px solid #38BDF8; }
+  </style>
+</head>
+<body>
+
+<!-- ========== NAVBAR ========== -->
+<nav class="navbar" id="navbar">
+  <div class="container">
+    <a href="/home.html" class="nav-logo">
+      <img src="/images/logo.png" alt="MyCollegio Logo" class="nav-logo-img">
+      <div class="brand-text-col">
+        <span class="brand-text"><span class="brand-my">My</span><span class="brand-collegio">Collegio</span></span>
+      </div>
+    </a>
+    <div class="nav-links">
+      <a href="/home.html">Home</a>
+      <a href="/counselling.html">Counselling</a>
+      <a href="/hackathons.html" style="color: var(--primary); font-weight: 700;">Hackathons</a>
+      <a href="/mycollegio-ai" style="color: #F28C0F; font-weight: 800;">MyCollegio AI</a>
+      <a href="/senior-connect.html">Senior Connect</a>
+      <a href="/predictor.html">Predictor</a>
+    </div>
+    <div class="nav-cta" style="display: flex; gap: 10px;">
+      <a href="/mycollegio-ai" class="btn btn-secondary" style="padding: 8px 16px; font-size: 0.85rem; text-decoration: none;">
+        🤖 Ask MyCollegio AI
+      </a>
+      <button class="btn btn-primary" onclick="openSubmitModal()" style="padding: 8px 16px; font-size: 0.85rem;">
+        + Post Event
+      </button>
+    </div>
+    <button class="hamburger" id="hamburger" aria-label="Toggle navigation">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- Mobile Navigation -->
+<div class="mobile-nav" id="mobileNav">
+  <a href="/home.html">Home</a>
+  <a href="/counselling.html">Counselling Hub</a>
+  <a href="/hackathons.html">Hackathons & Competitions</a>
+  <a href="/mycollegio-ai" style="color: #F28C0F; font-weight: 800;">MyCollegio AI</a>
+  <a href="/senior-connect.html">Senior Connect (Zoom)</a>
+  <a href="/predictor.html">Predictor</a>
+  <a href="/dashboard.html" style="color: var(--primary); font-weight: 700;">Student Dashboard</a>
+</div>
+
+<!-- ========== HERO HEADER ========== -->
+<header class="hack-hero">
+  <div class="container">
+    <div class="hero-badge" style="display: inline-flex; align-items: center; gap: 8px; margin-bottom: 14px;">
+      <span class="pulse-dot"></span> National Student Opportunity Engine
+    </div>
+    <h1 class="section-title">
+      Discover Top <span class="g">Hackathons & Competitions</span>
+    </h1>
+    <p class="section-sub mx-auto" style="max-width: 760px;">
+      Build your engineering resume from Day 1. Explore national innovation challenges, Smart India Hackathon (SIH) updates, coding contests, and robotics championships with verified application links.
+    </p>
+
+    <!-- Sub Navigation Tabs -->
+    <div class="feature-tabs-wrap">
+      <button class="tab-btn active" id="tabBtn-all" onclick="filterHackCategory('all', this)">
+        All Opportunities
+      </button>
+      <button class="tab-btn" id="tabBtn-hackathons" onclick="filterHackCategory('Hackathon', this)">
+        Hackathons
+      </button>
+      <button class="tab-btn" id="tabBtn-coding" onclick="filterHackCategory('Coding Competition', this)">
+        Coding Contests
+      </button>
+      <button class="tab-btn" id="tabBtn-case" onclick="filterHackCategory('Case Competition', this)">
+        Case &amp; Ideathons
+      </button>
+      <button class="tab-btn" id="tabBtn-challenges" onclick="filterHackCategory('Challenge', this)">
+        Student Challenges
+      </button>
+      <a class="tab-btn" id="tabBtn-aiassistant" href="/mycollegio-ai" style="text-decoration:none;">
+        ✨ MyCollegio AI ↗
+      </a>
+    </div>
+  </div>
+</header>
+
+<main class="container" style="padding-bottom: 90px;">
+
+  <!-- ========================================== -->
+  <!-- FEATURED LIVE SPOTLIGHT BANNER (DYNAMIC)   -->
+  <!-- ========================================== -->
+  <div class="sih-spotlight-card" id="featuredSpotlightCard">
+    <div style="max-width: 650px;">
+      <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap;">
+        <span class="comp-badge-live open" id="spotBadge">Live Spotlight</span>
+        <span style="font-size: 0.78rem; color: #FDE68A; font-weight: 700;" id="spotMeta">Verified Multi-Platform Opportunity Engine</span>
+      </div>
+      <h2 style="font-family: var(--font-heading); font-size: 1.75rem; color: #F4C27A; line-height: 1.2;" id="spotTitle">
+        Loading top active competition...
+      </h2>
+      <p style="color: var(--text-secondary); font-size: 0.9rem; margin-top: 8px;" id="spotDesc">
+        Synchronizing active national hackathons, coding competitions, and student challenges from verified sources.
+      </p>
+      <div style="display: flex; gap: 16px; margin-top: 14px; font-size: 0.82rem; color: var(--text-muted); flex-wrap: wrap;" id="spotStats">
+        <div>Deadline: <strong id="spotDeadline">--</strong></div>
+        <div>Prize: <strong id="spotPrize">--</strong></div>
+        <div>Mode: <strong id="spotMode">--</strong></div>
+      </div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 10px; min-width: 210px;">
+      <a href="#hackathonsGrid" id="spotApplyUrl" target="_blank" rel="noopener" class="btn btn-primary" style="text-align: center;">
+        Apply Official ↗
+      </a>
+      <button class="btn btn-secondary" onclick="openSubmitModal()">
+        + Submit Competition
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MULTI-FILTER & AUTOCOMPLETE SEARCH BAR     -->
+  <!-- ========================================== -->
+  <div class="filter-bar-card">
+    <div class="filter-bar-grid" style="grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));">
+      <div class="filter-field" style="position: relative; grid-column: span 2;">
+        <label>Search Competitions &amp; Skills</label>
+        <input type="text" id="hackSearch" class="filter-control" autocomplete="off" placeholder="Search hackathons, organizers, AI/ML, Python..." oninput="onHackSearchInput()">
+        <div id="searchSuggestions" style="display: none; position: absolute; left: 0; right: 0; top: 100%; z-index: 40; background: #0B192C; border: 1px solid rgba(255,255,255,0.14); border-radius: 10px; margin-top: 4px; max-height: 260px; overflow-y: auto; box-shadow: 0 12px 28px rgba(0,0,0,0.45);"></div>
+      </div>
+
+      <div class="filter-field">
+        <label>Platform Source</label>
+        <select id="hackPlatform" class="filter-control" onchange="resetAndLoad()">
+          <option value="all">All Platforms</option>
+          <option value="Unstop">Unstop</option>
+          <option value="Brabble">Verified Partner Feeds</option>
+          <option value="Devfolio">Devfolio</option>
+        </select>
+      </div>
+
+      <div class="filter-field">
+        <label>Event Mode</label>
+        <select id="hackMode" class="filter-control" onchange="resetAndLoad()">
+          <option value="all">All Modes</option>
+          <option value="Online">Online / Virtual</option>
+          <option value="Offline">Offline / Campus</option>
+          <option value="Hybrid">Hybrid</option>
+        </select>
+      </div>
+
+      <div class="filter-field">
+        <label>Participation Fee</label>
+        <select id="hackFee" class="filter-control" onchange="resetAndLoad()">
+          <option value="all">Free &amp; Paid</option>
+          <option value="1">Free Only</option>
+          <option value="0">Paid Entry</option>
+        </select>
+      </div>
+
+      <div class="filter-field">
+        <label>Deadline Window</label>
+        <select id="hackDeadlineWindow" class="filter-control" onchange="resetAndLoad()">
+          <option value="all">Any Upcoming Deadline</option>
+          <option value="7d">Closing in 7 Days</option>
+          <option value="14d">Within 14 Days</option>
+          <option value="30d">Within 30 Days</option>
+        </select>
+      </div>
+
+      <div class="filter-field">
+        <label>Prize Pool</label>
+        <select id="hackPrize" class="filter-control" onchange="resetAndLoad()">
+          <option value="all">All Prizes</option>
+          <option value="has_cash">Verified Cash Prize</option>
+          <option value="10k">₹10,000+</option>
+          <option value="50k">₹50,000+</option>
+          <option value="100k">₹1,00,000+</option>
+        </select>
+      </div>
+
+      <div class="filter-field">
+        <label>Eligibility</label>
+        <select id="hackEligibility" class="filter-control" onchange="resetAndLoad()">
+          <option value="all">All Eligible Students</option>
+          <option value="Engineering">Engineering / B.Tech</option>
+          <option value="Undergraduate">Undergraduate</option>
+          <option value="Postgraduate">Postgraduate / MBA</option>
+        </select>
+      </div>
+
+      <div class="filter-field">
+        <label>Sort By</label>
+        <select id="hackSort" class="filter-control" onchange="resetAndLoad()">
+          <option value="deadline">Nearest Deadline First</option>
+          <option value="prize_pool">Highest Prize Pool</option>
+          <option value="popular">Most Popular</option>
+          <option value="newest">Recently Discovered</option>
+        </select>
+      </div>
+
+      <div class="filter-field" style="display: flex; align-items: flex-end; gap: 8px;">
+        <button class="btn btn-secondary" onclick="clearAllHackFilters()" style="width: 100%; padding: 10px;">
+          Clear All
+        </button>
+      </div>
+    </div>
+
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.06); font-size: 0.82rem; color: var(--text-muted); flex-wrap: wrap; gap: 10px;">
+      <div id="oppSummaryLine">Loading active competitions...</div>
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <span id="lastSyncBadge">Auto-sync every 12h</span>
+        <button class="btn-action-pill" onclick="loadHackathons()" title="Reload list">Refresh List</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- COMPETITIONS CARDS GRID + PAGINATION       -->
+  <!-- ========================================== -->
+  <div class="senior-directory-grid" id="hackathonsGrid">
+    <!-- Populated dynamically via /api/opportunities -->
+  </div>
+
+  <div id="oppPagination" style="display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 28px; flex-wrap: wrap;"></div>
+
+</main>
+
+<!-- ==================================================== -->
+<!-- HACKATHON AI CHATBOT MODAL                           -->
+<!-- ==================================================== -->
+<div class="modal-overlay" id="hackathonAiModal">
+  <div class="booking-modal-box" style="max-width: 760px;">
+    <div class="booking-step-hdr">
+      <div style="display: flex; align-items: center; gap: 12px;">
+        <span style="font-size: 2rem;">💡</span>
+        <div>
+          <h3 style="color: #F4C27A; font-size: 1.35rem; font-family: var(--font-heading);">
+            MyCollegio Hackathon AI Assistant
+          </h3>
+          <p style="color: #10B981; font-size: 0.8rem; font-weight: 600;">● Real-time Hackathon, SIH & Coding Intelligence</p>
+        </div>
+      </div>
+      <button onclick="closeHackathonAiModal()" style="background: none; color: var(--text-muted); font-size: 1.3rem;">✕</button>
+    </div>
+
+    <!-- AI Chat Box -->
+    <div class="chat-bubble-container" id="hackathonAiStream" style="max-height: 420px; min-height: 280px;">
+      <div class="chat-bubble bot">
+        Hello! I am your <strong>Hackathon & Competition AI Assistant</strong>.<br><br>
+        Ask me anything regarding:<br>
+        • <em>"What are the mandatory team rules for Smart India Hackathon 2026?"</em><br>
+        • <em>"Show me upcoming AI/ML hackathons accepting registrations."</em><br>
+        • <em>"How should a 1st year engineering student write an ideathon proposal?"</em><br>
+        • <em>"What is the difference between an ideathon and a hackathon?"</em>
+      </div>
+    </div>
+
+    <!-- Input -->
+    <div style="display: flex; gap: 10px;">
+      <input type="text" id="hackAiInput" class="filter-control" placeholder="Ask about hackathons, SIH, proposal preparation..." onkeydown="if(event.key==='Enter') sendHackathonAiPrompt()">
+      <button class="btn btn-primary" id="btnSendHackAi" onclick="sendHackathonAiPrompt()" style="padding: 12px 22px;">Ask AI →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================================================== -->
+<!-- POST COMPETITION MODAL (STUDENT / ADMIN)             -->
+<!-- ==================================================== -->
+<div class="modal-overlay" id="submitModal">
+  <div class="booking-modal-box">
+    <div class="booking-step-hdr">
+      <div>
+        <h3 style="color: #F4C27A; font-size: 1.35rem; font-family: var(--font-heading);">Post an Opportunity</h3>
+        <p style="color: var(--text-muted); font-size: 0.85rem;">Submit a hackathon, coding contest or college fest competition.</p>
+      </div>
+      <button onclick="closeSubmitModal()" style="background: none; color: var(--text-muted); font-size: 1.3rem;">✕</button>
+    </div>
+
+    <form onsubmit="handlePostHackathon(event)">
+      <div class="mc-grid-2" style="gap: 12px; margin-bottom: 12px;">
+        <div>
+          <label style="font-size: 0.75rem; color: var(--text-muted);">Competition Title</label>
+          <input type="text" id="pTitle" class="filter-control" required placeholder="e.g. AI Horizons Hackathon">
+        </div>
+        <div>
+          <label style="font-size: 0.75rem; color: var(--text-muted);">Organizing Institution</label>
+          <input type="text" id="pOrganizer" class="filter-control" required placeholder="e.g. IIT Delhi / Google">
+        </div>
+        <div>
+          <label style="font-size: 0.75rem; color: var(--text-muted);">Category</label>
+          <select id="pCategory" class="filter-control">
+            <option>National Hackathons</option>
+            <option>College Hackathons</option>
+            <option>Coding Competitions</option>
+            <option>AI/ML Hackathons</option>
+            <option>Robotics</option>
+            <option>Innovation & Ideathons</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size: 0.75rem; color: var(--text-muted);">Domain</label>
+          <select id="pDomain" class="filter-control">
+            <option>AI/ML</option>
+            <option>Full Stack</option>
+            <option>Open Innovation</option>
+            <option>Competitive Programming</option>
+            <option>Robotics</option>
+            <option>Cybersecurity</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size: 0.75rem; color: var(--text-muted);">Mode</label>
+          <select id="pMode" class="filter-control">
+            <option>Online</option>
+            <option>Offline</option>
+            <option>Hybrid</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size: 0.75rem; color: var(--text-muted);">Registration Deadline</label>
+          <input type="date" id="pDeadline" class="filter-control" required>
+        </div>
+      </div>
+
+      <div style="margin-bottom: 12px;">
+        <label style="font-size: 0.75rem; color: var(--text-muted);">Prize Money / Rewards</label>
+        <input type="text" id="pPrize" class="filter-control" placeholder="e.g. ₹2,00,000 + Tech PPIs">
+      </div>
+
+      <div style="margin-bottom: 12px;">
+        <label style="font-size: 0.75rem; color: var(--text-muted);">Official Registration URL</label>
+        <input type="url" id="pUrl" class="filter-control" required placeholder="https://unstop.com/o/...">
+      </div>
+
+      <div style="margin-bottom: 16px;">
+        <label style="font-size: 0.75rem; color: var(--text-muted);">Short Description</label>
+        <textarea id="pDesc" class="filter-control" rows="2" placeholder="Themes, problem statements, and team eligibility details..."></textarea>
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px;">Submit Event for Verification →</button>
+    </form>
+  </div>
+</div>
+
+<!-- ========== COMPREHENSIVE FOOTER ========== -->
+<footer class="footer">
+  <div class="container">
+    
+    <!-- Top Proof Points Bar -->
+    <div class="footer-top-proof">
+      <div class="footer-proof-item">
+        <span class="footer-proof-icon">🏛️</span>
+        <div>500+ Verified Colleges &amp; Cutoffs</div>
+      </div>
+      <div class="footer-proof-item">
+        <span class="footer-proof-icon">📹</span>
+        <div>1000+ Ground Reality Videos</div>
+      </div>
+      <div class="footer-proof-item">
+        <span class="footer-proof-icon">🤝</span>
+        <div>1-on-1 Zoom Senior Mentorship</div>
+      </div>
+      <div class="footer-proof-item">
+        <span class="footer-proof-icon">🍯</span>
+        <div>Guide Students for Lifetime Success</div>
+      </div>
+    </div>
+
+    <!-- 5-Column Navigation Grid -->
+    <div class="footer-grid">
+      <!-- Brand Column -->
+      <div class="footer-brand">
+        <div class="footer-logo-wrap">
+          <img src="/images/logo.png" alt="MyCollegio Logo" class="footer-logo-img">
+          <span class="footer-brand-title"><span class="brand-my">My</span><span class="brand-collegio" style="color: #FFF9EB !important;">Collegio</span></span>
+        </div>
+        <div class="footer-tagline-text">Right College &bull; Real Guidance &bull; Brighter Future</div>
+        <p>Choose the right college, with someone who's already there. India's trusted student-to-student admission mentorship and cutoff intelligence platform.</p>
+        <div class="badge-honey" style="display:inline-block; margin-top:4px; font-size:0.8rem; width:fit-content;">#MyCollegio &bull; Guide Students for Lifetime Success</div>
+      </div>
+
+      <!-- Column 1: Guidance Hub -->
+      <div class="footer-col">
+        <h4>Guidance Hub</h4>
+        <ul>
+          <li><a href="/predictor.html">College Cutoff Predictor</a></li>
+          <li><a href="/senior-connect.html">1-on-1 Senior Mentorship</a></li>
+          <li><a href="/counselling.html">Counselling Roadmap &amp; Plans</a></li>
+          <li><a href="/dashboard.html">Choice Filling Preferences</a></li>
+          <li><a href="/dashboard.html">Document Reporting Vault</a></li>
+        </ul>
+      </div>
+
+      <!-- Column 2: Exams & Cutoffs -->
+      <div class="footer-col">
+        <h4>Exams &amp; Cutoffs</h4>
+        <ul>
+          <li><a href="/predictor.html">JoSAA Cutoffs (IIT, NIT, IIIT)</a></li>
+          <li><a href="/predictor.html">CSAB Special Round Trends</a></li>
+          <li><a href="/predictor.html">UPTAC / AKTU Engineering</a></li>
+          <li><a href="/predictor.html">JAC Delhi (DTU, NSUT, IIIT-D)</a></li>
+          <li><a href="/predictor.html">NEET UG Medical &amp; CUET Central</a></li>
+        </ul>
+      </div>
+
+      <!-- Column 3: Student Community -->
+      <div class="footer-col">
+        <h4>Student Network</h4>
+        <ul>
+          <li><a href="/hackathons.html">Smart India Hackathon (SIH 2026)</a></li>
+          <li><a href="/hackathons.html">Coding Contests &amp; Internships</a></li>
+          <li><a href="/senior-connect.html">Become a Senior Mentor</a></li>
+          <li><a href="/home.html#testimonials">Student Success Stories</a></li>
+          <li><a href="/home.html#faq">Admissions FAQ &amp; Doubts</a></li>
+        </ul>
+      </div>
+
+      <!-- Column 4: Platform & Support -->
+      <div class="footer-col">
+        <h4>Support &amp; Trust</h4>
+        <ul>
+          <li><a href="/dashboard.html">Student &amp; Senior Dashboard</a></li>
+          <li><a href="/admin.html">Admin Control Center</a></li>
+          <li><a href="/index.html">Centralized Portal Login</a></li>
+          <li><a href="/counselling.html">Counsellor Live Chat</a></li>
+          <li><a href="mailto:support@mycollegio.in">support@mycollegio.in</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Bottom Copyright & Credit Bar -->
+    <div class="footer-bottom">
+      <div>&copy; 2026 MyCollegio. All rights reserved. Right College &bull; Real Guidance &bull; Brighter Future.</div>
+      <div class="footer-bottom-links">
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Service</a>
+        <a href="#">Fair Guidance Policy</a>
+      </div>
+    </div>
+    <div class="footer-dev-credit">Developed by TechnoCat Arya</div>
+  </div>
+</footer>
+
+<!-- Hackathons Master Script -->
+<script>
+(function() {
+  'use strict';
+
+  let currentCategory = 'all';
+  let currentPage = 1;
+  let searchDebounceTimer = null;
+
+  const esc = (s) => String(s || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+
+  const getActiveEmail = () => (window.MyCollegioAuth ? (window.MyCollegioAuth.getUser()?.email || '') : '');
+  const getAuthHeader = () => {
+    const t = window.MyCollegioAuth?.getToken?.() || localStorage.getItem('mc_token') || '';
+    return t ? { 'Authorization': 'Bearer ' + t } : {};
+  };
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const nextMonth = new Date();
+    nextMonth.setDate(nextMonth.getDate() + 20);
+    const deadEl = document.getElementById('pDeadline');
+    if (deadEl) deadEl.value = nextMonth.toISOString().split('T')[0];
+
+    document.addEventListener('click', (e) => {
+      const box = document.getElementById('searchSuggestions');
+      const inp = document.getElementById('hackSearch');
+      if (box && e.target !== inp && !box.contains(e.target)) {
+        box.style.display = 'none';
+      }
+    });
+
+    loadFeaturedSpotlight();
+    loadOpportunityStats();
+    loadHackathons();
+  });
+
+  async function loadFeaturedSpotlight() {
+    try {
+      const res = await fetch('/api/opportunities/featured');
+      const data = await res.json();
+      const top = (data.opportunities || [])[0];
+      if (!top) return;
+
+      document.getElementById('spotMeta').textContent = `${top.organiser || 'Verified Organizer'} • ${top.source_platform || 'Verified Feed'}`;
+      document.getElementById('spotTitle').textContent = top.title;
+      document.getElementById('spotDesc').textContent = (top.description || '').slice(0, 220) + ((top.description || '').length > 220 ? '...' : '');
+      const dl = top.registration_deadline ? new Date(top.registration_deadline).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : 'See official portal';
+      document.getElementById('spotDeadline').textContent = dl;
+      document.getElementById('spotPrize').textContent = top.prize_details || top.prize_pool || 'Exciting Prizes & Certificates';
+      document.getElementById('spotMode').textContent = `${top.mode || 'Online'} (${top.team_size || 'Team'})`;
+      const btn = document.getElementById('spotApplyUrl');
+      if (btn) btn.href = top.original_registration_url || top.official_website || '#hackathonsGrid';
+    } catch (_) {}
+  }
+
+  async function loadOpportunityStats() {
+    try {
+      const res = await fetch('/api/opportunities/stats');
+      const data = await res.json();
+      if (data.success && data.stats?.latestSyncTime) {
+        const syncedAt = new Date(data.stats.latestSyncTime).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+        const el = document.getElementById('lastSyncBadge');
+        if (el) el.textContent = `Last synced: ${syncedAt} • ${data.stats.totalOpportunities} Active`;
+      }
+    } catch (_) {}
+  }
+
+  window.filterHackCategory = function(cat, el) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+    currentCategory = cat;
+    currentPage = 1;
+    loadHackathons();
+  };
+
+  window.resetAndLoad = function() {
+    currentPage = 1;
+    loadHackathons();
+  };
+
+  window.clearAllHackFilters = function() {
+    document.getElementById('hackSearch').value = '';
+    document.getElementById('hackPlatform').value = 'all';
+    document.getElementById('hackMode').value = 'all';
+    document.getElementById('hackFee').value = 'all';
+    document.getElementById('hackDeadlineWindow').value = 'all';
+    document.getElementById('hackPrize').value = 'all';
+    document.getElementById('hackEligibility').value = 'all';
+    document.getElementById('hackSort').value = 'deadline';
+    currentCategory = 'all';
+    currentPage = 1;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    const allBtn = document.getElementById('tabBtn-all');
+    if (allBtn) allBtn.classList.add('active');
+    loadHackathons();
+  };
+
+  window.onHackSearchInput = function() {
+    clearTimeout(searchDebounceTimer);
+    const q = document.getElementById('hackSearch')?.value.trim() || '';
+    if (q.length >= 2) fetchSuggestions(q);
+    else {
+      const box = document.getElementById('searchSuggestions');
+      if (box) box.style.display = 'none';
+    }
+    searchDebounceTimer = setTimeout(() => {
+      currentPage = 1;
+      loadHackathons();
+    }, 280);
+  };
+
+  async function fetchSuggestions(q) {
+    try {
+      const res = await fetch(`/api/opportunities/suggestions?q=${encodeURIComponent(q)}`);
+      const data = await res.json();
+      const box = document.getElementById('searchSuggestions');
+      if (!box) return;
+      const list = data.suggestions || [];
+      if (!list.length) {
+        box.style.display = 'none';
+        return;
+      }
+      box.innerHTML = list.map(s => `
+        <div onclick="selectHackSuggestion('${esc(s.title).replace(/'/g, '')}')" style="padding: 9px 12px; cursor: pointer; border-bottom: 1px solid rgba(255,255,255,0.06); display: flex; justify-content: space-between; align-items: center; gap: 10px;">
+          <div>
+            <div style="font-size: 0.85rem; color: #F4C27A; font-weight: 600;">${esc(s.title)}</div>
+            <div style="font-size: 0.72rem; color: var(--text-muted);">${esc(s.organiser)} • ${esc(s.type)}</div>
+          </div>
+          <span style="font-size: 0.7rem; color: #10B981;">${esc(s.platform)}</span>
+        </div>
+      `).join('');
+      box.style.display = 'block';
+    } catch (_) {}
+  }
+
+  window.selectHackSuggestion = function(title) {
+    document.getElementById('hackSearch').value = title;
+    const box = document.getElementById('searchSuggestions');
+    if (box) box.style.display = 'none';
+    currentPage = 1;
+    loadHackathons();
+  };
+
+  function renderLoadingSkeletons() {
+    const container = document.getElementById('hackathonsGrid');
+    if (!container) return;
+    container.innerHTML = Array.from({ length: 6 }).map(() => `
+      <div class="competition-card" style="opacity: 0.6;">
+        <div style="height: 18px; width: 45%; background: rgba(255,255,255,0.08); border-radius: 6px; margin-bottom: 12px;"></div>
+        <div style="height: 24px; width: 85%; background: rgba(255,255,255,0.1); border-radius: 6px; margin-bottom: 10px;"></div>
+        <div style="height: 54px; width: 100%; background: rgba(255,255,255,0.06); border-radius: 6px; margin-bottom: 14px;"></div>
+        <div style="height: 32px; width: 100%; background: rgba(255,255,255,0.08); border-radius: 8px; margin-top: auto;"></div>
+      </div>
+    `).join('');
+  }
+
+  window.loadHackathons = async function() {
+    renderLoadingSkeletons();
+    const search = document.getElementById('hackSearch')?.value.trim() || '';
+    const platform = document.getElementById('hackPlatform')?.value || 'all';
+    const mode = document.getElementById('hackMode')?.value || 'all';
+    const isFree = document.getElementById('hackFee')?.value || 'all';
+    const deadlineWindow = document.getElementById('hackDeadlineWindow')?.value || 'all';
+    const prizePool = document.getElementById('hackPrize')?.value || 'all';
+    const eligibility = document.getElementById('hackEligibility')?.value || 'all';
+    const sort = document.getElementById('hackSort')?.value || 'deadline';
+
+    const params = new URLSearchParams({
+      opportunity_type: currentCategory,
+      source_platform: platform,
+      mode,
+      is_free: isFree,
+      deadline_window: deadlineWindow,
+      prize_pool: prizePool,
+      eligibility,
+      sort,
+      search,
+      page: String(currentPage),
+      limit: '18'
+    });
+
+    try {
+      const res = await fetch(`/api/opportunities?${params.toString()}`);
+      if (!res.ok) throw new Error('Failed to load opportunities feed');
+      const data = await res.json();
+      const items = data.opportunities || [];
+      const sumEl = document.getElementById('oppSummaryLine');
+      if (sumEl) {
+        sumEl.textContent = `Showing ${items.length} of ${data.total || 0} active competitions (sorted by ${sort === 'deadline' ? 'nearest deadline' : sort})`;
+      }
+      renderHackathons(items);
+      renderPagination(data.page || 1, data.page_count || 1);
+    } catch (err) {
+      console.error(err);
+      const container = document.getElementById('hackathonsGrid');
+      if (container) {
+        container.innerHTML = `
+          <div style="grid-column: 1/-1; text-align: center; padding: 36px; background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.3); border-radius: 14px; color: #FCA5A5;">
+            Unable to load live competitions right now. Please try again shortly.
+          </div>
+        `;
+      }
+    }
+  };
+
+  function renderPagination(page, pageCount) {
+    const el = document.getElementById('oppPagination');
+    if (!el) return;
+    if (pageCount <= 1) {
+      el.innerHTML = '';
+      return;
+    }
+    el.innerHTML = `
+      <button class="btn btn-secondary" ${page <= 1 ? 'disabled style="opacity:0.4;pointer-events:none;"' : ''} onclick="goOppPage(${page - 1})">← Previous</button>
+      <span style="font-size: 0.85rem; color: var(--text-muted);">Page <strong style="color: #F4C27A;">${page}</strong> of ${pageCount}</span>
+      <button class="btn btn-secondary" ${page >= pageCount ? 'disabled style="opacity:0.4;pointer-events:none;"' : ''} onclick="goOppPage(${page + 1})">Next →</button>
+    `;
+  }
+
+  window.goOppPage = function(p) {
+    currentPage = Math.max(1, p);
+    loadHackathons();
+    window.scrollTo({ top: 320, behavior: 'smooth' });
+  };
+
+  function renderHackathons(items) {
+    const container = document.getElementById('hackathonsGrid');
+    if (!container) return;
+    container.innerHTML = '';
+
+    if (items.length === 0) {
+      container.innerHTML = `
+        <div style="grid-column: 1/-1; text-align: center; padding: 40px; background: var(--bg-card); border-radius: 14px; color: var(--text-muted);">
+          No active competitions found matching your criteria. Try clearing a filter or searching another keyword.
+        </div>
+      `;
+      return;
+    }
+
+    items.forEach(h => {
+      const regStat = h.registration_status || 'Open';
+      const badgeClass = regStat === 'Closing Soon' ? 'closing' : (regStat === 'Open' ? 'open' : 'upcoming');
+      const hasDeadline = Boolean(h.registration_deadline);
+      const deadlineDate = hasDeadline ? new Date(h.registration_deadline) : null;
+      const formattedDeadline = deadlineDate && !Number.isNaN(deadlineDate.getTime())
+        ? deadlineDate.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
+        : 'Deadline TBD';
+
+      let countdownText = 'Open';
+      if (deadlineDate && !Number.isNaN(deadlineDate.getTime())) {
+        const diffDays = Math.ceil((deadlineDate - new Date()) / (1000 * 60 * 60 * 24));
+        countdownText = diffDays > 0 ? `${diffDays} days left` : 'Expired';
+      }
+
+      const sourcePlat = h.source_platform || h.source_name || 'Verified Source';
+      const displaySourcePlat = sourcePlat.toLowerCase() === 'brabble' ? 'Verified Partner' : sourcePlat;
+      let sourceColor = '#60A5FA';
+      let sourceBg = 'rgba(59, 130, 246, 0.12)';
+      if (sourcePlat.toLowerCase().includes('unstop')) {
+        sourceColor = '#F7B519';
+        sourceBg = 'rgba(247, 181, 25, 0.15)';
+      } else if (sourcePlat.toLowerCase().includes('brabble')) {
+        sourceColor = '#A78BFA';
+        sourceBg = 'rgba(167, 139, 250, 0.15)';
+      }
+
+      const sourceBadge = `<span class="badge-pill" style="background: ${sourceBg}; color: ${sourceColor}; border: 1px solid ${sourceColor}; font-size: 0.7rem; font-weight: 700; padding: 2px 7px; border-radius: 12px;">${esc(displaySourcePlat)}</span>`;
+      const lastVerifiedStr = h.last_verified_at || h.last_synced_at
+        ? new Date(h.last_verified_at || h.last_synced_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })
+        : 'Synced';
+
+      const skillsArr = Array.isArray(h.skills) ? h.skills.slice(0, 3) : [];
+      const officialUrl = h.original_registration_url || h.official_website || '#';
+
+      container.innerHTML += `
+        <div class="competition-card">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 10px; flex-wrap: wrap;">
+            <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
+              <span class="comp-badge-live ${badgeClass}">${esc(regStat)} &bull; ${esc(countdownText)}</span>
+              ${sourceBadge}
+            </div>
+            <span style="font-size: 0.72rem; color: var(--text-muted);">${esc(h.mode || 'Online')}</span>
+          </div>
+
+          <div style="font-size: 0.78rem; color: var(--primary-light); font-weight: 700; text-transform: uppercase;">
+            ${esc(h.organiser || 'Verified Organizer')}
+          </div>
+          <h3 style="font-family: var(--font-heading); font-size: 1.18rem; color: #F4C27A; margin-top: 4px; line-height: 1.25;">
+            ${esc(h.title)}
+          </h3>
+
+          <p style="font-size: 0.84rem; color: var(--text-secondary); margin: 8px 0 12px; flex-grow: 1; line-height: 1.5;">
+            ${esc((h.description || '').slice(0, 175))}${(h.description || '').length > 175 ? '...' : ''}
+          </p>
+
+          <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px;">
+            <span class="expertise-chip">${esc(h.opportunity_type || 'Competition')}</span>
+            <span class="expertise-chip">${esc(h.team_size || '1 - 4 Members')}</span>
+            <span class="expertise-chip">${esc(h.prize_details || h.prize_pool || 'Awards & Certificates')}</span>
+            <span class="expertise-chip">${esc(h.participation_fee || (h.is_free ? 'Free' : 'Paid'))}</span>
+            ${skillsArr.map(s => `<span class="expertise-chip">${esc(s)}</span>`).join('')}
+          </div>
+
+          <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.06); margin-top: auto; gap: 8px; flex-wrap: wrap;">
+            <div>
+              <div style="font-size: 0.68rem; color: var(--text-muted); text-transform: uppercase;">Deadline</div>
+              <div style="font-size: 0.85rem; font-weight: 700; color: #F4C27A;">${esc(formattedDeadline)}</div>
+              <div style="font-size: 0.68rem; color: #10B981;">Verified ${esc(lastVerifiedStr)}</div>
+            </div>
+
+            <div style="display: flex; gap: 8px;">
+              <button class="btn-action-pill" onclick="saveOpportunity('${esc(h.id)}')" title="Save to Dashboard">
+                ★ Save
+              </button>
+              <a href="${esc(officialUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="padding: 7px 14px; font-size: 0.82rem; background: linear-gradient(135deg, #F7B519 0%, #F28C0F 100%); color: #082447 !important; font-weight: 700;">
+                Apply Official ↗
+              </a>
+            </div>
+          </div>
+        </div>
+      `;
+    });
+  }
+
+  window.saveOpportunity = async function(id) {
+    const email = getActiveEmail();
+    if (!email) {
+      alert('Please sign in at /index.html with your student account to bookmark competitions to your dashboard.');
+      return;
+    }
+    try {
+      const res = await fetch(`/api/opportunities/${encodeURIComponent(id)}/save`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...getAuthHeader() },
+        body: JSON.stringify({ student_email: email })
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        alert('Competition bookmarked in your Student Dashboard!');
+      } else {
+        alert(data.error || 'Unable to save right now.');
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  window.openHackathonAiModal = function() {
+    window.location.href = '/mycollegio-ai';
+  };
+  window.closeHackathonAiModal = function() {
+    document.getElementById('hackathonAiModal').classList.remove('show');
+  };
+
+  window.sendHackathonAiPrompt = async function() {
+    const input = document.getElementById('hackAiInput');
+    const prompt = input.value.trim();
+    if (!prompt) return;
+
+    const stream = document.getElementById('hackathonAiStream');
+    stream.innerHTML += `<div class="chat-bubble user">${esc(prompt)}</div>`;
+    input.value = '';
+    stream.scrollTop = stream.scrollHeight;
+
+    const btn = document.getElementById('btnSendHackAi');
+    btn.innerHTML = 'Searching...';
+    btn.style.pointerEvents = 'none';
+
+    try {
+      const res = await fetch('/api/ai/hackathon', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt })
+      });
+      const data = await res.json();
+      btn.innerHTML = 'Ask AI →';
+      btn.style.pointerEvents = '';
+
+      const formatted = esc(data.answer || 'No response available.').replace(/\n/g, '<br>');
+      stream.innerHTML += `<div class="chat-bubble bot">${formatted}</div>`;
+      stream.scrollTop = stream.scrollHeight;
+    } catch (e) {
+      console.error(e);
+      btn.innerHTML = 'Ask AI →';
+      btn.style.pointerEvents = '';
+    }
+  };
+
+  window.openSubmitModal = function() {
+    document.getElementById('submitModal').classList.add('show');
+  };
+  window.closeSubmitModal = function() {
+    document.getElementById('submitModal').classList.remove('show');
+  };
+
+  window.handlePostHackathon = async function(e) {
+    e.preventDefault();
+    const payload = {
+      title: document.getElementById('pTitle').value,
+      organizer: document.getElementById('pOrganizer').value,
+      category: document.getElementById('pCategory').value,
+      domain: document.getElementById('pDomain').value,
+      mode: document.getElementById('pMode').value,
+      registration_deadline: document.getElementById('pDeadline').value,
+      prize_money: document.getElementById('pPrize').value,
+      registration_url: document.getElementById('pUrl').value,
+      description: document.getElementById('pDesc').value,
+      submitted_by_email: getActiveEmail() || undefined
+    };
+
+    try {
+      const res = await fetch('/api/hackathons/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...getAuthHeader() },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        alert(data.message || 'Competition submitted for moderation!');
+        closeSubmitModal();
+        loadHackathons();
+      } else {
+        alert(data.error || 'Could not submit competition.');
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  };
+})();
+</script>
+<script src="/js/platform.js"></script>
+</body>
+</html>
+

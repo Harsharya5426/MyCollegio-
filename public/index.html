@@ -1,0 +1,2040 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="brand">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Sign in to MyCollegio — Centralized student and mentor admission guidance portal.">
+  <title>MyCollegio</title>
+  <link rel="icon" type="image/png" href="/images/logo.png">
+  <link rel="shortcut icon" type="image/png" href="/images/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Inter:wght@400;500;600;700;800&family=Outfit:wght@600;700;800;900&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    :root {
+      --cream-bg: #F9F8F3;
+      --navy-blue: #0D3B70;
+      --deep-navy: #082447;
+      --royal-blue: #0A74DA;
+      --gold-yellow: #F7B519;
+      --amber-orange: #F28C0F;
+      --pure-white: #FFFFFF;
+      --pale-honey: #FFF3D1;
+      --pale-honey-card: rgba(255, 253, 245, 0.95);
+      --gradient-primary: linear-gradient(135deg, #F7B519 0%, #F28C0F 100%);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #F9F8F3 url('/images/login-bg.jpg') center center / cover no-repeat fixed !important;
+      color: #082447 !important;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow-x: hidden;
+      padding: 32px 20px;
+    }
+
+    /* Ambient Animated Background Orbs */
+    .bg-orbs {
+      display: block !important;
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(85px);
+      opacity: 0.55;
+      pointer-events: none;
+      will-change: transform, opacity;
+    }
+
+    .orb-1 {
+      width: 440px;
+      height: 440px;
+      background: radial-gradient(circle, rgba(247, 181, 25, 0.6) 0%, rgba(242, 140, 15, 0.25) 50%, transparent 75%);
+      top: -8%;
+      left: 10%;
+      animation: orbFloat1 16s ease-in-out infinite alternate;
+    }
+
+    .orb-2 {
+      width: 480px;
+      height: 480px;
+      background: radial-gradient(circle, rgba(13, 59, 112, 0.5) 0%, rgba(10, 116, 218, 0.22) 50%, transparent 75%);
+      bottom: -10%;
+      right: 8%;
+      animation: orbFloat2 18s ease-in-out infinite alternate;
+    }
+
+    .orb-3 {
+      width: 320px;
+      height: 320px;
+      background: radial-gradient(circle, rgba(254, 230, 164, 0.7) 0%, rgba(247, 181, 25, 0.2) 60%, transparent 80%);
+      top: 45%;
+      right: 25%;
+      animation: orbFloat3 14s ease-in-out infinite alternate;
+    }
+
+    @keyframes orbFloat1 {
+      0% {
+        transform: translate(0, 0) scale(1);
+        opacity: 0.5;
+      }
+      50% {
+        transform: translate(60px, 45px) scale(1.1);
+        opacity: 0.7;
+      }
+      100% {
+        transform: translate(-30px, 80px) scale(0.95);
+        opacity: 0.55;
+      }
+    }
+
+    @keyframes orbFloat2 {
+      0% {
+        transform: translate(0, 0) scale(1);
+        opacity: 0.45;
+      }
+      50% {
+        transform: translate(-70px, -50px) scale(1.12);
+        opacity: 0.65;
+      }
+      100% {
+        transform: translate(40px, -90px) scale(0.98);
+        opacity: 0.5;
+      }
+    }
+
+    @keyframes orbFloat3 {
+      0% {
+        transform: translate(0, 0) scale(1);
+        opacity: 0.6;
+      }
+      50% {
+        transform: translate(40px, -60px) scale(1.15);
+        opacity: 0.8;
+      }
+      100% {
+        transform: translate(-50px, 30px) scale(0.9);
+        opacity: 0.5;
+      }
+    }
+
+    /* Centralized 3D Tilt Auth Card with Luminous Glowing Outline */
+    .central-auth-card-wrapper {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      perspective: 1400px;
+      transform-style: preserve-3d;
+    }
+
+    /* Subtle Saffron Ambient Aura Behind Card (Reduced Glow) */
+    .central-auth-card-wrapper::before {
+      content: '';
+      position: absolute;
+      inset: -2px;
+      border-radius: 30px;
+      background: linear-gradient(135deg, rgba(247, 181, 25, 0.45) 0%, rgba(242, 140, 15, 0.3) 35%, rgba(254, 243, 199, 0.4) 65%, rgba(247, 181, 25, 0.4) 100%);
+      background-size: 200% 200%;
+      animation: authCardAuraRotate 8s ease-in-out infinite alternate;
+      filter: blur(8px);
+      opacity: 0.32;
+      z-index: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease, filter 0.3s ease;
+    }
+
+    .central-auth-card-wrapper:hover::before {
+      opacity: 0.48;
+      filter: blur(10px);
+    }
+
+    @keyframes authCardAuraRotate {
+      0% {
+        background-position: 0% 50%;
+        opacity: 0.28;
+      }
+      50% {
+        background-position: 100% 50%;
+        opacity: 0.42;
+      }
+      100% {
+        background-position: 0% 50%;
+        opacity: 0.28;
+      }
+    }
+
+    .central-auth-card {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      background: var(--pale-honey-card) !important;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1.5px solid rgba(247, 181, 25, 0.5) !important;
+      border-radius: 28px;
+      box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.6),
+        0 0 12px rgba(247, 181, 25, 0.16),
+        0 20px 50px rgba(8, 36, 71, 0.12) !important;
+      padding: 42px 38px 36px;
+      text-align: center;
+      overflow: hidden;
+      transform-style: preserve-3d;
+      transition: transform 0.2s cubic-bezier(0.25, 1, 0.5, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+      animation: cardEntrance 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards, cardOutlineBreathe 5s ease-in-out infinite alternate;
+    }
+
+    .central-auth-card:hover {
+      box-shadow:
+        0 0 0 1.5px rgba(255, 255, 255, 0.8),
+        0 0 18px rgba(247, 181, 25, 0.28),
+        0 25px 60px rgba(8, 36, 71, 0.16) !important;
+      border-color: rgba(247, 181, 25, 0.75) !important;
+    }
+
+    @keyframes cardOutlineBreathe {
+      0% {
+        border-color: rgba(247, 181, 25, 0.42);
+        box-shadow:
+          0 0 0 1px rgba(255, 255, 255, 0.5),
+          0 0 10px rgba(247, 181, 25, 0.14),
+          0 20px 50px rgba(8, 36, 71, 0.12);
+      }
+      50% {
+        border-color: rgba(247, 181, 25, 0.65);
+        box-shadow:
+          0 0 0 1px rgba(255, 255, 255, 0.7),
+          0 0 16px rgba(247, 181, 25, 0.24),
+          0 24px 55px rgba(8, 36, 71, 0.15);
+      }
+      100% {
+        border-color: rgba(247, 181, 25, 0.42);
+        box-shadow:
+          0 0 0 1px rgba(255, 255, 255, 0.5),
+          0 0 10px rgba(247, 181, 25, 0.14),
+          0 20px 50px rgba(8, 36, 71, 0.12);
+      }
+    }
+
+    @keyframes cardEntrance {
+      from {
+        opacity: 0;
+        transform: translateY(40px) scale(0.94);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Specular Reflection / Glare Overlay */
+    .card-specular-glare {
+      position: absolute;
+      inset: 0;
+      border-radius: 28px;
+      pointer-events: none;
+      z-index: 2;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      mix-blend-mode: overlay;
+    }
+
+    /* Staggered Content Animation */
+    .stagger-item {
+      opacity: 0;
+      transform: translateY(16px);
+      animation: staggerIn 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .stagger-1 { animation-delay: 0.08s; }
+    .stagger-2 { animation-delay: 0.16s; }
+    .stagger-3 { animation-delay: 0.24s; }
+    .stagger-4 { animation-delay: 0.32s; }
+    .stagger-5 { animation-delay: 0.40s; }
+    .stagger-6 { animation-delay: 0.48s; }
+    .stagger-7 { animation-delay: 0.56s; }
+
+    @keyframes staggerIn {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Centered Brand Header */
+    .brand-header-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+
+    .brand-logo-wrap {
+      position: relative;
+      width: 82px;
+      height: 82px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    /* Spinning Conic Gradient Halo */
+    .brand-logo-halo {
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, #F7B519, #F28C0F, #FFF3D1, #0A74DA, #F7B519);
+      filter: blur(10px);
+      opacity: 0.7;
+      animation: haloSpin 8s linear infinite, haloBreathe 3s ease-in-out infinite alternate;
+    }
+
+    @keyframes haloSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes haloBreathe {
+      0% {
+        opacity: 0.55;
+        transform: scale(0.94);
+      }
+      100% {
+        opacity: 0.85;
+        transform: scale(1.08);
+      }
+    }
+
+    .brand-logo-img {
+      position: relative;
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      object-fit: contain;
+      border: 3px solid #F7B519;
+      box-shadow: 0 4px 18px rgba(8, 36, 71, 0.18);
+      background: #FFF9EB;
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .brand-logo-wrap:hover .brand-logo-img {
+      transform: scale(1.08) rotate(4deg);
+    }
+
+    .brand-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 2.35rem;
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-my {
+      color: #F7B519 !important;
+      display: inline-block;
+      transition: transform 0.25s ease;
+    }
+
+    .brand-collegio {
+      color: #0D3B70 !important;
+      display: inline-block;
+      transition: transform 0.25s ease;
+    }
+
+    .brand-title:hover .brand-my {
+      transform: translateY(-2px);
+    }
+
+    .brand-title:hover .brand-collegio {
+      transform: translateY(2px);
+    }
+
+    .brand-tagline-text {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #0D3B70;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+
+    .slogan-script {
+      font-family: 'Caveat', cursive;
+      font-size: 1.68rem;
+      font-weight: 700;
+      color: #082447;
+      margin-top: 10px;
+      line-height: 1.25;
+      position: relative;
+      display: inline-block;
+    }
+
+    .slogan-script span {
+      color: #D97706;
+      position: relative;
+      font-weight: 800;
+    }
+
+    .slogan-script span::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      bottom: -3px;
+      width: 100%;
+      height: 3px;
+      background: linear-gradient(90deg, #F7B519, #F28C0F);
+      border-radius: 4px;
+      transform: scaleX(0);
+      transform-origin: left;
+      animation: drawUnderline 1s cubic-bezier(0.16, 1, 0.3, 1) 0.6s forwards;
+    }
+
+    @keyframes drawUnderline {
+      to { transform: scaleX(1); }
+    }
+
+    .auth-sub-desc {
+      font-size: 0.88rem;
+      color: #0D3B70;
+      margin-top: 8px;
+      margin-bottom: 18px;
+      line-height: 1.5;
+    }
+
+    /* Interactive Role Selector */
+    .role-selection-card {
+      margin-bottom: 20px;
+      background: #FFFDF5;
+      border: 1.5px solid #FCE6A4;
+      border-radius: 18px;
+      padding: 15px 16px;
+      box-shadow: 0 4px 18px rgba(247, 181, 25, 0.12);
+      transition: all 0.3s ease;
+      text-align: left;
+    }
+
+    .role-selection-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 11px;
+    }
+
+    .role-selection-title {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #082447;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .role-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: #FFF3D1;
+      border: 1px solid #FCE6A4;
+      color: #B45309;
+    }
+
+    .role-buttons-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .role-select-btn {
+      padding: 9px 5px;
+      background: #FFF9EB;
+      border: 1.5px solid #FCE6A4;
+      border-radius: 12px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 2px;
+      color: #082447;
+      transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .role-select-btn:hover {
+      background: #FFE8A3;
+      border-color: #F7B519;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(247, 181, 25, 0.25);
+    }
+
+    .role-select-btn.active {
+      background: linear-gradient(135deg, #FFF1C5 0%, #FFE394 100%);
+      border-color: #F28C0F;
+      box-shadow: 0 4px 14px rgba(242, 140, 15, 0.3);
+      transform: translateY(-2px) scale(1.02);
+    }
+
+    .role-btn-icon {
+      font-size: 1.25rem;
+      line-height: 1;
+    }
+
+    .role-btn-label {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: #082447;
+      line-height: 1.2;
+    }
+
+    .role-btn-sub {
+      font-size: 0.66rem;
+      font-weight: 600;
+      color: #7A6348;
+      line-height: 1.1;
+    }
+
+    /* Dynamic Questionnaire Styling with Modern Flexbox */
+    .role-questionnaire-box {
+      border-top: 1px dashed rgba(247, 181, 25, 0.65);
+      padding-top: 12px;
+      margin-top: 2px;
+      animation: tabFadeSlide 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .questionnaire-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 11px;
+      padding: 0 2px;
+    }
+
+    .questionnaire-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #0D3B70;
+      text-transform: uppercase;
+      letter-spacing: 0.45px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0;
+    }
+
+    .questionnaire-pill {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: #92400E;
+      background: #FEF3C7;
+      border: 1px solid #FDE68A;
+      border-radius: 999px;
+      padding: 2px 9px;
+      letter-spacing: 0.25px;
+    }
+
+    .q-flex-container {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      width: 100%;
+    }
+
+    .q-flex-row {
+      display: flex;
+      gap: 12px;
+      width: 100%;
+      align-items: stretch;
+    }
+
+    .q-field {
+      flex: 1 1 0;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      text-align: left;
+    }
+
+    .q-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: #082447;
+      letter-spacing: 0.35px;
+      text-transform: uppercase;
+      line-height: 1.2;
+    }
+
+    .q-label-icon {
+      font-size: 0.88rem;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .q-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+    }
+
+    .q-input, .q-select {
+      width: 100%;
+      height: 42px;
+      padding: 0 13px;
+      background: #FFFFFF;
+      border: 1.5px solid #FCE6A4;
+      border-radius: 11px;
+      color: #082447;
+      font-size: 0.86rem;
+      font-weight: 600;
+      outline: none;
+      transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+      font-family: inherit;
+      box-shadow: 0 1px 4px rgba(247, 181, 25, 0.08);
+    }
+
+    .q-select {
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+      padding-right: 32px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%230D3B70' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 11px center;
+      background-size: 14px 14px;
+    }
+
+    .q-input:hover, .q-select:hover {
+      border-color: #F7B519;
+      background-color: #FFFEFA;
+      box-shadow: 0 2px 8px rgba(247, 181, 25, 0.16);
+    }
+
+    .q-input:focus, .q-select:focus {
+      border-color: #F7B519;
+      background: #FFFFFF;
+      box-shadow: 0 0 0 3px rgba(247, 181, 25, 0.28);
+    }
+
+    .q-input::placeholder {
+      color: #94A3B8;
+      font-weight: 500;
+      font-size: 0.82rem;
+    }
+
+    /* Fallback grid if needed */
+    .question-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 520px) {
+      body {
+        padding: 18px 12px;
+      }
+      .central-auth-card {
+        padding: 26px 18px 24px;
+        border-radius: 22px;
+      }
+      .q-flex-row {
+        flex-direction: column;
+        gap: 10px;
+      }
+      .question-grid {
+        grid-template-columns: 1fr;
+      }
+      .role-buttons-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Google Sign-In Enhancements */
+    .btn-google-oneclick {
+      width: 100%;
+      height: 48px;
+      background: #FFFFFF;
+      border: 1.5px solid #FCE6A4;
+      border-radius: 12px;
+      color: #082447;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+      transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .btn-google-oneclick:hover {
+      background: #FFF9EB;
+      border-color: #F7B519;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(247, 181, 25, 0.25);
+    }
+
+    .btn-google-oneclick:active {
+      transform: translateY(0);
+    }
+
+    /* Centered Tabs */
+    .auth-tab-bar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 22px;
+      background: #FFF9EB;
+      padding: 5px;
+      border-radius: 14px;
+      border: 1px solid #FCE6A4;
+    }
+
+    .auth-tab-btn {
+      flex: 1;
+      height: 42px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+      background: transparent;
+      color: #0D3B70;
+    }
+
+    .auth-tab-btn.active {
+      background: linear-gradient(135deg, #F7B519 0%, #F28C0F 100%) !important;
+      color: #082447 !important;
+      box-shadow: 0 4px 14px rgba(247, 181, 25, 0.35) !important;
+      transform: scale(1.02);
+    }
+
+    .auth-tab-btn:hover:not(.active) {
+      background: rgba(247, 181, 25, 0.15) !important;
+      color: #082447;
+    }
+
+    /* Panel Switching Animation */
+    .tab-panel {
+      animation: tabFadeSlide 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes tabFadeSlide {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Form Styles */
+    .form-group-center {
+      text-align: left;
+      margin-bottom: 18px;
+    }
+
+    .form-label-clean {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #082447;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      transition: color 0.25s ease;
+    }
+
+    .form-input-clean {
+      width: 100%;
+      height: 48px;
+      padding: 0 16px;
+      background: #FFFDF5;
+      border: 1.5px solid #FCE6A4;
+      border-radius: 12px;
+      color: #082447;
+      font-size: 0.95rem;
+      transition: all 0.25s ease;
+    }
+
+    .form-input-clean:focus {
+      border-color: #F7B519;
+      outline: none;
+      box-shadow: 0 0 0 3.5px rgba(247, 181, 25, 0.28);
+      background: #FFFFFF;
+      transform: translateY(-1px);
+    }
+
+    .form-group-center:focus-within .form-label-clean {
+      color: #B45309;
+    }
+
+    .form-input-clean::placeholder {
+      color: #8F9CAE;
+    }
+
+    .btn-submit-main {
+      width: 100%;
+      height: 50px;
+      background: linear-gradient(135deg, #F7B519 0%, #F28C0F 100%);
+      border: none;
+      border-radius: 12px;
+      color: #082447;
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+      margin-top: 10px;
+      box-shadow: 0 6px 18px rgba(247, 181, 25, 0.4);
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-submit-main::after {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -60%;
+      width: 40%;
+      height: 200%;
+      background: linear-gradient(to right, transparent, rgba(255, 255, 255, 0.5), transparent);
+      transform: rotate(25deg);
+      animation: btnShineSweep 4.5s infinite;
+    }
+
+    @keyframes btnShineSweep {
+      0%, 75% { left: -60%; }
+      100% { left: 160%; }
+    }
+
+    .btn-submit-main:hover {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 10px 26px rgba(242, 140, 15, 0.5);
+    }
+
+    .btn-submit-main:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    .btn-send-otp {
+      height: 48px;
+      padding: 0 18px;
+      border-radius: 12px;
+      background: #082447;
+      color: #F4C27A;
+      font-weight: 700;
+      font-size: 0.85rem;
+      border: none;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.25s ease;
+      box-shadow: 0 4px 12px rgba(8, 36, 71, 0.2);
+    }
+
+    .btn-send-otp:hover {
+      background: #0D3B70;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(8, 36, 71, 0.3);
+    }
+
+    .btn-send-otp:active {
+      transform: translateY(0);
+    }
+
+    #otpHint:not(:empty) {
+      background: #FFF3D1;
+      border: 1px solid #FCE6A4;
+      color: #082447 !important;
+      padding: 8px 12px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(247, 181, 25, 0.15);
+      animation: tabFadeSlide 0.3s ease;
+    }
+
+    /* Trust Footer */
+    .auth-security-footer {
+      margin-top: 26px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(13, 59, 112, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: center;
+      text-align: center;
+    }
+
+    .auth-motto-cursive {
+      font-family: 'Caveat', cursive;
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: #0D3B70;
+      background: #FFF3D1;
+      border: 1.5px solid #FCE6A4;
+      padding: 8px 24px;
+      border-radius: 999px;
+      box-shadow: 0 4px 16px rgba(247, 181, 25, 0.22);
+      letter-spacing: 0.5px;
+      line-height: 1.25;
+      display: inline-block;
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      cursor: default;
+    }
+
+    .auth-motto-cursive:hover {
+      transform: translateY(-3px) scale(1.03);
+      box-shadow: 0 8px 24px rgba(247, 181, 25, 0.4);
+      border-color: #F7B519;
+      color: #082447;
+    }
+
+    /* Click Ripple Sparkle Effect */
+    .click-sparkle {
+      position: absolute;
+      pointer-events: none;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #F7B519;
+      box-shadow: 0 0 10px #F7B519;
+      animation: sparkleFly 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      z-index: 999;
+    }
+
+    @keyframes sparkleFly {
+      0% {
+        opacity: 1;
+        transform: translate(0, 0) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(var(--dx), var(--dy)) scale(0.2);
+      }
+    }
+
+    @media (max-width: 520px) {
+      .central-auth-card {
+        padding: 32px 22px;
+        border-radius: 22px;
+      }
+
+      .brand-title {
+        font-size: 2rem;
+      }
+
+      .slogan-script {
+        font-size: 1.45rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Ambient Animated Light Orbs -->
+  <div class="bg-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- Centered 3D Card Wrapper -->
+  <div class="central-auth-card-wrapper" id="cardWrapper">
+    <main class="central-auth-card" id="authCard" role="main">
+
+      <!-- Specular Glare Layer -->
+      <div class="card-specular-glare" id="cardGlare"></div>
+
+      <!-- Centered Brand Identity -->
+      <div class="brand-header-center stagger-item stagger-1">
+        <div class="brand-logo-wrap">
+          <div class="brand-logo-halo"></div>
+          <img src="/images/logo.png" alt="MyCollegio" class="brand-logo-img">
+        </div>
+        <h1 class="brand-title">
+          <span class="brand-my">My</span><span class="brand-collegio">Collegio</span>
+        </h1>
+        <div class="brand-tagline-text">Right College &bull; Real Guidance &bull; Brighter Future</div>
+        <div class="slogan-script">Choose the right college, with someone who's <span>already there.</span></div>
+      </div>
+
+      <!-- Interactive Role Selection Card (Step 1: Select Portal Role) -->
+      <div id="roleSelectorCard" class="role-selection-card stagger-item stagger-2">
+        <div class="role-selection-header">
+          <span class="role-selection-title" id="roleSelectorTitle">🎯 Select Your Portal Role:</span>
+          <span class="role-badge" id="selectedRoleBadge">Student Portal</span>
+        </div>
+        <div class="role-buttons-grid" id="roleButtonsGrid" style="grid-template-columns: repeat(3, 1fr); margin-bottom: 10px;">
+          <button type="button" class="role-select-btn active" id="roleBtn-student" onclick="selectRole('student', event)">
+            <span class="role-btn-icon">🎓</span>
+            <span class="role-btn-label">Student</span>
+            <span class="role-btn-sub">Login &amp; Sign Up</span>
+          </button>
+          <button type="button" class="role-select-btn" id="roleBtn-senior" onclick="selectRole('senior', event)">
+            <span class="role-btn-icon">👥</span>
+            <span class="role-btn-label">Mentor</span>
+            <span class="role-btn-sub">Verified Guide</span>
+          </button>
+          <button type="button" class="role-select-btn" id="roleBtn-admin" onclick="selectRole('admin', event)">
+            <span class="role-btn-icon">🛡️</span>
+            <span class="role-btn-label">Administrator</span>
+            <span class="role-btn-sub">2FA Staff Login</span>
+          </button>
+        </div>
+        <div id="roleNoticeStrip" style="font-size:0.78rem; color:#0D3B70; background:#FFFDF5; border:1px solid #FCE6A4; border-radius:10px; padding:8px 12px; font-weight:600;">
+          Student Portal: Sign in or register with your Enrollment ID &amp; college details.
+        </div>
+      </div>
+
+      <!-- Inline Status / Feedback Alert Banner -->
+      <div id="authAlertBanner" role="alert" style="display:none; margin: 12px 0; padding: 11px 14px; border-radius: 12px; font-size: 0.84rem; font-weight: 600; text-align: left; line-height: 1.45;"></div>
+
+      <!-- Centered Authentication Tabs (Adapts per Role: Admins have Login only) -->
+      <div class="auth-tab-bar stagger-item stagger-3" id="authTabBar" role="tablist" style="display:grid; grid-template-columns: repeat(2, 1fr); gap:6px;">
+        <button type="button" onclick="switchAuthTab('password')" id="tabPassword" class="auth-tab-btn active" role="tab" aria-selected="true">
+          🔑 Sign In
+        </button>
+        <button type="button" onclick="switchAuthTab('register')" id="tabRegister" class="auth-tab-btn" role="tab" aria-selected="false">
+          ✨ Register (<span id="regRoleLabel">Student</span>)
+        </button>
+      </div>
+
+      <!-- Password Login Form (Student, Mentor, Admin Step 1) -->
+      <form id="passwordForm" class="tab-panel stagger-item stagger-4" onsubmit="handlePasswordLogin(event)" novalidate>
+        <div class="form-group-center">
+          <label class="form-label-clean" for="loginEmail">Email Address <span style="color:#EF4444;">*</span></label>
+          <input type="text" id="loginEmail" class="form-input-clean" placeholder="Enter your email address" required autocomplete="email">
+        </div>
+        <div class="form-group-center">
+          <label class="form-label-clean" for="loginPassword">Password <span style="color:#EF4444;">*</span></label>
+          <div style="position:relative; display:flex; align-items:center;">
+            <input type="password" id="loginPassword" class="form-input-clean" placeholder="Enter your password" required autocomplete="current-password" style="padding-right: 68px; width:100%;">
+            <button type="button" onclick="togglePwdVisibility('loginPassword', this)" style="position:absolute; right:10px; background:none; border:none; font-size:0.75rem; font-weight:700; color:#0A74DA; cursor:pointer;">Show</button>
+          </div>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 14px; flex-wrap:wrap; gap:8px;">
+          <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.8rem; color:#0D3B70; font-weight:600; cursor:pointer;">
+            <input type="checkbox" id="loginRememberMe" style="width:15px; height:15px;"> Remember me (30 days)
+          </label>
+          <button type="button" onclick="openForgotPasswordPanel()" style="background:none; border:none; color:#0A74DA; font-size:0.8rem; font-weight:700; cursor:pointer; text-decoration:underline;">Forgot Password?</button>
+        </div>
+        <button type="submit" class="btn-submit-main" id="btnPasswordLogin">Login →</button>
+        <div id="loginToRegisterLink" style="margin-top:12px; text-align:center; font-size:0.82rem; color:#475569;">
+          Don't have an account? <button type="button" onclick="switchAuthTab('register')" style="background:none; border:none; color:#0A74DA; font-weight:700; cursor:pointer; text-decoration:underline; padding:0;">Register Now</button>
+        </div>
+      </form>
+
+      <!-- Admin Two-Factor Authentication (2FA) Panel -->
+      <form id="admin2faForm" class="tab-panel stagger-item stagger-4" style="display:none;" onsubmit="handleAdmin2faVerify(event)" novalidate>
+        <div style="background:#FFF9EB; border:1px solid #FCE6A4; border-radius:12px; padding:12px 14px; margin-bottom:14px; font-size:0.82rem; color:#082447;">
+          <strong>🛡️ Administrator 2FA Required</strong><br>
+          <span id="admin2faMessage">Enter the 6-digit verification code sent to your administrator email.</span>
+        </div>
+        <div class="form-group-center">
+          <label class="form-label-clean" for="admin2faCode">6-Digit Two-Factor Code <span style="color:#EF4444;">*</span></label>
+          <input type="text" id="admin2faCode" class="form-input-clean" placeholder="Enter 6-digit 2FA OTP" maxlength="6" required>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button type="submit" class="btn-submit-main" id="btnAdmin2faSubmit" style="flex:1;">Verify 2FA &amp; Enter Admin Console →</button>
+          <button type="button" onclick="switchAuthTab('password')" class="btn-send-otp" style="background:#EEF2F6; color:#082447;">Cancel</button>
+        </div>
+      </form>
+
+      <!-- Email-Only OTP Verification Screen -->
+      <div id="verifyEmailPanel" class="tab-panel stagger-item stagger-4" style="display:none;">
+        <div style="background:#FFFBEB; border:1px solid #FDE68A; border-radius:12px; padding:14px; margin-bottom:14px; font-size:0.84rem; color:#082447;">
+          <strong style="font-size:0.98rem; display:block; margin-bottom:4px;">Verify Your Email</strong>
+          <span id="verifyEmailDesc">We've sent a 6-digit verification code to your registered email address.</span>
+          <div style="margin-top:10px; display:flex; justify-content:space-between; align-items:center; font-size:0.78rem;">
+            <span>📧 Email: <strong id="verifyMaskedEmail">---</strong></span>
+            <span id="verifyEmailDeliveryBadge" style="padding:2px 8px; border-radius:999px; background:#E2E8F0; color:#334155; font-weight:700;">Pending</span>
+          </div>
+          <div id="verifyExpiryHint" style="margin-top:8px; font-size:0.75rem; color:#64748B;">Code expires in 5 minutes.</div>
+        </div>
+        <div class="form-group-center">
+          <label class="form-label-clean" for="verifySharedOtpInput">Enter 6-Digit Email Verification Code <span style="color:#EF4444;">*</span></label>
+          <input type="text" id="verifySharedOtpInput" inputmode="numeric" maxlength="6" autocomplete="one-time-code" class="form-input-clean" placeholder="Enter 6-digit code" style="text-align:center; letter-spacing:6px; font-weight:800; font-size:1.1rem;">
+        </div>
+        <div style="display:flex; gap:8px; margin-bottom:10px;">
+          <button type="button" id="btnVerifyEmailChannel" onclick="handleVerifyChannelOtp()" class="btn-submit-main" style="flex:1;">Verify Email →</button>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px;">
+          <button type="button" id="btnResendSharedOtp" onclick="handleResendSharedOtp()" class="btn-send-otp" style="font-size:0.78rem;">Resend OTP</button>
+          <button type="button" onclick="switchAuthTab('password')" style="background:none; border:none; color:#0A74DA; font-size:0.78rem; font-weight:700; cursor:pointer; text-decoration:underline;">Back to Sign In</button>
+        </div>
+      </div>
+
+      <!-- Forgot / Reset Password Inline Panel -->
+      <div id="forgotPanel" class="tab-panel stagger-item stagger-4" style="display:none;">
+        <div class="form-group-center">
+          <label class="form-label-clean" for="resetEmailInput">Registered Email Address <span style="color:#EF4444;">*</span></label>
+          <input type="email" id="resetEmailInput" class="form-input-clean" placeholder="Enter your registered email">
+        </div>
+        <div style="display:flex; gap:8px; margin-bottom:12px;">
+          <button type="button" onclick="handleRequestReset()" class="btn-send-otp" style="flex:1;">Send Password Reset Link</button>
+          <button type="button" onclick="switchAuthTab('password')" class="btn-send-otp" style="background:#EEF2F6; color:#082447;">Back</button>
+        </div>
+        <small id="resetHint" style="display:block; margin-bottom:10px; font-weight:600; font-size:0.8rem;"></small>
+        <div id="resetCompleteFields" style="display:none;">
+          <div class="form-group-center">
+            <label class="form-label-clean" for="resetTokenInput">Reset Token <span style="color:#EF4444;">*</span></label>
+            <input type="text" id="resetTokenInput" class="form-input-clean" placeholder="Paste password reset token">
+          </div>
+          <div class="form-group-center">
+            <label class="form-label-clean" for="resetNewPassword">New Password (8+ chars, Upper + Lower + Digit) <span style="color:#EF4444;">*</span></label>
+            <div style="position:relative; display:flex; align-items:center;">
+              <input type="password" id="resetNewPassword" class="form-input-clean" placeholder="New strong password" minlength="8" style="padding-right: 68px; width:100%;">
+              <button type="button" onclick="togglePwdVisibility('resetNewPassword', this)" style="position:absolute; right:10px; background:none; border:none; font-size:0.75rem; font-weight:700; color:#0A74DA; cursor:pointer;">Show</button>
+            </div>
+          </div>
+          <button type="button" onclick="handleConfirmReset()" class="btn-submit-main">Reset Password →</button>
+        </div>
+      </div>
+
+      <!-- Registration Form (Student 10 Fields / Mentor 11 Fields) -->
+      <form id="registerForm" class="tab-panel stagger-item stagger-4" style="display:none;" onsubmit="handleRoleRegisterSubmit(event)" novalidate>
+        <!-- Student Mandatory Fields -->
+        <div id="studentRegFields">
+          <div style="background:#EFF6FF; border:1px solid #BFDBFE; border-radius:10px; padding:8px 12px; margin-bottom:10px; font-size:0.76rem; color:#1E3A8A;">
+            Your unique <strong>Student Enrollment ID (MC-STU-...)</strong> is generated automatically upon registration and saved permanently to your profile.
+          </div>
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap:10px;">
+            <div class="form-group-center">
+              <label class="form-label-clean" for="stuFullName">Full Name <span style="color:#EF4444;">*</span></label>
+              <input type="text" id="stuFullName" class="form-input-clean" placeholder="Your full name" required>
+            </div>
+            <div class="form-group-center">
+              <label class="form-label-clean" for="stuEmail">Email Address <span style="color:#EF4444;">*</span></label>
+              <input type="email" id="stuEmail" class="form-input-clean" placeholder="you@college.ac.in" required>
+            </div>
+            <div class="form-group-center">
+              <label class="form-label-clean" for="stuMobile">Mobile Number <span style="color:#EF4444;">*</span></label>
+              <input type="tel" id="stuMobile" class="form-input-clean" placeholder="+91 9876543210" required>
+            </div>
+            <div class="form-group-center">
+              <label class="form-label-clean" for="stuDreamCollege">What is your Dream College/University? <span style="color:#EF4444;">*</span></label>
+              <input type="text" id="stuDreamCollege" class="form-input-clean" placeholder="e.g. IIT Delhi, Delhi University, AIIMS Delhi" required>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mentor Mandatory Fields -->
+        <div id="mentorRegFields" style="display:none;">
+          <div style="background:#FFF9EB; border:1px solid #FCE6A4; border-radius:10px; padding:8px 12px; margin-bottom:10px; font-size:0.76rem; color:#92400E;">
+            Note: Your unique <strong>Mentor ID (MC-MNT-...)</strong> is automatically generated on registration. Mentor accounts require email verification and administrator approval.
+          </div>
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap:10px;">
+            <div class="form-group-center">
+              <label class="form-label-clean" for="menFullName">Full Name <span style="color:#EF4444;">*</span></label>
+              <input type="text" id="menFullName" class="form-input-clean" placeholder="Your full name">
+            </div>
+            <div class="form-group-center">
+              <label class="form-label-clean" for="menEmail">Professional Email Address <span style="color:#EF4444;">*</span></label>
+              <input type="email" id="menEmail" class="form-input-clean" placeholder="name@institute.ac.in">
+            </div>
+            <div class="form-group-center">
+              <label class="form-label-clean" for="menMobile">Mobile Number <span style="color:#EF4444;">*</span></label>
+              <input type="tel" id="menMobile" class="form-input-clean" placeholder="+91 9876543210">
+            </div>
+            <div class="form-group-center">
+              <label class="form-label-clean" for="menOrg">Organization / Institution <span style="color:#EF4444;">*</span></label>
+              <input type="text" id="menOrg" class="form-input-clean" placeholder="e.g. NIT Trichy / Google">
+            </div>
+            <div class="form-group-center">
+              <label class="form-label-clean" for="menDept">Department <span style="color:#EF4444;">*</span></label>
+              <input type="text" id="menDept" class="form-input-clean" placeholder="e.g. Electrical Engineering">
+            </div>
+            <div class="form-group-center">
+              <label class="form-label-clean" for="menExpertise">Area of Expertise <span style="color:#EF4444;">*</span></label>
+              <input type="text" id="menExpertise" class="form-input-clean" placeholder="e.g. JoSAA Choice Filling, Placements">
+            </div>
+            <div class="form-group-center">
+              <label class="form-label-clean" for="menExp">Years of Experience <span style="color:#EF4444;">*</span></label>
+              <input type="number" id="menExp" min="0" max="60" class="form-input-clean" placeholder="e.g. 3">
+            </div>
+            <div class="form-group-center" style="grid-column: 1 / -1;">
+              <label class="form-label-clean" for="menQual">Qualification <span style="color:#EF4444;">*</span></label>
+              <input type="text" id="menQual" class="form-input-clean" placeholder="e.g. B.Tech CSE (Final Year) / M.Tech / Ph.D.">
+            </div>
+          </div>
+        </div>
+
+        <!-- Shared Password & Confirm Password -->
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap:10px; margin-top:4px;">
+          <div class="form-group-center">
+            <label class="form-label-clean" for="regPassword">Password <span style="color:#EF4444;">*</span></label>
+            <div style="position:relative; display:flex; align-items:center;">
+              <input type="password" id="regPassword" class="form-input-clean" placeholder="8+ chars, Upper, Lower &amp; Digit" required minlength="8" autocomplete="new-password" oninput="checkPasswordStrengthHint()" style="padding-right: 68px; width:100%;">
+              <button type="button" onclick="togglePwdVisibility('regPassword', this)" style="position:absolute; right:10px; background:none; border:none; font-size:0.75rem; font-weight:700; color:#0A74DA; cursor:pointer;">Show</button>
+            </div>
+            <small id="regPwdHint" style="font-size:0.72rem; color:#64748B;"></small>
+          </div>
+          <div class="form-group-center">
+            <label class="form-label-clean" for="regConfirmPassword">Confirm Password <span style="color:#EF4444;">*</span></label>
+            <div style="position:relative; display:flex; align-items:center;">
+              <input type="password" id="regConfirmPassword" class="form-input-clean" placeholder="Re-enter password" required minlength="8" autocomplete="new-password" style="padding-right: 68px; width:100%;">
+              <button type="button" onclick="togglePwdVisibility('regConfirmPassword', this)" style="position:absolute; right:10px; background:none; border:none; font-size:0.75rem; font-weight:700; color:#0A74DA; cursor:pointer;">Show</button>
+            </div>
+          </div>
+        </div>
+
+        <label style="display:flex; align-items:flex-start; gap:8px; margin:10px 0 6px; font-size:0.78rem; color:#0D3B70; font-weight:600; text-align:left; cursor:pointer;">
+          <input type="checkbox" id="regTermsCheckbox" style="width:16px; height:16px; margin-top:2px; flex-shrink:0;" required>
+          <span>I have read and agree to the <a href="#terms" onclick="openLegalModal('terms'); return false;" style="color:#0A74DA; text-decoration:underline;">Terms &amp; Conditions</a> and <a href="#privacy" onclick="openLegalModal('privacy'); return false;" style="color:#0A74DA; text-decoration:underline;">Privacy Policy</a>.</span>
+        </label>
+
+        <button type="submit" class="btn-submit-main" id="btnRegisterSubmit" style="margin-top:8px;">Register →</button>
+        <div style="margin-top:12px; text-align:center; font-size:0.82rem; color:#475569;">
+          Already have an account? <button type="button" onclick="switchAuthTab('password')" style="background:none; border:none; color:#0A74DA; font-weight:700; cursor:pointer; text-decoration:underline; padding:0;">Login</button>
+        </div>
+      </form>
+
+      <!-- Trust Footer -->
+      <footer class="auth-security-footer stagger-item stagger-5">
+        <span class="auth-motto-cursive">Guide Students for Lifetime Success</span>
+      </footer>
+
+    </main>
+  </div>
+
+  <!-- Legal Document Modal (Terms & Conditions / Privacy Policy) -->
+  <div id="legalDocModal" style="display:none; position:fixed; inset:0; background:rgba(8,36,71,0.72); z-index:9999; align-items:center; justify-content:center; padding:18px;">
+    <div style="background:#FFFDF5; border:1.5px solid #FCE6A4; border-radius:16px; max-width:520px; width:100%; max-height:80vh; overflow-y:auto; padding:22px; color:#082447; text-align:left; box-shadow:0 20px 50px rgba(0,0,0,0.35);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 id="legalModalTitle" style="margin:0; font-size:1.15rem;">Terms &amp; Conditions</h3>
+        <button type="button" onclick="closeLegalModal()" style="background:none; border:none; font-size:1.2rem; cursor:pointer; color:#082447;">✕</button>
+      </div>
+      <div id="legalModalBody" style="font-size:0.84rem; line-height:1.55; color:#334155;"></div>
+      <div style="margin-top:16px; text-align:right;">
+        <button type="button" onclick="closeLegalModal()" class="btn-submit-main" style="width:auto; padding:8px 18px;">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentSelectedRole = 'student';
+    let pending2faChallengeId = null;
+    let pendingVerifyEmail = sessionStorage.getItem('mc_pending_verify_email') || '';
+
+    function showAuthAlert(msg, type = 'error') {
+      const box = document.getElementById('authAlertBanner');
+      if (!box) return;
+      box.style.display = 'block';
+      if (type === 'success') {
+        box.style.background = '#DCFCE7';
+        box.style.border = '1px solid #86EFAC';
+        box.style.color = '#166534';
+      } else if (type === 'warning') {
+        box.style.background = '#FEF3C7';
+        box.style.border = '1px solid #FDE68A';
+        box.style.color = '#92400E';
+      } else {
+        box.style.background = '#FEE2E2';
+        box.style.border = '1px solid #FCA5A5';
+        box.style.color = '#991B1B';
+      }
+      box.textContent = msg;
+    }
+
+    function clearAuthAlert() {
+      const box = document.getElementById('authAlertBanner');
+      if (box) box.style.display = 'none';
+    }
+
+    function togglePwdVisibility(inputId, btn) {
+      const el = document.getElementById(inputId);
+      if (!el) return;
+      const show = el.type === 'password';
+      el.type = show ? 'text' : 'password';
+      if (btn) btn.textContent = show ? 'Hide' : 'Show';
+    }
+
+    function checkPasswordStrengthHint() {
+      const pwd = document.getElementById('regPassword')?.value || '';
+      const hint = document.getElementById('regPwdHint');
+      if (!hint) return;
+      if (!pwd) { hint.textContent = ''; return; }
+      const ok = pwd.length >= 8 && /[A-Z]/.test(pwd) && /[a-z]/.test(pwd) && /\d/.test(pwd);
+      hint.textContent = ok
+        ? '✓ Strong password complexity met'
+        : 'Must have 8+ chars, uppercase, lowercase & number';
+      hint.style.color = ok ? '#15803D' : '#DC2626';
+    }
+
+    // Tab Switching with Smooth Animation
+    function switchAuthTab(tab) {
+      clearAuthAlert();
+      const panels = {
+        password: document.getElementById('passwordForm'),
+        register: document.getElementById('registerForm'),
+        otp: document.getElementById('otpForm'),
+        forgot: document.getElementById('forgotPanel'),
+        verify: document.getElementById('verifyEmailPanel'),
+        admin2fa: document.getElementById('admin2faForm')
+      };
+      const tabs = {
+        password: document.getElementById('tabPassword'),
+        register: document.getElementById('tabRegister')
+      };
+
+      // Prevent public registration if Administrator portal is selected
+      if (tab === 'register' && currentSelectedRole === 'admin') {
+        tab = 'password';
+      }
+
+      Object.entries(panels).forEach(([k, el]) => {
+        if (el) el.style.display = k === tab ? 'block' : 'none';
+      });
+      Object.entries(tabs).forEach(([k, btn]) => {
+        if (!btn) return;
+        const active = k === tab;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+    }
+
+    function openForgotPasswordPanel() {
+      switchAuthTab('forgot');
+    }
+
+    function validateClientPassword(pwd) {
+      return pwd.length >= 8 && /[A-Z]/.test(pwd) && /[a-z]/.test(pwd) && /\d/.test(pwd);
+    }
+
+    async function ensureCsrfToken() {
+      const m = document.cookie.match(/(?:^|;\s*)mc_csrf=([^;]+)/);
+      if (m && m[1]) return decodeURIComponent(m[1]);
+      try {
+        const res = await fetch('/api/auth/csrf', { credentials: 'include' });
+        const data = await res.json();
+        return data.csrfToken || '';
+      } catch {
+        return '';
+      }
+    }
+
+    async function authPost(url, body) {
+      const csrf = await ensureCsrfToken();
+      const headers = { 'Content-Type': 'application/json' };
+      if (csrf) headers['X-CSRF-Token'] = csrf;
+      return fetch(url, {
+        method: 'POST',
+        credentials: 'include',
+        headers,
+        body: JSON.stringify(body || {})
+      });
+    }
+
+    async function handlePasswordLogin(e) {
+      e.preventDefault();
+      clearAuthAlert();
+      if (e) createSparkleBurst(e);
+      const identifier = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      const rememberMe = Boolean(document.getElementById('loginRememberMe')?.checked);
+
+      if (!identifier) {
+        showAuthAlert('Please enter your Email Address or Username.', 'error');
+        return;
+      }
+      if (!password) {
+        showAuthAlert('Please enter your password.', 'error');
+        return;
+      }
+
+      const endpoint = currentSelectedRole === 'admin' ? '/api/auth/admin/login' : '/api/auth/login';
+
+      try {
+        const res = await authPost(endpoint, {
+          identifier,
+          email: identifier,
+          password,
+          role: currentSelectedRole,
+          rememberMe,
+          requireEmailVerified: currentSelectedRole !== 'admin'
+        });
+        const data = await res.json();
+
+        if (res.ok && data.requires2FA) {
+          pending2faChallengeId = data.challengeId;
+          const msgEl = document.getElementById('admin2faMessage');
+          if (msgEl) {
+            msgEl.textContent = data.dev2faOtp
+              ? `${data.message} (Dev 2FA OTP: ${data.dev2faOtp})`
+              : data.message;
+          }
+          if (data.dev2faOtp) {
+            const codeInp = document.getElementById('admin2faCode');
+            if (codeInp) codeInp.value = data.dev2faOtp;
+          }
+          switchAuthTab('admin2fa');
+          showAuthAlert(data.message, 'warning');
+          return;
+        }
+
+        if (res.ok && data.success) {
+          saveAuthAndRedirect(data);
+        } else if (data.pendingApproval) {
+          showAuthAlert(data.error || 'Your mentor account is awaiting approval.', 'warning');
+          if (data.error) setTimeout(() => window.location.replace('/mentor-pending.html'), 1200);
+        } else if (data.code === 'EMAIL_NOT_VERIFIED') {
+          pendingVerifyEmail = identifier;
+          document.getElementById('verifyEmailDesc').textContent = 'Please verify your email address before logging in.';
+          switchAuthTab('verify');
+          showAuthAlert(data.error || 'Please verify your email.', 'warning');
+        } else {
+          showAuthAlert(data.error || 'Invalid credentials.', 'error');
+        }
+      } catch (err) {
+        showAuthAlert('Network error: ' + err.message, 'error');
+      }
+    }
+
+    async function handleAdmin2faVerify(e) {
+      e.preventDefault();
+      clearAuthAlert();
+      const otp = document.getElementById('admin2faCode').value.trim();
+      const rememberMe = Boolean(document.getElementById('loginRememberMe')?.checked);
+      if (!/^\d{6}$/.test(otp)) {
+        showAuthAlert('Please enter the 6-digit 2FA verification code.', 'error');
+        return;
+      }
+      try {
+        const res = await fetch('/api/auth/admin/verify-2fa', {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ challengeId: pending2faChallengeId, otp, rememberMe })
+        });
+        const data = await res.json();
+        if (res.ok && data.success) {
+          saveAuthAndRedirect(data);
+        } else {
+          showAuthAlert(data.error || 'Invalid 2FA verification code.', 'error');
+        }
+      } catch (err) {
+        showAuthAlert('Network error: ' + err.message, 'error');
+      }
+    }
+
+    async function handleRoleRegisterSubmit(e) {
+      e.preventDefault();
+      clearAuthAlert();
+      if (e) createSparkleBurst(e);
+      if (currentSelectedRole === 'admin') {
+        showAuthAlert('Public administrator registration is disabled.', 'error');
+        return;
+      }
+
+      const password = document.getElementById('regPassword').value;
+      const confirmPassword = document.getElementById('regConfirmPassword').value;
+      if (!validateClientPassword(password)) {
+        showAuthAlert('Password must be at least 8 characters and include uppercase, lowercase, and a number.', 'error');
+        return;
+      }
+      if (password !== confirmPassword) {
+        showAuthAlert('Password confirmation does not match.', 'error');
+        return;
+      }
+
+      let endpoint = '/api/auth/register/student';
+      let payload = {};
+
+      if (currentSelectedRole === 'student') {
+        payload = {
+          fullName: document.getElementById('stuFullName').value.trim(),
+          email: document.getElementById('stuEmail').value.trim(),
+          mobileNumber: document.getElementById('stuMobile').value.trim(),
+          dreamCollege: document.getElementById('stuDreamCollege').value.trim(),
+          password,
+          confirmPassword
+        };
+        if (Object.values(payload).some(v => !v)) {
+          showAuthAlert('Please fill in all mandatory student registration fields including your Dream College/University.', 'error');
+          return;
+        }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email)) {
+          showAuthAlert('Please enter a valid student email address.', 'error');
+          return;
+        }
+        if (!/^(\+91)?[6-9]\d{9}$/.test(payload.mobileNumber.replace(/\s+/g, ''))) {
+          showAuthAlert('Please enter a valid 10-digit mobile number.', 'error');
+          return;
+        }
+      } else {
+        endpoint = '/api/auth/register/mentor';
+        payload = {
+          fullName: document.getElementById('menFullName').value.trim(),
+          email: document.getElementById('menEmail').value.trim(),
+          mobileNumber: document.getElementById('menMobile').value.trim(),
+          organizationName: document.getElementById('menOrg').value.trim(),
+          department: document.getElementById('menDept').value.trim(),
+          areaOfExpertise: document.getElementById('menExpertise').value.trim(),
+          yearsOfExperience: document.getElementById('menExp').value.trim(),
+          qualification: document.getElementById('menQual').value.trim(),
+          password,
+          confirmPassword
+        };
+        if (Object.values(payload).some(v => v === '')) {
+          showAuthAlert('Please fill in all mandatory mentor registration fields.', 'error');
+          return;
+        }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email)) {
+          showAuthAlert('Please enter a valid professional email address.', 'error');
+          return;
+        }
+        if (!/^(\+91)?[6-9]\d{9}$/.test(payload.mobileNumber.replace(/\s+/g, ''))) {
+          showAuthAlert('Please enter a valid 10-digit mobile number.', 'error');
+          return;
+        }
+      }
+
+      if (!termsAcceptedCheckbox()) {
+        showAuthAlert('Please accept the Terms and Conditions to complete registration.', 'error');
+        return;
+      }
+
+      try {
+        const res = await authPost(endpoint, { ...payload, termsAccepted: true, termsVersion: '2026.1', privacyVersion: '2026.1' });
+        const data = await res.json();
+        if (res.ok && data.success) {
+          pendingVerifyEmail = payload.email;
+          sessionStorage.setItem('mc_pending_verify_email', pendingVerifyEmail);
+          sessionStorage.setItem('mc_pending_verify_state', JSON.stringify(data.otpChallenge || {}));
+          renderVerifyChallengeState(data.otpChallenge || {}, data.user || {});
+          switchAuthTab('verify');
+          showAuthAlert('Registration pending email verification. Enter the 6-digit code sent to your email.', 'success');
+        } else {
+          showAuthAlert(data.error || 'Registration failed.', 'error');
+        }
+      } catch (err) {
+        showAuthAlert('Network error: ' + err.message, 'error');
+      }
+    }
+
+    function openLegalModal(type) {
+      const modal = document.getElementById('legalDocModal');
+      const title = document.getElementById('legalModalTitle');
+      const body = document.getElementById('legalModalBody');
+      if (!modal || !title || !body) return;
+      if (type === 'privacy') {
+        title.textContent = 'MyCollegio Privacy Policy (v2026.1)';
+        body.innerHTML = '<p>MyCollegio collects your name, email address, contact number, and academic preferences solely to provide verified college admission counselling, predictor tools, and mentorship services.</p><p>Passwords and verification OTPs are stored exclusively as cryptographic hashes and are never shared or exposed.</p>';
+      } else {
+        title.textContent = 'MyCollegio Terms & Conditions (v2026.1)';
+        body.innerHTML = '<p>By registering on MyCollegio, you confirm that the information submitted is accurate and agree to follow our Fair Guidance Policy and community standards.</p><p>Permanent accounts are activated only after successful email OTP verification. Mentor accounts additionally require administrator approval.</p>';
+      }
+      modal.style.display = 'flex';
+    }
+
+    function closeLegalModal() {
+      const modal = document.getElementById('legalDocModal');
+      if (modal) modal.style.display = 'none';
+    }
+
+    function termsAcceptedCheckbox() {
+      const box = document.getElementById('regTermsCheckbox');
+      return Boolean(box && box.checked);
+    }
+
+    let resendCountdownTimer = null;
+
+    function formatDeliveryStatus(status) {
+      if (status === 'accepted') return { text: 'Accepted by provider', bg: '#DCFCE7', color: '#166534' };
+      if (status === 'delivered') return { text: 'Delivered', bg: '#DCFCE7', color: '#166534' };
+      if (status === 'mocked') return { text: 'Simulated (Dev Mode)', bg: '#DBEAFE', color: '#1E40AF' };
+      if (status === 'failed') return { text: 'Delivery Failed', bg: '#FEE2E2', color: '#991B1B' };
+      return { text: 'Pending', bg: '#E2E8F0', color: '#334155' };
+    }
+
+    function renderVerifyChallengeState(challenge) {
+      const mEmail = document.getElementById('verifyMaskedEmail');
+      if (mEmail && challenge.maskedEmail) mEmail.textContent = challenge.maskedEmail;
+
+      const emailBadge = document.getElementById('verifyEmailDeliveryBadge');
+      const eInfo = formatDeliveryStatus(challenge.delivery?.email?.status);
+      if (emailBadge) {
+        emailBadge.textContent = eInfo.text;
+        emailBadge.style.background = eInfo.bg;
+        emailBadge.style.color = eInfo.color;
+      }
+
+      const btnEmail = document.getElementById('btnVerifyEmailChannel');
+      if (btnEmail) { btnEmail.disabled = false; btnEmail.textContent = 'Verify Email →'; }
+      startResendCooldown(60);
+    }
+
+    function startResendCooldown(seconds) {
+      const btn = document.getElementById('btnResendSharedOtp');
+      if (!btn) return;
+      if (resendCountdownTimer) clearInterval(resendCountdownTimer);
+      let remaining = seconds;
+      btn.disabled = true;
+      btn.textContent = `Resend OTP (${remaining}s)`;
+      resendCountdownTimer = setInterval(() => {
+        remaining -= 1;
+        if (remaining <= 0) {
+          clearInterval(resendCountdownTimer);
+          btn.disabled = false;
+          btn.textContent = 'Resend OTP';
+        } else {
+          btn.textContent = `Resend OTP (${remaining}s)`;
+        }
+      }, 1000);
+    }
+
+    async function handleVerifyChannelOtp() {
+      const otp = (document.getElementById('verifySharedOtpInput')?.value || '').trim();
+      if (!/^\d{6}$/.test(otp)) {
+        showAuthAlert('Please enter the 6-digit verification code.', 'error');
+        return;
+      }
+      if (!pendingVerifyEmail) {
+        pendingVerifyEmail = sessionStorage.getItem('mc_pending_verify_email') || '';
+      }
+      if (!pendingVerifyEmail) {
+        showAuthAlert('No pending registration found. Please register or sign in again.', 'error');
+        return;
+      }
+      const btn = document.getElementById('btnVerifyEmailChannel');
+      const prevText = btn ? btn.textContent : '';
+      if (btn) { btn.disabled = true; btn.textContent = 'Verifying...'; }
+      try {
+        const res = await authPost('/api/auth/verify-registration-otp', {
+          email: pendingVerifyEmail,
+          otp
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          if (btn) { btn.disabled = false; btn.textContent = prevText; }
+          showAuthAlert(data.error || 'Verification failed.', 'error');
+          return;
+        }
+        if (btn) { btn.disabled = true; btn.textContent = '✓ Email Verified'; }
+        if (data.activated) {
+          sessionStorage.removeItem('mc_pending_verify_email');
+          sessionStorage.removeItem('mc_pending_verify_state');
+          if (data.token && data.user) {
+            showAuthAlert(data.message || 'Email verified! Redirecting to Home...', 'success');
+            saveAuthAndRedirect({ ...data, redirectTo: '/home.html' });
+            return;
+          }
+          showAuthAlert(data.message || 'Email verified!', 'success');
+        } else {
+          showAuthAlert(data.message, 'success');
+        }
+      } catch (err) {
+        if (btn) { btn.disabled = false; btn.textContent = prevText; }
+        showAuthAlert('Network error: ' + err.message, 'error');
+      }
+    }
+
+    async function handleResendSharedOtp() {
+      if (!pendingVerifyEmail) {
+        showAuthAlert('No email address queued for verification.', 'error');
+        return;
+      }
+      try {
+        const res = await authPost('/api/auth/resend-registration-otp', { email: pendingVerifyEmail });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          showAuthAlert(data.error || 'Could not resend OTP.', 'error');
+          return;
+        }
+        renderVerifyChallengeState(data);
+        showAuthAlert('A new 6-digit verification code has been sent to your registered email address.', 'success');
+      } catch (err) {
+        showAuthAlert('Network error: ' + err.message, 'error');
+      }
+    }
+
+    async function handleRequestReset() {
+      const email = document.getElementById('resetEmailInput').value.trim();
+      const hint = document.getElementById('resetHint');
+      if (!email) {
+        hint.textContent = 'Enter your registered email first.';
+        hint.style.color = '#EF4444';
+        return;
+      }
+      const res = await fetch('/api/auth/forgot-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email })
+      });
+      const data = await res.json();
+      hint.textContent = data.resetToken
+        ? `${data.message} Dev reset token: ${data.resetToken}`
+        : (data.message || 'Check your email inbox.');
+      hint.style.color = '#10B981';
+      document.getElementById('resetCompleteFields').style.display = 'block';
+      if (data.resetToken) document.getElementById('resetTokenInput').value = data.resetToken;
+    }
+
+    async function handleConfirmReset() {
+      const token = document.getElementById('resetTokenInput').value.trim();
+      const newPassword = document.getElementById('resetNewPassword').value;
+      const res = await fetch('/api/auth/reset-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token, newPassword })
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        alert(data.message);
+        switchAuthTab('password');
+      } else {
+        alert(data.error || 'Could not reset password.');
+      }
+    }
+
+    // Sparkle Burst Micro-Interaction
+    function createSparkleBurst(e) {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const originX = rect.left + rect.width / 2;
+      const originY = rect.top + rect.height / 2;
+
+      for (let i = 0; i < 7; i++) {
+        const sparkle = document.createElement('div');
+        sparkle.className = 'click-sparkle';
+        const angle = Math.random() * Math.PI * 2;
+        const dist = 30 + Math.random() * 40;
+        const dx = Math.cos(angle) * dist + 'px';
+        const dy = Math.sin(angle) * dist + 'px';
+        sparkle.style.setProperty('--dx', dx);
+        sparkle.style.setProperty('--dy', dy);
+        sparkle.style.left = originX + 'px';
+        sparkle.style.top = originY + 'px';
+        document.body.appendChild(sparkle);
+        setTimeout(() => sparkle.remove(), 650);
+      }
+    }
+
+    // Role State & Selection Logic (currentSelectedRole declared above)
+    const roleMeta = {
+      student: {
+        label: 'Student',
+        badge: 'Student Portal',
+        notice: ''
+      },
+      senior: {
+        label: 'Mentor',
+        badge: 'Mentor Portal',
+        notice: ''
+      },
+      admin: {
+        label: 'Administrator',
+        badge: 'Administrator 2FA',
+        notice: 'Restricted Staff Access: Two-Factor Authentication (2FA) is mandatory. Public registration disabled.'
+      }
+    };
+
+    function selectRole(role, e) {
+      if (e) createSparkleBurst(e);
+      currentSelectedRole = role;
+      clearAuthAlert();
+
+      document.querySelectorAll('.role-select-btn').forEach(btn => btn.classList.remove('active'));
+      const activeBtn = document.getElementById(`roleBtn-${role}`);
+      if (activeBtn) activeBtn.classList.add('active');
+
+      const badge = document.getElementById('selectedRoleBadge');
+      const notice = document.getElementById('roleNoticeStrip');
+      const regRoleLabel = document.getElementById('regRoleLabel');
+      const tabRegister = document.getElementById('tabRegister');
+      const authTabBar = document.getElementById('authTabBar');
+      const studentFields = document.getElementById('studentRegFields');
+      const mentorFields = document.getElementById('mentorRegFields');
+      const regLink = document.getElementById('loginToRegisterLink');
+
+      if (badge && roleMeta[role]) badge.textContent = roleMeta[role].badge;
+      if (notice && roleMeta[role]) notice.textContent = roleMeta[role].notice;
+      if (regRoleLabel && roleMeta[role]) regRoleLabel.textContent = roleMeta[role].label;
+
+      if (role === 'admin') {
+        if (tabRegister) tabRegister.style.display = 'none';
+        if (authTabBar) authTabBar.style.gridTemplateColumns = '1fr';
+        if (regLink) regLink.style.display = 'none';
+        switchAuthTab('password');
+      } else {
+        if (tabRegister) tabRegister.style.display = '';
+        if (authTabBar) authTabBar.style.gridTemplateColumns = 'repeat(2, 1fr)';
+        if (regLink) regLink.style.display = '';
+        if (studentFields) studentFields.style.display = role === 'student' ? 'block' : 'none';
+        if (mentorFields) mentorFields.style.display = role === 'senior' ? 'block' : 'none';
+      }
+    }
+
+    function getProfileData() {
+      return {};
+    }
+
+    function getRoleDashboardUrl(role) {
+      if (role === 'admin' || role === 'super_admin') return '/admin-dashboard';
+      if (role === 'senior') return '/mentor-dashboard';
+      return '/student-dashboard';
+    }
+
+    function saveAuthAndRedirect(data) {
+      sessionStorage.setItem('mc_session_authenticated', 'true');
+      if (data.token) localStorage.setItem('mc_token', data.token);
+      if (data.user) localStorage.setItem('mc_user', JSON.stringify(data.user));
+
+      const role = data.user?.role || currentSelectedRole;
+      const defaultTarget = '/home.html';
+      const redirectTarget = sessionStorage.getItem('mc_redirect_after_login');
+      sessionStorage.removeItem('mc_redirect_after_login');
+
+      if (redirectTarget && redirectTarget.startsWith('/') && !redirectTarget.startsWith('//')) {
+        const lower = redirectTarget.toLowerCase();
+        const isAuthRoute = lower === '/' || lower.includes('index.html') || lower === '/index';
+        const isMismatch =
+          (role === 'student' && (lower.includes('admin') || lower.includes('mentor'))) ||
+          (role === 'senior' && (lower.includes('admin') || lower.includes('student-dashboard')));
+        if (!isAuthRoute && !isMismatch) {
+          window.location.replace(redirectTarget);
+          return;
+        }
+      }
+
+      window.location.replace(defaultTarget);
+    }
+
+    async function loginWithGoogleAccount(email, password, e) {
+      if (e) createSparkleBurst(e);
+      const role = currentSelectedRole;
+      const profileData = getProfileData(role);
+      const cleanEmail = String(email || '').trim();
+
+      if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+        alert('Please enter a valid Google email address.');
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/auth/google', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: cleanEmail,
+            name: cleanEmail.split('@')[0],
+            password: password || undefined,
+            role,
+            profileData
+          })
+        });
+        const data = await res.json();
+        if (data.success) {
+          saveAuthAndRedirect(data);
+        } else {
+          alert(data.error || 'Google login failed');
+        }
+      } catch (err) {
+        alert('Network error: ' + err.message);
+      }
+    }
+
+    function handleGoogleEmailPasswordLogin(e) {
+      if (e) e.preventDefault();
+      const email = document.getElementById('googleEmail')?.value.trim();
+      const password = document.getElementById('googlePassword')?.value;
+      if (!email) {
+        alert('Please enter your Google email address.');
+        return;
+      }
+      if (!password) {
+        alert('Please enter your password.');
+        return;
+      }
+      loginWithGoogleAccount(email, password, e);
+    }
+
+    function handleContinueWithGoogle(e) {
+      if (e) createSparkleBurst(e);
+      const typedEmail = document.getElementById('googleEmail')?.value.trim();
+      if (typedEmail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(typedEmail)) {
+        loginWithGoogleAccount(typedEmail, '', e);
+        return;
+      }
+      const chosen = window.prompt('Continue with Google \u2014 Enter your Google profile email:', '');
+      if (chosen && chosen.trim()) {
+        const email = chosen.trim();
+        if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          if (document.getElementById('googleEmail')) document.getElementById('googleEmail').value = email;
+          loginWithGoogleAccount(email, '', e);
+        } else {
+          alert('Please enter a valid Google email address.');
+        }
+      }
+    }
+
+    async function handleGoogleLogin() {
+      handleContinueWithGoogle();
+    }
+
+    // Initialize role selector & email verification/reset query params on load
+    document.addEventListener('DOMContentLoaded', () => {
+      const qs = new URLSearchParams(window.location.search);
+      const vt = qs.get('verifyToken');
+      const rt = qs.get('resetToken');
+      const redirectTarget = (sessionStorage.getItem('mc_redirect_after_login') || '').toLowerCase();
+      if (redirectTarget.includes('admin')) {
+        selectRole('admin');
+      } else if (redirectTarget.includes('senior') || redirectTarget.includes('mentor')) {
+        selectRole('senior');
+      } else {
+        selectRole('student');
+      }
+      if (vt) {
+        document.getElementById('verifyEmailTokenInput').value = vt;
+        switchAuthTab('verify');
+      } else if (rt) {
+        document.getElementById('resetCompleteFields').style.display = 'block';
+        document.getElementById('resetTokenInput').value = rt;
+        switchAuthTab('forgot');
+      } else if (qs.get('mode') === 'register') {
+        switchAuthTab('register');
+      }
+      if (pendingVerifyEmail) {
+        try {
+          const savedChallenge = JSON.parse(sessionStorage.getItem('mc_pending_verify_state') || '{}');
+          renderVerifyChallengeState(savedChallenge);
+          switchAuthTab('verify');
+        } catch (_) {}
+      }
+      if (qs.get('authRequired') === '1') {
+        showAuthAlert('Please register and log in to access your protected dashboard.', 'warning');
+      } else if (qs.get('verifyRequired') === '1') {
+        showAuthAlert('Registration is incomplete. Please verify your email before signing in.', 'warning');
+      }
+    });
+
+    // Interactive Smooth 3D Card Tilt with Specular Glare
+    (function init3dCardTilt() {
+      const card = document.getElementById('authCard');
+      const glare = document.getElementById('cardGlare');
+      if (!card || !glare) return;
+
+      let bounds;
+      let isHovered = false;
+      let mouseX = 0;
+      let mouseY = 0;
+      let currentX = 0;
+      let currentY = 0;
+      let currentRotateX = 0;
+      let currentRotateY = 0;
+      let animationFrame;
+
+      function updateBounds() {
+        bounds = card.getBoundingClientRect();
+      }
+
+      window.addEventListener('resize', updateBounds);
+      updateBounds();
+
+      document.addEventListener('mousemove', (e) => {
+        if (!bounds) updateBounds();
+        mouseX = e.clientX;
+        mouseY = e.clientY;
+
+        const isInside = (
+          mouseX >= bounds.left - 40 &&
+          mouseX <= bounds.right + 40 &&
+          mouseY >= bounds.top - 40 &&
+          mouseY <= bounds.bottom + 40
+        );
+
+        if (isInside && !isHovered) {
+          isHovered = true;
+          glare.style.opacity = '1';
+        } else if (!isInside && isHovered) {
+          isHovered = false;
+          glare.style.opacity = '0';
+        }
+      });
+
+      function renderTilt() {
+        if (bounds) {
+          const cardCenterX = bounds.left + bounds.width / 2;
+          const cardCenterY = bounds.top + bounds.height / 2;
+
+          let targetRotateX = 0;
+          let targetRotateY = 0;
+
+          if (isHovered) {
+            const deltaX = (mouseX - cardCenterX) / (bounds.width / 2);
+            const deltaY = (mouseY - cardCenterY) / (bounds.height / 2);
+
+            // Subtle max 8 degree tilt
+            targetRotateX = -deltaY * 7;
+            targetRotateY = deltaX * 7;
+
+            // Specular reflection position
+            const glareX = ((mouseX - bounds.left) / bounds.width) * 100;
+            const glareY = ((mouseY - bounds.top) / bounds.height) * 100;
+            glare.style.background = `radial-gradient(circle 320px at ${glareX}% ${glareY}%, rgba(255, 255, 255, 0.42), transparent 75%)`;
+          }
+
+          // Smooth interpolation
+          currentRotateX += (targetRotateX - currentRotateX) * 0.12;
+          currentRotateY += (targetRotateY - currentRotateY) * 0.12;
+
+          if (Math.abs(currentRotateX) > 0.01 || Math.abs(currentRotateY) > 0.01 || isHovered) {
+            const scale = isHovered ? 1.015 : 1.0;
+            card.style.transform = `rotateX(${currentRotateX.toFixed(2)}deg) rotateY(${currentRotateY.toFixed(2)}deg) scale3d(${scale}, ${scale}, ${scale})`;
+          } else {
+            card.style.transform = 'rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
+          }
+        }
+
+        animationFrame = requestAnimationFrame(renderTilt);
+      }
+
+      renderTilt();
+    })();
+  </script>
+  <script src="/js/platform.js"></script>
+</body>
+
+</html>

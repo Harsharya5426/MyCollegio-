@@ -1,0 +1,1401 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="MyCollegio — Right College • Real Guidance • Brighter Future. Choose the right college with someone who's already there. Predict colleges, watch real senior videos, talk to current students, and get personalised guidance.">
+  <meta name="keywords" content="college predictor, JEE counselling, college guidance, senior connect, college reviews, NEET colleges, CUET, MyCollegio">
+  <meta name="author" content="MyCollegio">
+  <meta property="og:title" content="MyCollegio">
+  <meta property="og:description" content="Choose the right college, with someone who's already there. Predict options, watch reality videos & talk to verified seniors.">
+  <meta property="og:type" content="website">
+  <title>MyCollegio</title>
+  <link rel="icon" type="image/png" href="/images/logo.png">
+  <link rel="shortcut icon" type="image/png" href="/images/logo.png">
+  
+  <!-- Google Fonts: Outfit (Display), Inter (UI), Caveat (Signature Script from Reference) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  
+  <!-- Master Design System Stylesheet -->
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<!-- ========== NAVBAR ========== -->
+<nav class="navbar" id="navbar">
+  <div class="container">
+    <a href="/home.html" class="nav-logo">
+      <img src="/images/logo.png" alt="MyCollegio Logo" class="nav-logo-img">
+      <div class="brand-text-col">
+        <span class="brand-text"><span class="brand-my">My</span><span class="brand-collegio">Collegio</span></span>
+      </div>
+    </a>
+    <div class="nav-links">
+      <a href="/counselling.html" style="color: var(--primary); font-weight:700;">Counselling</a>
+      <a href="/hackathons.html" style="color: #60A5FA; font-weight:700;">Hackathons</a>
+      <a href="/mycollegio-ai" style="color: #F28C0F; font-weight:800;">MyCollegio AI</a>
+      <a href="/senior-connect.html">Senior Connect</a>
+      <a href="/senior-videos.html">Experience Videos</a>
+      <a href="/predictor.html">Predictor</a>
+      <a href="#faq">FAQ</a>
+    </div>
+    <div class="nav-cta" style="display: flex; gap: 10px;"></div>
+    <button class="hamburger" id="hamburger" aria-label="Toggle navigation">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- Mobile Navigation Menu -->
+<div class="mobile-nav" id="mobileNav">
+  <a href="/counselling.html" onclick="closeMobile()" style="color: var(--primary); font-weight: 700;">Counselling</a>
+  <a href="/hackathons.html" onclick="closeMobile()" style="color: #60A5FA; font-weight: 700;">Hackathons</a>
+  <a href="/mycollegio-ai" onclick="closeMobile()" style="color: #F28C0F; font-weight: 800;">MyCollegio AI</a>
+  <a href="/senior-connect.html" onclick="closeMobile()">Senior Connect</a>
+  <a href="/senior-videos.html" onclick="closeMobile()">Experience Videos</a>
+  <a href="/predictor.html" onclick="closeMobile()">Predictor</a>
+  <a href="/dashboard.html" onclick="closeMobile()" style="color: var(--primary); font-weight: 700;">Student Dashboard</a>
+  <a href="#faq" onclick="closeMobile()">FAQ</a>
+  <a href="/counselling.html" class="btn btn-primary" onclick="closeMobile()">Explore Guidance Hub</a>
+</div>
+
+<!-- ========== HERO SECTION ========== -->
+<section class="hero" id="hero">
+  <div class="hero-bg">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+  </div>
+  <div class="hero-grid-pattern"></div>
+  
+  <div class="container">
+    <!-- Left Hero Column -->
+    <div class="hero-content">
+      <div class="hero-badge">
+        <img src="/images/logo.png" alt="Logo" class="badge-mini-logo">
+        <span class="pulse-dot"></span>
+        India's Student-to-Student College Guidance Platform
+      </div>
+
+      <!-- Signature Slogan Typography matching Reference Image 1 -->
+      <h1 class="hero-title">
+        <span class="hero-title-script">Choose the right college,</span>
+        <span class="hero-title-main">with someone who's <span class="hl">already there.</span></span>
+      </h1>
+
+      <p class="hero-desc">
+        Predict your college cutoff options. Watch ground-level reality videos recorded by current seniors. Talk 1-on-1 with students who study there. Make the right choice with authentic clarity.
+      </p>
+
+      <!-- 4 Core Guidance Pillars directly from Reference Image 1 -->
+      <div class="hero-pillars-grid">
+        <div class="pillar-card"><span class="pillar-ico">🧭</span><span>College Guidance</span></div>
+        <div class="pillar-card"><span class="pillar-ico">▶️</span><span>Original Reviews</span></div>
+        <div class="pillar-card"><span class="pillar-ico">📈</span><span>College Predictor</span></div>
+        <div class="pillar-card"><span class="pillar-ico">👥</span><span>1-on-1 Mentorship</span></div>
+      </div>
+
+      <!-- Hero Action Buttons -->
+      <div class="hero-actions">
+        <a href="#predictor" class="btn btn-primary">Check My Colleges →</a>
+        <a href="/mycollegio-ai" class="btn btn-secondary">Ask MyCollegio AI ✨</a>
+        <a href="#senior" class="btn btn-secondary">Talk to a Senior</a>
+      </div>
+
+      <!-- Social Proof Stats Row with Guide Students for Lifetime Success & #MyCollegio -->
+      <div class="hero-stats-row">
+        <div class="hero-stat-item">
+          <div class="hero-stat-val" style="font-size:1.15rem; line-height:1.2; font-weight:800;">Lifetime</div>
+          <div class="hero-stat-lbl">Guide Students for Lifetime Success</div>
+          <div class="hero-hashtag">#MyCollegio</div>
+        </div>
+        <div class="hero-stat-item">
+          <div class="hero-stat-val" id="homeStatColleges">--</div>
+          <div class="hero-stat-lbl">Verified Colleges Indexed</div>
+        </div>
+        <div class="hero-stat-item">
+          <div class="hero-stat-val" id="homeStatCutoffs">--</div>
+          <div class="hero-stat-lbl">Official Cutoff Records</div>
+        </div>
+        <div class="hero-stat-item">
+          <div class="hero-stat-val" id="homeStatCompetitions">--</div>
+          <div class="hero-stat-lbl">Active Competitions</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Hero Column: Featured Senior Mentor Spotlight Frame -->
+    <div class="hero-mentor-showcase">
+      <div class="mentor-spotlight-frame">
+        <!-- Floating verified badge -->
+        <div class="float-tag top-right">
+          <span class="verified-dot"></span> Founder &amp; Senior Mentor
+        </div>
+
+        <!-- Circular Mentor Portrait (Clean border, no shadow) -->
+        <div class="mentor-portrait-wrap" style="box-shadow: none !important;">
+          <img src="/images/founder.jpg" alt="Harsh Dubey — Founder & Mentor" class="mentor-portrait-img" style="box-shadow: none !important; filter: none !important;">
+        </div>
+
+        <!-- Floating Social Proof Badge matching Reference Image 1 -->
+        <div class="float-tag bot-left">
+          ⭐ Guide Students for Lifetime Success
+        </div>
+
+        <div class="mentor-details-center">
+          <div class="mentor-name">Harsh Dubey</div>
+          <div class="mentor-college">Founder, MyCollegio • Guide Students for Lifetime Success</div>
+        </div>
+
+        <!-- Quick College Predictor Docked Inside Frame -->
+        <div class="mini-predict-dock">
+          <div class="mini-predict-hdr">
+            <span>Quick College Predictor</span>
+            <span class="live-pulse">● Live Data</span>
+          </div>
+          <div class="mini-input-group">
+            <select class="mini-select" id="quickExam">
+              <option value="jee-main">JEE Main</option>
+              <option value="jee-adv">JEE Advanced</option>
+              <option value="neet">NEET UG</option>
+              <option value="cuet">CUET</option>
+            </select>
+            <input type="text" class="mini-input" id="quickRank" placeholder="Rank (e.g. 45000)">
+          </div>
+          <div class="mini-input-group">
+            <select class="mini-select" id="quickCat">
+              <option>General / Open</option>
+              <option>OBC-NCL</option>
+              <option>EWS</option>
+              <option>SC / ST</option>
+            </select>
+            <select class="mini-select" id="quickState">
+              <option>Uttar Pradesh</option>
+              <option>Maharashtra</option>
+              <option>Delhi</option>
+              <option>Other State</option>
+            </select>
+          </div>
+          <button class="btn-mini-predict" onclick="triggerQuickPrediction()">Find Matching Colleges →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== MARQUEE TRUST STRIP ========== -->
+<div class="marquee-section">
+  <div class="marquee-label">Trusted by students preparing for All Major National & State Exams</div>
+  <div class="marquee-track" id="marquee">
+    <div class="marquee-item"><img src="/images/exam_jee.jpg" class="m-img" alt="JEE Main">JEE Main</div>
+    <div class="marquee-item"><img src="/images/step_predict.jpg" class="m-img" alt="JEE Advanced">JEE Advanced</div>
+    <div class="marquee-item"><img src="/images/exam_neet.jpg" class="m-img" alt="NEET UG">NEET UG</div>
+    <div class="marquee-item"><img src="/images/exam_cuet.jpg" class="m-img" alt="CUET">CUET</div>
+    <div class="marquee-item"><img src="/images/campus_path.jpg" class="m-img" alt="UPTAC">UPTAC (AKTU)</div>
+    <div class="marquee-item"><img src="/images/why_data.jpg" class="m-img" alt="JOSAA">JoSAA Counselling</div>
+    <div class="marquee-item"><img src="/images/step_explore.jpg" class="m-img" alt="CSAB">CSAB Special</div>
+    <div class="marquee-item"><img src="/images/why_journey.jpg" class="m-img" alt="State Counselling">State Counselling</div>
+    <!-- Duplicate for infinite marquee loop -->
+    <div class="marquee-item"><img src="/images/exam_jee.jpg" class="m-img" alt="JEE Main">JEE Main</div>
+    <div class="marquee-item"><img src="/images/step_predict.jpg" class="m-img" alt="JEE Advanced">JEE Advanced</div>
+    <div class="marquee-item"><img src="/images/exam_neet.jpg" class="m-img" alt="NEET UG">NEET UG</div>
+    <div class="marquee-item"><img src="/images/exam_cuet.jpg" class="m-img" alt="CUET">CUET</div>
+    <div class="marquee-item"><img src="/images/campus_path.jpg" class="m-img" alt="UPTAC">UPTAC (AKTU)</div>
+    <div class="marquee-item"><img src="/images/why_data.jpg" class="m-img" alt="JOSAA">JoSAA Counselling</div>
+    <div class="marquee-item"><img src="/images/step_explore.jpg" class="m-img" alt="CSAB">CSAB Special</div>
+    <div class="marquee-item"><img src="/images/why_journey.jpg" class="m-img" alt="State Counselling">State Counselling</div>
+  </div>
+</div>
+
+<!-- ========== HOW IT WORKS (6 Guidance Steps) ========== -->
+<section class="section how-section" id="how">
+  <div class="container">
+    <div class="text-center">
+      <span class="section-label"><span class="dot"></span> Structured Guidance Journey</span>
+      <h2 class="section-title">Your complete college decision <span class="g">pathway</span></h2>
+      <p class="section-sub mx-auto">From predicting your cutoffs to reporting on campus — MyCollegio guides you with real student experiences, authentic data, and 1-on-1 senior mentorship.</p>
+    </div>
+    
+    <div class="steps-grid">
+      <div class="step-card">
+        <span class="step-card-num">01</span>
+        <div class="step-img-wrap">
+          <img src="/images/step_predict.jpg" alt="Predict Your Colleges" class="step-card-img">
+        </div>
+        <h3>1. Predict Your Colleges</h3>
+        <p>Enter your exam rank and category. Get an instant, realistic breakdown of High, Moderate, and Backup college possibilities.</p>
+      </div>
+
+      <div class="step-card">
+        <span class="step-card-num">02</span>
+        <div class="step-img-wrap">
+          <img src="/images/campus_path.jpg" alt="Explore Campuses" class="step-card-img">
+        </div>
+        <h3>2. Explore Campus Pathways</h3>
+        <p>Walk the journey towards your dream institution. Compare fee structures, cutoffs, and branch exposures transparently.</p>
+      </div>
+
+      <div class="step-card">
+        <span class="step-card-num">03</span>
+        <div class="step-img-wrap">
+          <img src="/images/step_insider.jpg" alt="Watch Senior Insider" class="step-card-img">
+        </div>
+        <h3>3. Watch Senior Insider Videos</h3>
+        <p>Skip sugarcoated brochures. Watch unfiltered video reviews of hostels, labs, placements, mess food, and real campus culture.</p>
+      </div>
+
+      <div class="step-card">
+        <span class="step-card-num">04</span>
+        <div class="step-img-wrap">
+          <img src="/images/mentor_priya.jpg" alt="Talk to a Senior" class="step-card-img">
+        </div>
+        <h3>4. Talk 1-on-1 with Seniors</h3>
+        <p>Clear your branch and campus doubts directly with seniors already studying in your target college departments.</p>
+      </div>
+
+      <div class="step-card">
+        <span class="step-card-num">05</span>
+        <div class="step-img-wrap">
+          <img src="/images/step_counselling.jpg" alt="Get Choice-Filling Counselling" class="step-card-img">
+        </div>
+        <h3>5. Expert Choice-Filling</h3>
+        <p>Avoid tragic choice-order mistakes during JoSAA, UPTAC, or state counselling with senior-verified preference lists.</p>
+      </div>
+
+      <div class="step-card">
+        <span class="step-card-num">06</span>
+        <div class="step-img-wrap">
+          <img src="/images/mentor_arjun.jpg" alt="Join and Grow" class="step-card-img">
+        </div>
+        <h3>6. Join, Grow & Win</h3>
+        <p>Hit the ground running in college. Access curated hackathons, robotics challenges, coding contests, and peer networks.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== TWO MAJOR HUBS: COUNSELLING & HACKATHONS ========== -->
+<section class="section hubs-section" id="dual-hubs" style="background: #F9F8F3; padding: 70px 0; border-top: 1px solid rgba(13, 59, 112, 0.12); border-bottom: 1px solid rgba(13, 59, 112, 0.12);">
+  <div class="container">
+    <div class="text-center" style="margin-bottom: 40px;">
+      <span class="section-label"><span class="dot"></span> Two Major Platforms in One</span>
+      <h2 class="section-title">Everything Indian Engineering &amp; College Aspirants Need</h2>
+      <p class="section-sub mx-auto">Explore our two dedicated hubs — Complete Counselling &amp; Admission Guidance, and National Hackathon &amp; Technical Competitions.</p>
+    </div>
+
+    <div class="mc-grid-cards" style="gap: 28px;">
+      <!-- Hub 1: Counselling -->
+      <div style="background: #FFFFFF; border: 2px solid rgba(247, 181, 25, 0.4); border-radius: 20px; padding: 28px; box-shadow: 0 10px 30px rgba(8, 36, 71, 0.06); position: relative; overflow: hidden;">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px;">
+          <span style="background: rgba(247, 181, 25, 0.2); color: #082447; padding: 6px 14px; border-radius: 20px; font-size: 0.82rem; font-weight: 700; border: 1px solid #F7B519;">COUNSELLING SUITE</span>
+          <span style="font-size: 2rem;">🎓</span>
+        </div>
+        <h3 style="font-size: 1.65rem; color: #082447; margin-bottom: 12px; font-family: 'Outfit', sans-serif;">Counselling &amp; Admission Suite</h3>
+        <p style="color: #0D3B70; font-size: 0.95rem; line-height: 1.6; margin-bottom: 20px;">
+          Break the traditional generic counselling trap. Get verified college cutoffs, personalized choice-filling orders, and talk 1-on-1 with seniors living on campus.
+        </p>
+        <div class="mc-grid-2" style="gap: 10px; margin-bottom: 25px;">
+          <div style="background: #F9F8F3; border: 1px solid rgba(13, 59, 112, 0.12); padding: 10px; border-radius: 8px; font-size: 0.85rem; color: #082447; font-weight: 600;">📊 College Predictor</div>
+          <div style="background: #F9F8F3; border: 1px solid rgba(13, 59, 112, 0.12); padding: 10px; border-radius: 8px; font-size: 0.85rem; color: #082447; font-weight: 600;">📝 Choice Filling Service</div>
+          <div style="background: #F9F8F3; border: 1px solid rgba(13, 59, 112, 0.12); padding: 10px; border-radius: 8px; font-size: 0.85rem; color: #082447; font-weight: 600;">📹 11-Topic Video Reviews</div>
+          <div style="background: #F9F8F3; border: 1px solid rgba(13, 59, 112, 0.12); padding: 10px; border-radius: 8px; font-size: 0.85rem; color: #082447; font-weight: 600;">🤝 Physical Reporting Escort</div>
+          <a href="/mycollegio-ai" style="background: #FFF3D1; border: 1px solid #FCE6A4; padding: 10px; border-radius: 8px; font-size: 0.85rem; color: #082447; font-weight: 700; text-decoration: none; display: block;">💬 MyCollegio AI Counsellor ↗</a>
+          <div style="background: #F9F8F3; border: 1px solid rgba(13, 59, 112, 0.12); padding: 10px; border-radius: 8px; font-size: 0.85rem; color: #082447; font-weight: 600;">🎥 Senior Zoom Calls</div>
+        </div>
+        <a href="/counselling.html" class="btn btn-primary" style="display: block; text-align: center; width: 100%;">Enter Counselling Suite →</a>
+      </div>
+
+      <!-- Hub 2: Hackathons -->
+      <div style="background: #FFFFFF; border: 2px solid rgba(10, 116, 218, 0.35); border-radius: 20px; padding: 28px; box-shadow: 0 10px 30px rgba(8, 36, 71, 0.06); position: relative; overflow: hidden;">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px;">
+          <span style="background: rgba(10, 116, 218, 0.12); color: #0A74DA; padding: 6px 14px; border-radius: 20px; font-size: 0.82rem; font-weight: 700; border: 1px solid #0A74DA;">OPPORTUNITY HUB</span>
+          <span style="font-size: 2rem;">🏆</span>
+        </div>
+        <h3 style="font-size: 1.65rem; color: #082447; margin-bottom: 12px; font-family: 'Outfit', sans-serif;">Hackathons &amp; Competitions</h3>
+        <p style="color: #0D3B70; font-size: 0.95rem; line-height: 1.6; margin-bottom: 20px;">
+          National student opportunity discovery hub. Participate in Smart India Hackathon (SIH), prestigious coding contests, AI/ML hackathons, and ideathons.
+        </p>
+        <div class="mc-grid-2" style="gap: 10px; margin-bottom: 25px;">
+          <div style="background: #F9F8F3; border: 1px solid rgba(13, 59, 112, 0.12); padding: 10px; border-radius: 8px; font-size: 0.85rem; color: #082447; font-weight: 600;">🇮🇳 SIH 2026 Spotlight</div>
+          <div style="background: #F9F8F3; border: 1px solid rgba(13, 59, 112, 0.12); padding: 10px; border-radius: 8px; font-size: 0.85rem; color: #082447; font-weight: 600;">⏳ Live Countdown Timers</div>
+          <a href="/mycollegio-ai" style="background: #FFF3D1; border: 1px solid #FCE6A4; padding: 10px; border-radius: 8px; font-size: 0.85rem; color: #082447; font-weight: 700; text-decoration: none; display: block;">🤖 Ask MyCollegio AI ↗</a>
+          <div style="background: #F9F8F3; border: 1px solid rgba(13, 59, 112, 0.12); padding: 10px; border-radius: 8px; font-size: 0.85rem; color: #082447; font-weight: 600;">📌 Save &amp; Track Deadlines</div>
+          <div style="background: #F9F8F3; border: 1px solid rgba(13, 59, 112, 0.12); padding: 10px; border-radius: 8px; font-size: 0.85rem; color: #082447; font-weight: 600;">💻 AI, Web &amp; CP Contests</div>
+          <div style="background: #F9F8F3; border: 1px solid rgba(13, 59, 112, 0.12); padding: 10px; border-radius: 8px; font-size: 0.85rem; color: #082447; font-weight: 600;">💰 Cash Prizes &amp; Certs</div>
+        </div>
+        <a href="/hackathons.html" class="btn btn-secondary" style="display: block; text-align: center; width: 100%;">Enter Hackathons Hub →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== OFFICIAL PRESENTATION DECK — THE MYCOLLEGIO STANDARD ========== -->
+<section class="section slides-section" id="standard" style="background: #F9F8F3; padding: 75px 0;">
+  <div class="container">
+    <div class="text-center">
+      <span class="section-label"><span class="dot"></span> Official Presentation Standard</span>
+      <h2 class="section-title">See College <span style="color: #F7B519;">Beyond The Brochure</span></h2>
+      <p class="section-sub mx-auto">Explore the core principles and guidance frameworks straight from the official <span class="brand-text" style="font-size:1.15rem;"><span class="brand-my">My</span><span class="brand-collegio">Collegio</span></span> master deck.</p>
+    </div>
+
+    <div class="slide-deck-grid">
+      <!-- Slide 02: CONFUSED ABOUT WHICH COLLEGE? -->
+      <div class="mc-slide-cream">
+        <div>
+          <div class="mc-slide-header">
+            <div class="mc-slide-brand">
+              <img src="/images/logo.png" alt="MyCollegio" class="mc-slide-logo">
+              <span class="brand-text" style="font-size: 1.15rem;"><span class="brand-my">My</span><span class="brand-collegio">Collegio</span></span>
+            </div>
+            <span class="mc-slide-num">02 / 08</span>
+          </div>
+          <h3 class="mc-slide-title">Confused About <span class="highlight-yellow">Which College?</span></h3>
+          <p class="mc-slide-subtitle">Rankings show numbers. They don't always show what college life is really like.</p>
+          <div class="mc-slide-items">
+            <div class="mc-slide-item-white">
+              <span class="mc-slide-circle-num">01</span>
+              <span class="mc-slide-item-title">Are the placements really good?</span>
+            </div>
+            <div class="mc-slide-item-white">
+              <span class="mc-slide-circle-num">02</span>
+              <span class="mc-slide-item-title">How are the faculty and labs?</span>
+            </div>
+            <div class="mc-slide-item-white">
+              <span class="mc-slide-circle-num">03</span>
+              <span class="mc-slide-item-title">Which college fits my rank and budget?</span>
+            </div>
+          </div>
+        </div>
+        <div>
+          <a href="/predictor.html" class="mc-slide-cta-navy">You deserve answers before admission.</a>
+          <div class="mc-slide-tagline">YOUR FUTURE DESERVES AN INFORMED CHOICE.</div>
+        </div>
+      </div>
+
+      <!-- Slide 03: MAKE YOUR CHOICE WITH CLARITY -->
+      <div class="mc-slide-yellow">
+        <div>
+          <div class="mc-slide-header">
+            <div class="mc-slide-brand">
+              <img src="/images/logo.png" alt="MyCollegio" class="mc-slide-logo">
+              <span class="brand-text" style="font-size: 1.15rem;"><span class="brand-my" style="color: #082447;">My</span><span class="brand-collegio" style="color: #0D3B70;">Collegio</span></span>
+            </div>
+            <span class="mc-slide-num" style="color: #082447;">03 / 08</span>
+          </div>
+          <h3 class="mc-slide-title" style="color: #082447;">Make Your Choice <span style="display: block;">With Clarity.</span></h3>
+          <p class="mc-slide-subtitle" style="color: #0D3B70;">Get guidance to compare colleges based on what matters to you.</p>
+          <div class="mc-slide-items">
+            <div class="mc-slide-item-white">
+              <div>
+                <div class="mc-slide-item-title" style="color: #D97706;">RANK &amp; OPTIONS</div>
+                <div class="mc-slide-item-desc">Understand the colleges you can explore.</div>
+              </div>
+            </div>
+            <div class="mc-slide-item-white">
+              <div>
+                <div class="mc-slide-item-title" style="color: #D97706;">BRANCH &amp; FEES</div>
+                <div class="mc-slide-item-desc">Compare academics, costs and placements.</div>
+              </div>
+            </div>
+            <div class="mc-slide-item-white">
+              <div>
+                <div class="mc-slide-item-title" style="color: #D97706;">CAMPUS &amp; CAREER</div>
+                <div class="mc-slide-item-desc">Look beyond a college's name.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <a href="/counselling.html" class="mc-slide-cta-navy">Choose with information, not pressure.</a>
+          <div class="mc-slide-tagline">YOUR FUTURE DESERVES AN INFORMED CHOICE.</div>
+        </div>
+      </div>
+
+      <!-- Slide 04: SEE COLLEGE BEYOND THE BROCHURE -->
+      <div class="mc-slide-dark">
+        <div>
+          <div class="mc-slide-header">
+            <div class="mc-slide-brand">
+              <img src="/images/logo.png" alt="MyCollegio" class="mc-slide-logo">
+              <span class="brand-text" style="font-size: 1.15rem;"><span class="brand-my">My</span><span class="brand-collegio" style="color: #F4C27A;">Collegio</span></span>
+            </div>
+            <span class="mc-slide-num">04 / 08</span>
+          </div>
+          <h3 class="mc-slide-title">See College <span class="highlight-yellow" style="display: block;">Beyond The Brochure.</span></h3>
+          <p class="mc-slide-subtitle">Explore original videos from students who know their campus.</p>
+          <div class="mc-slide-items">
+            <div class="mc-slide-pill-navy">
+              <span class="mc-slide-check-yellow">✓</span>
+              <div>
+                <div class="mc-slide-item-title">CAMPUS</div>
+                <div class="mc-slide-item-desc">Walk around and see the environment.</div>
+              </div>
+            </div>
+            <div class="mc-slide-pill-navy">
+              <span class="mc-slide-check-yellow">✓</span>
+              <div>
+                <div class="mc-slide-item-title">PLACEMENTS</div>
+                <div class="mc-slide-item-desc">Understand outcomes and opportunities.</div>
+              </div>
+            </div>
+            <div class="mc-slide-pill-navy">
+              <span class="mc-slide-check-yellow">✓</span>
+              <div>
+                <div class="mc-slide-item-title">LABS &amp; FACULTY</div>
+                <div class="mc-slide-item-desc">Explore academics and facilities.</div>
+              </div>
+            </div>
+            <div class="mc-slide-pill-navy">
+              <span class="mc-slide-check-yellow">✓</span>
+              <div>
+                <div class="mc-slide-item-title">CLUBS, SPORTS &amp; MESS</div>
+                <div class="mc-slide-item-desc">Get a feel for everyday student life.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="mc-slide-tagline">CHOOSE BETTER. CHOOSE SMARTER.</div>
+        </div>
+      </div>
+
+      <!-- Slide 06: GUIDANCE FROM SOMEONE WHO'S BEEN THERE -->
+      <div class="mc-slide-yellow">
+        <div>
+          <div class="mc-slide-header">
+            <div class="mc-slide-brand">
+              <img src="/images/logo.png" alt="MyCollegio" class="mc-slide-logo">
+              <span class="brand-text" style="font-size: 1.15rem;"><span class="brand-my" style="color: #082447;">My</span><span class="brand-collegio" style="color: #0D3B70;">Collegio</span></span>
+            </div>
+            <span class="mc-slide-num" style="color: #082447;">06 / 08</span>
+          </div>
+          <h3 class="mc-slide-title" style="color: #082447;">Guidance From <span style="display: block;">Someone Who's Been There.</span></h3>
+          <p class="mc-slide-subtitle" style="color: #0D3B70;">College seniors can share the practical perspective you won't always find in brochures.</p>
+          <div class="mc-slide-items">
+            <div class="mc-slide-item-white">
+              <span class="mc-slide-circle-badge">1</span>
+              <span class="mc-slide-item-title">Ask practical questions about college life</span>
+            </div>
+            <div class="mc-slide-item-white">
+              <span class="mc-slide-circle-badge">2</span>
+              <span class="mc-slide-item-title">Understand the transition to campus</span>
+            </div>
+            <div class="mc-slide-item-white">
+              <span class="mc-slide-circle-badge">3</span>
+              <span class="mc-slide-item-title">Learn about projects and student activities</span>
+            </div>
+            <div class="mc-slide-item-white">
+              <span class="mc-slide-circle-badge">4</span>
+              <span class="mc-slide-item-title">Get a student's perspective before deciding</span>
+            </div>
+          </div>
+        </div>
+        <div>
+          <a href="/senior-connect.html" class="mc-slide-cta-navy">Book a 1-on-1 Senior Call</a>
+          <div class="mc-slide-tagline">YOUR FUTURE DESERVES AN INFORMED CHOICE.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== FOUNDER & VISION SPOTLIGHT ========== -->
+<section class="section founder-section" style="padding: 70px 0; background: #F9F8F3;">
+  <div class="container">
+    <div class="mc-founder-card">
+      <!-- Portrait Column (Clean, no shadow/halo) -->
+      <div class="mc-founder-halo-wrap">
+        <img src="/images/mentor-founder.jpg" alt="Harsh Dubey — Founder of MyCollegio" class="mc-founder-img" style="box-shadow: none !important; filter: none !important;">
+      </div>
+
+      <!-- Vision Text Column -->
+      <div class="mc-founder-content">
+        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+          <div>
+            <h3>Harsh Dubey</h3>
+            <span class="mc-founder-badge">Founder &amp; Lead Mentor, MyCollegio</span>
+          </div>
+          <span style="background: rgba(247, 181, 25, 0.25); border: 1.5px solid #F7B519; color: #082447; padding: 6px 14px; border-radius: 100px; font-size: 0.82rem; font-weight: 800;">⭐ Guide Students for Lifetime Success</span>
+        </div>
+
+        <p class="mc-founder-quote">
+          "Rankings show numbers. They don't always show what college life is really like. MyCollegio was built to give every aspirant practical clarity from real students before admission."
+        </p>
+
+        <p style="color: #0D3B70; font-size: 0.95rem; line-height: 1.68; margin-bottom: 20px;">
+          Dedicated to <strong>Guide Students for Lifetime Success</strong> through rigorous JEE Main, JEE Advanced, UPTAC (AKTU), and CSAB rounds, Harsh Dubey founded <strong>MyCollegio</strong> to replace aggressive consultancy sales with authentic student perspectives, transparent cutoffs, and verified senior mentorship.
+        </p>
+
+        <div class="mc-founder-points">
+          <div class="mc-founder-point-pill">🎯 Transparent Cutoff Intelligence</div>
+          <div class="mc-founder-point-pill">🤝 1-on-1 Campus Senior Mentors</div>
+          <div class="mc-founder-point-pill">📹 Unfiltered Video Campus Audits</div>
+          <div class="mc-founder-point-pill">🛡️ Zero High-Pressure Sales</div>
+        </div>
+
+        <div style="display: flex; gap: 14px; flex-wrap: wrap; margin-top: 24px;">
+          <a href="/senior-connect.html" class="btn btn-primary">Connect With Campus Seniors →</a>
+          <a href="/predictor.html" class="btn btn-secondary">Check Cutoff Trends</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== COLLEGE PREDICTOR SECTION ========== -->
+<section class="section predictor-section" id="predictor">
+  <div class="container">
+    <div class="text-center">
+      <span class="section-label"><span class="dot"></span> College Predictor Engine</span>
+      <h2 class="section-title">Where can you get <span class="g">admission?</span></h2>
+      <p class="section-sub mx-auto">Enter your exam score to generate your personalized college list based on historical round-wise cutoffs.</p>
+    </div>
+
+    <div class="pred-card">
+      <form id="predictorForm" onsubmit="event.preventDefault(); showPrediction();">
+        <div class="pred-form-grid">
+          <div class="form-field">
+            <label for="examSelect">Entrance Exam</label>
+            <select class="form-control" id="examSelect" required>
+              <option value="">Select Exam</option>
+              <option value="jee-main" selected>JEE Main</option>
+              <option value="jee-advanced">JEE Advanced</option>
+              <option value="neet">NEET UG</option>
+              <option value="cuet">CUET</option>
+              <option value="uptac">UPTAC / AKTU</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="rankInput">Rank / Percentile</label>
+            <input type="text" class="form-control" id="rankInput" placeholder="e.g. 48000" required>
+          </div>
+
+          <div class="form-field">
+            <label for="catSelect">Counselling Category</label>
+            <select class="form-control" id="catSelect" required>
+              <option value="General" selected>General / OPEN</option>
+              <option value="EWS">EWS</option>
+              <option value="OBC">OBC-NCL</option>
+              <option value="SC">SC</option>
+              <option value="ST">ST</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="stateSelect">Domicile State</label>
+            <select class="form-control" id="stateSelect" required>
+              <option value="Uttar Pradesh" selected>Uttar Pradesh</option>
+              <option value="Maharashtra">Maharashtra</option>
+              <option value="Delhi">Delhi</option>
+              <option value="Karnataka">Karnataka</option>
+              <option value="Rajasthan">Rajasthan</option>
+              <option value="Madhya Pradesh">Madhya Pradesh</option>
+              <option value="Other">Other State</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="branchSelect">Preferred Branch</label>
+            <select class="form-control" id="branchSelect" required>
+              <option value="CSE" selected>Computer Science (CSE / IT)</option>
+              <option value="ECE">Electronics (ECE)</option>
+              <option value="EE">Electrical (EE)</option>
+              <option value="ME">Mechanical (ME)</option>
+              <option value="Civil">Civil Engineering</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label>Institution Type</label>
+            <select class="form-control">
+              <option>Government & Autonomous</option>
+              <option>Top Private Universities</option>
+              <option>Both Types</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+          <button type="submit" class="btn btn-primary btn-predict-large" id="predictBtn">
+            Predict My Colleges Now →
+          </button>
+          <a href="/predictor.html" class="btn btn-secondary btn-predict-large" style="display: inline-flex; align-items: center; justify-content: center;">
+            Open Advanced Predictor ↗
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- Prediction Results Modal -->
+<div class="results-overlay" id="resultsOverlay">
+  <div class="modal-box">
+    <div class="modal-hdr">
+      <div>
+        <h3>Your Predicted College Possibilities</h3>
+        <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">Based on historical round-wise cutoffs & category quotas.</p>
+      </div>
+      <button class="btn-close-modal" onclick="closeResults()" aria-label="Close modal">✕</button>
+    </div>
+    <div class="modal-body" id="modalResults">
+      <!-- Dynamically filled with college cards -->
+    </div>
+  </div>
+</div>
+
+<!-- ========== SENIOR INSIDER SECTION (Showcased by Default) ========== -->
+<section class="section insider-section" id="insider">
+  <div class="container">
+    <div class="text-center">
+      <span class="section-label"><span class="dot"></span> Ground-Level Student Reviews</span>
+      <h2 class="section-title">See the college through <span class="g">a senior's eyes</span></h2>
+      <p class="section-sub mx-auto">Original topic-wise reality videos recorded by current students. No promotional PR — just real, structured, ground-level college truths.</p>
+    </div>
+
+    <div class="insider-grid">
+      <div class="insider-card">
+        <div class="insider-img-wrap">
+          <img src="/images/insider_campus.jpg" alt="Campus Reality" class="insider-card-photo">
+          <span class="insider-card-photo-tag">HD Video</span>
+        </div>
+        <h3>Campus Reality</h3>
+        <p>Walk through the actual campus — academic blocks, central library, labs, and green grounds.</p>
+        <span class="insider-dur">▶ 12 min watch</span>
+      </div>
+
+      <div class="insider-card">
+        <div class="insider-img-wrap">
+          <img src="/images/insider_placements.jpg" alt="Placement Reality" class="insider-card-photo">
+          <span class="insider-card-photo-tag">HD Video</span>
+        </div>
+        <h3>Placement Reality</h3>
+        <p>Real on-campus recruitment stats, average packages, and top tech companies hiring.</p>
+        <span class="insider-dur">▶ 15 min watch</span>
+      </div>
+
+      <div class="insider-card">
+        <div class="insider-img-wrap">
+          <img src="/images/insider_labs.jpg" alt="Labs & Tech" class="insider-card-photo">
+          <span class="insider-card-photo-tag">HD Video</span>
+        </div>
+        <h3>Labs & Tech Hubs</h3>
+        <p>Are the machines functional or outdated? High-speed server access and departmental equipment.</p>
+        <span class="insider-dur">▶ 10 min watch</span>
+      </div>
+
+      <div class="insider-card">
+        <div class="insider-img-wrap">
+          <img src="/images/insider_hostel.jpg" alt="Hostel Life" class="insider-card-photo">
+          <span class="insider-card-photo-tag">HD Video</span>
+        </div>
+        <h3>Hostel & Mess Life</h3>
+        <p>Room conditions, Wi-Fi speed, mess food taste, nighttime canteen access, and safety rules.</p>
+        <span class="insider-dur">▶ 14 min watch</span>
+      </div>
+
+      <div class="insider-card">
+        <div class="insider-img-wrap">
+          <img src="/images/insider_clubs.jpg" alt="Clubs & Culture" class="insider-card-photo">
+          <span class="insider-card-photo-tag">HD Video</span>
+        </div>
+        <h3>Clubs & Tech Fests</h3>
+        <p>Coding societies, robotics clubs, annual cultural festivals, and hackathon culture.</p>
+        <span class="insider-dur">▶ 8 min watch</span>
+      </div>
+
+      <div class="insider-card">
+        <div class="insider-img-wrap">
+          <img src="/images/insider_mess.jpg" alt="Mess Reality" class="insider-card-photo">
+          <span class="insider-card-photo-tag">HD Video</span>
+        </div>
+        <h3>Food & Dining</h3>
+        <p>Weekly mess menus, hygienic conditions, dietary options, and off-campus street food hubs.</p>
+        <span class="insider-dur">▶ 7 min watch</span>
+      </div>
+
+      <div class="insider-card">
+        <div class="insider-img-wrap">
+          <img src="/images/insider_sports.jpg" alt="Sports & Fitness" class="insider-card-photo">
+          <span class="insider-card-photo-tag">HD Video</span>
+        </div>
+        <h3>Sports & Grounds</h3>
+        <p>Cricket grounds, basketball courts, badminton indoor complexes, and gym facilities.</p>
+        <span class="insider-dur">▶ 9 min watch</span>
+      </div>
+
+      <div class="insider-card">
+        <div class="insider-img-wrap">
+          <img src="/images/insider_academics.jpg" alt="Academics & Faculty" class="insider-card-photo">
+          <span class="insider-card-photo-tag">HD Video</span>
+        </div>
+        <h3>Academics & Exams</h3>
+        <p>Professor teaching quality, attendance strictness, internal grading, and exam difficulty.</p>
+        <span class="insider-dur">▶ 11 min watch</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== TALK TO SENIOR (Mentor Cards with Real Indian Portraits) ========== -->
+<section class="section senior-section" id="senior">
+  <div class="container">
+    <div class="text-center">
+      <span class="section-label"><span class="dot"></span> 1-on-1 Guidance Calls</span>
+      <h2 class="section-title">Got questions? Ask someone <span class="g">who's already there</span></h2>
+      <p class="section-sub mx-auto">Connect directly with verified students studying in your dream college and branch.</p>
+    </div>
+
+    <div class="senior-wrap">
+      <!-- Left Stack of Real Senior Mentors -->
+      <div class="sr-stack">
+        <div class="sr-card">
+          <div class="sr-avatar">
+            <img src="/images/mentor_hero.jpg" alt="Rahul Sharma" class="sr-avatar-img">
+          </div>
+          <div class="sr-info">
+            <h4>Rahul Sharma</h4>
+            <div class="sr-meta">CSE, 3rd Year • IET Lucknow (Guide Students for Lifetime Success)</div>
+            <div class="sr-tags">
+              <span class="sr-tag">Placements</span>
+              <span class="sr-tag">Coding Clubs</span>
+              <span class="sr-tag">Hostel Life</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="sr-card">
+          <div class="sr-avatar">
+            <img src="/images/mentor_priya.jpg" alt="Priya Verma" class="sr-avatar-img">
+          </div>
+          <div class="sr-info">
+            <h4>Priya Verma</h4>
+            <div class="sr-meta">ECE, 4th Year • KNIT Sultanpur</div>
+            <div class="sr-tags">
+              <span class="sr-tag">Gate Prep</span>
+              <span class="sr-tag">Core vs IT</span>
+              <span class="sr-tag">Academics</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="sr-card">
+          <div class="sr-avatar">
+            <img src="/images/mentor_arjun.jpg" alt="Arjun Singh" class="sr-avatar-img">
+          </div>
+          <div class="sr-info">
+            <h4>Arjun Singh</h4>
+            <div class="sr-meta">IT, 3rd Year • BIET Jhansi</div>
+            <div class="sr-tags">
+              <span class="sr-tag">Campus Life</span>
+              <span class="sr-tag">Hackathons</span>
+              <span class="sr-tag">Off-Campus Placements</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Guidance Pitch -->
+      <div class="sr-content">
+        <h3>Turn generic advice into <em>personalized</em> clarity</h3>
+        <p>YouTube videos give you general opinions. But your doubts about rank, branch choices, and career goals are unique. Connect directly with seniors who walk the campus daily.</p>
+        
+        <div class="sr-questions">
+          <div class="sr-q"><span class="sr-q-indicator"></span>"CSE vs ECE at my rank — which department offers better tech placements?"</div>
+          <div class="sr-q"><span class="sr-q-indicator"></span>"Are the placement statistics on the college website real or inflated?"</div>
+          <div class="sr-q"><span class="sr-q-indicator"></span>"How supportive is the alumni community for securing 3rd-year internships?"</div>
+          <div class="sr-q"><span class="sr-q-indicator"></span>"What is the actual hostel environment, curfew, and Wi-Fi speed?"</div>
+        </div>
+
+        <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px;">
+          <a href="/senior-connect.html" class="btn btn-primary">Book 1-on-1 Zoom Call →</a>
+          <a href="/senior-connect.html" class="btn btn-secondary">Explore Senior Directory</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== WHY MYCOLLEGIO ========== -->
+<section class="section why-section" id="why">
+  <div class="container">
+    <div class="why-quote-banner">
+      <div class="why-quote-text">
+        "Choose the right college, with someone who's <span class="why-quote-highlight">already there.</span>"
+      </div>
+    </div>
+
+    <div class="text-center">
+      <span class="section-label"><span class="dot"></span> Why MyCollegio</span>
+      <h2 class="section-title">The student-first advantage</h2>
+      <p class="section-sub mx-auto">Traditional admission consultancies push private colleges for agent commissions. We connect you with actual students for unbiased ground truth.</p>
+    </div>
+
+    <div class="why-grid" style="margin-top: 40px;">
+      <div class="why-card">
+        <div class="why-img-wrap"><img src="/images/why_data.jpg" alt="Real Data" class="why-card-img"></div>
+        <h3>Historical Cutoff Data</h3>
+        <p>Accurate, round-by-round opening and closing ranks from legitimate state and JoSAA counselling databases.</p>
+      </div>
+
+      <div class="why-card">
+        <div class="why-img-wrap"><img src="/images/why_videos.jpg" alt="Campus Reality" class="why-card-img"></div>
+        <h3>Unfiltered Video Proof</h3>
+        <p>Short, punchy video walkthroughs showcasing actual labs, hostel washrooms, canteens, and faculty interactions.</p>
+      </div>
+
+      <div class="why-card">
+        <div class="why-img-wrap"><img src="/images/mentor_hero.jpg" alt="Senior Mentors" class="why-card-img"></div>
+        <h3>Verified Senior Network</h3>
+        <p>Identity-verified student mentors actively studying in top engineering and medical universities across India.</p>
+      </div>
+
+      <div class="why-card">
+        <div class="why-img-wrap"><img src="/images/campus_path.jpg" alt="Guidance Pathway" class="why-card-img"></div>
+        <h3>End-to-End Decision Road</h3>
+        <p>From initial rank estimation to choice-filling and 1st-year career opportunities — we walk with you every step.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== COUNSELLING & PLANS ========== -->
+<section class="section plans-section" id="plans">
+  <div class="container">
+    <div class="text-center">
+      <span class="section-label"><span class="dot"></span> Transparent Mentorship Plans</span>
+      <h2 class="section-title">Invest in your <span class="g">career clarity</span></h2>
+      <p class="section-sub mx-auto">One small decision mistake costs 4 years. Choose the guidance plan that fits your needs.</p>
+    </div>
+
+    <div class="plans-grid">
+      <!-- Free Explorer Plan -->
+      <div class="plan-card">
+        <h3>Explorer Pass</h3>
+        <div class="plan-price">Free</div>
+        <ul class="plan-features">
+          <li><span>✓</span> Instant College Predictor</li>
+          <li><span>✓</span> High / Mod / Backup Categorization</li>
+          <li><span>✓</span> Basic College Profiles & NIRF Data</li>
+          <li><span>✓</span> Access to Public Discussion Forum</li>
+        </ul>
+        <a href="#predictor" class="btn btn-secondary">Start Free Search</a>
+      </div>
+
+      <!-- Insider Plan (Featured) -->
+      <div class="plan-card featured">
+        <div class="plan-badge-top">Most Popular</div>
+        <h3>Senior Insider</h3>
+        <div class="plan-price">₹499 <span style="font-size:1rem;color:var(--text-muted);font-weight:400">/ one-time</span></div>
+        <ul class="plan-features">
+          <li><span>✓</span> Everything in Explorer Pass</li>
+          <li><span>✓</span> Full Access to 1,000+ Reality Videos</li>
+          <li><span>✓</span> Real Hostel, Mess & Placement Videos</li>
+          <li><span>✓</span> 1x Verified Senior Q&A Text Session</li>
+          <li><span>✓</span> Curated Choice-Filling PDF Guide</li>
+        </ul>
+        <a href="#" class="btn btn-primary">Unlock Senior Insider</a>
+      </div>
+
+      <!-- Full Mentorship Plan -->
+      <div class="plan-card">
+        <h3>Complete Guidance</h3>
+        <div class="plan-price">₹1,499 <span style="font-size:1rem;color:var(--text-muted);font-weight:400">/ full season</span></div>
+        <ul class="plan-features">
+          <li><span>✓</span> Everything in Senior Insider</li>
+          <li><span>✓</span> 3x 1-on-1 Video Calls with Seniors</li>
+          <li><span>✓</span> Personalized Choice-Order Strategy</li>
+          <li><span>✓</span> Dedicated WhatsApp Support until Admission</li>
+          <li><span>✓</span> First-Year Tech Opportunities Hub Access</li>
+        </ul>
+        <a href="#" class="btn btn-secondary">Get 1-on-1 Guidance</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== OPPORTUNITIES DASHBOARD ========== -->
+<section class="section opp-section" id="opportunities">
+  <div class="container">
+    <div class="text-center">
+      <span class="section-label"><span class="dot"></span> College Ecosystem</span>
+      <h2 class="section-title">Discover top <span class="g">competitions & hackathons</span></h2>
+      <p class="section-sub mx-auto">Start building your resume before college even begins. Real-time national competitions, coding challenges, and internships.</p>
+    </div>
+
+    <div class="opp-grid" id="opportunitiesContainer">
+      <!-- Loaded dynamically via /api/opportunities -->
+    </div>
+  </div>
+</section>
+
+<!-- ========== TESTIMONIALS (With Authentic Guided Students) ========== -->
+<section class="section test-section" id="testimonials">
+  <div class="container">
+    <div class="text-center">
+      <span class="section-label"><span class="dot"></span> Student Stories</span>
+      <h2 class="section-title">Hear from students <span class="g">we've guided</span></h2>
+      <p class="section-sub mx-auto">Empowering students to gain admission to their top-choice branches with MyCollegio guidance to guide students for lifetime success.</p>
+    </div>
+
+    <div class="test-grid">
+      <div class="test-card">
+        <div class="test-stars">★★★★★</div>
+        <p class="test-text">
+          "My rank in JEE Main was 44,000. Everyone pushed me towards private universities. The MyCollegio predictor and senior video helped me discover IET Lucknow CSE in round 3. Best choice ever!"
+        </p>
+        <div class="test-user">
+          <div class="test-ava">
+            <img src="/images/guided_boy.jpg" alt="Aditya Kumar" class="test-ava-img">
+          </div>
+          <div>
+            <div class="test-name">Aditya Kumar</div>
+            <div class="test-col">1st Year CSE • IET Lucknow</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="test-card">
+        <div class="test-stars">★★★★★</div>
+        <p class="test-text">
+          "Talking to Priya didi from KNIT Sultanpur gave me the real picture of labs and girls' hostel safety. No coaching centre or brochure could match that honest 15-minute conversation!"
+        </p>
+        <div class="test-user">
+          <div class="test-ava">
+            <img src="/images/guided_girl.jpg" alt="Sneha Gupta" class="test-ava-img">
+          </div>
+          <div>
+            <div class="test-name">Sneha Gupta</div>
+            <div class="test-col">1st Year ECE • KNIT Sultanpur</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="test-card">
+        <div class="test-stars">★★★★★</div>
+        <p class="test-text">
+          "The choice filling assistance prevented me from locking the wrong branch sequence. Secured BIET Jhansi IT branch and already participating in smart hackathons with senior mentors."
+        </p>
+        <div class="test-user">
+          <div class="test-ava">
+            <img src="/images/mentor_arjun.jpg" alt="Vikram Patel" class="test-ava-img">
+          </div>
+          <div>
+            <div class="test-name">Vikram Patel</div>
+            <div class="test-col">1st Year IT • BIET Jhansi</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== FAQ ACCORDION ========== -->
+<section class="section faq-section" id="faq">
+  <div class="container">
+    <div class="text-center">
+      <span class="section-label"><span class="dot"></span> Frequently Asked Questions</span>
+      <h2 class="section-title">Everything you need <span class="g">to know</span></h2>
+    </div>
+
+    <div class="faq-wrap">
+      <div class="faq-item active">
+        <div class="faq-q" onclick="toggleFaq(this)">
+          How does the College Predictor work?
+          <span class="faq-icon">+</span>
+        </div>
+        <div class="faq-a">
+          Our algorithm checks official opening and closing ranks from past 3 years across JoSAA, CSAB, and State counselling rounds, filtering by your category, domicile, and branch preference to give you realistic High, Moderate, and Backup options.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">
+          Are the seniors verified students?
+          <span class="faq-icon">+</span>
+        </div>
+        <div class="faq-a">
+          Yes! Every student mentor on MyCollegio submits their college ID card and fee receipt before being approved to mentor junior aspirants.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">
+          How are the Senior Insider videos different from YouTube?
+          <span class="faq-icon">+</span>
+        </div>
+        <div class="faq-a">
+          Unlike sponsored influencer vlogs or generic drone shots, our videos are standardized into structured topics (Mess, Washrooms, Labs, Actual Placements, Coding Culture) recorded directly by current batch students without marketing filters.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">
+          Can I talk to seniors before counselling begins?
+          <span class="faq-icon">+</span>
+        </div>
+        <div class="faq-a">
+          Yes! You can book 15-minute 1-on-1 guidance calls immediately to prepare your target college list and choice-filling order in advance.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== COMPREHENSIVE FOOTER ========== -->
+<footer class="footer">
+  <div class="container">
+    
+    <!-- Top Proof Points Bar -->
+    <div class="footer-top-proof">
+      <div class="footer-proof-item">
+        <span class="footer-proof-icon">🏛️</span>
+        <div>500+ Verified Colleges &amp; Cutoffs</div>
+      </div>
+      <div class="footer-proof-item">
+        <span class="footer-proof-icon">📹</span>
+        <div>1000+ Ground Reality Videos</div>
+      </div>
+      <div class="footer-proof-item">
+        <span class="footer-proof-icon">🤝</span>
+        <div>1-on-1 Zoom Senior Mentorship</div>
+      </div>
+      <div class="footer-proof-item">
+        <span class="footer-proof-icon">🍯</span>
+        <div>Guide Students for Lifetime Success</div>
+      </div>
+    </div>
+
+    <!-- 5-Column Navigation Grid -->
+    <div class="footer-grid">
+      <!-- Brand Column -->
+      <div class="footer-brand">
+        <div class="footer-logo-wrap">
+          <img src="/images/logo.png" alt="MyCollegio Logo" class="footer-logo-img">
+          <span class="footer-brand-title"><span class="brand-my">My</span><span class="brand-collegio" style="color: #FFF9EB !important;">Collegio</span></span>
+        </div>
+        <div class="footer-tagline-text">Right College &bull; Real Guidance &bull; Brighter Future</div>
+        <p>Choose the right college, with someone who's already there. India's trusted student-to-student admission mentorship and cutoff intelligence platform.</p>
+        <div class="badge-honey" style="display:inline-block; margin-top:4px; font-size:0.8rem; width:fit-content;">#MyCollegio &bull; Guide Students for Lifetime Success</div>
+      </div>
+
+      <!-- Column 1: Guidance Hub -->
+      <div class="footer-col">
+        <h4>Guidance Hub</h4>
+        <ul>
+          <li><a href="/predictor.html">College Cutoff Predictor</a></li>
+          <li><a href="/senior-connect.html">1-on-1 Senior Mentorship</a></li>
+          <li><a href="/counselling.html">Counselling Roadmap &amp; Plans</a></li>
+          <li><a href="/dashboard.html">Choice Filling Preferences</a></li>
+          <li><a href="/dashboard.html">Document Reporting Vault</a></li>
+        </ul>
+      </div>
+
+      <!-- Column 2: Exams & Cutoffs -->
+      <div class="footer-col">
+        <h4>Exams &amp; Cutoffs</h4>
+        <ul>
+          <li><a href="/predictor.html">JoSAA Cutoffs (IIT, NIT, IIIT)</a></li>
+          <li><a href="/predictor.html">CSAB Special Round Trends</a></li>
+          <li><a href="/predictor.html">UPTAC / AKTU Engineering</a></li>
+          <li><a href="/predictor.html">JAC Delhi (DTU, NSUT, IIIT-D)</a></li>
+          <li><a href="/predictor.html">NEET UG Medical &amp; CUET Central</a></li>
+        </ul>
+      </div>
+
+      <!-- Column 3: Student Community -->
+      <div class="footer-col">
+        <h4>Student Network</h4>
+        <ul>
+          <li><a href="/hackathons.html">Smart India Hackathon (SIH 2026)</a></li>
+          <li><a href="/hackathons.html">Coding Contests &amp; Internships</a></li>
+          <li><a href="/senior-connect.html">Become a Senior Mentor</a></li>
+          <li><a href="/home.html#testimonials">Student Success Stories</a></li>
+          <li><a href="/home.html#faq">Admissions FAQ &amp; Doubts</a></li>
+        </ul>
+      </div>
+
+      <!-- Column 4: Platform & Support -->
+      <div class="footer-col">
+        <h4>Support &amp; Trust</h4>
+        <ul>
+          <li><a href="/dashboard.html">Student &amp; Senior Dashboard</a></li>
+          <li><a href="/admin.html">Admin Control Center</a></li>
+          <li><a href="/index.html">Centralized Portal Login</a></li>
+          <li><a href="/mycollegio-ai">MyCollegio AI Counsellor</a></li>
+          <li><a href="mailto:support@mycollegio.in">support@mycollegio.in</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Bottom Copyright & Credit Bar -->
+    <div class="footer-bottom">
+      <div>&copy; 2026 MyCollegio. All rights reserved. Right College &bull; Real Guidance &bull; Brighter Future.</div>
+      <div class="footer-bottom-links">
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Service</a>
+        <a href="#">Fair Guidance Policy</a>
+      </div>
+    </div>
+    <div class="footer-dev-credit">Developed by TechnoCat Arya</div>
+  </div>
+</footer>
+
+<!-- Back to Top Button -->
+<button class="back-top" id="backTop" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top">↑</button>
+
+<!-- Client Script Logic -->
+<script>
+(function() {
+  'use strict';
+
+  /* ---- Navbar scroll effect ---- */
+  const navbar = document.getElementById('navbar');
+  const backTop = document.getElementById('backTop');
+  window.addEventListener('scroll', () => {
+    const s = window.pageYOffset;
+    navbar.classList.toggle('scrolled', s > 50);
+    backTop.classList.toggle('show', s > 500);
+  });
+
+  /* ---- Mobile Hamburger ---- */
+  const hamburger = document.getElementById('hamburger');
+  const mobileNav = document.getElementById('mobileNav');
+  if (hamburger && mobileNav && !hamburger.dataset.mcWired) {
+    hamburger.dataset.mcWired = 'true';
+    hamburger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      hamburger.classList.toggle('active');
+      mobileNav.classList.toggle('open');
+      document.body.style.overflow = mobileNav.classList.contains('open') ? 'hidden' : '';
+    });
+    window.closeMobile = function() {
+      hamburger.classList.remove('active');
+      mobileNav.classList.remove('open');
+      document.body.style.overflow = '';
+    };
+  }
+
+  /* ---- Live Database Stats Hydration ---- */
+  fetch('/api/public/stats')
+    .then(r => r.json())
+    .then(data => {
+      if (!data.success || !data.stats) return;
+      const colEl = document.getElementById('homeStatColleges');
+      const cutEl = document.getElementById('homeStatCutoffs');
+      const cmpEl = document.getElementById('homeStatCompetitions');
+      if (colEl) colEl.textContent = data.stats.colleges;
+      if (cutEl) cutEl.textContent = data.stats.cutoffs;
+      if (cmpEl) cmpEl.textContent = data.stats.activeCompetitions;
+    })
+    .catch(() => {});
+
+  /* ---- Quick Predictor from Hero Card ---- */
+  window.triggerQuickPrediction = function() {
+    const exam = document.getElementById('quickExam').value;
+    const rank = document.getElementById('quickRank').value;
+    const cat = document.getElementById('quickCat').value;
+    const state = document.getElementById('quickState').value;
+
+    document.getElementById('examSelect').value = exam;
+    document.getElementById('rankInput').value = rank;
+    document.getElementById('catSelect').value = cat.includes('General') ? 'General' : cat;
+    document.getElementById('stateSelect').value = state;
+
+    showPrediction();
+  };
+
+  /* ---- College Predictor API & Modal ---- */
+  window.showPrediction = async function() {
+    const btn = document.getElementById('predictBtn');
+    if (btn) {
+      btn.innerHTML = 'Computing Historical Cutoffs...';
+      btn.style.opacity = '0.8';
+      btn.style.pointerEvents = 'none';
+    }
+
+    const rankVal = document.getElementById('rankInput').value.replace(/,/g, '').trim();
+    const payload = {
+      exam: document.getElementById('examSelect').value,
+      rank: parseInt(rankVal) || 45000,
+      category: document.getElementById('catSelect').value,
+      home_state: document.getElementById('stateSelect').value,
+      branches: [document.getElementById('branchSelect').value]
+    };
+
+    try {
+      // First try the Advanced Predictor endpoint
+      const fetchFn = window.MyCollegioAuth ? window.MyCollegioAuth.authFetch.bind(window.MyCollegioAuth) : fetch;
+      const res = await fetchFn('/api/predictor/advanced', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      
+      if (btn) {
+        btn.innerHTML = 'Predict My Colleges Now →';
+        btn.style.opacity = '1';
+        btn.style.pointerEvents = '';
+      }
+
+      const modalContainer = document.getElementById('modalResults');
+      modalContainer.innerHTML = '';
+
+      const r = data.results || {};
+      const allMatches = [
+        ...(r.highChances || []),
+        ...(r.moderateChances || []),
+        ...(r.lowChances || []),
+        ...(r.reachOptions || [])
+      ];
+
+      if (allMatches.length === 0) {
+        modalContainer.innerHTML = '<div style="padding:24px;text-align:center;color:var(--text-secondary)">No cutoff records found for this specific query. Please try adjusting your rank or state.</div>';
+      } else {
+        modalContainer.innerHTML = `
+          <div style="padding: 10px 14px; background: rgba(245, 158, 11, 0.1); border-radius: 8px; margin-bottom: 16px; font-size: 0.85rem; color: #FDE68A; display: flex; justify-content: space-between; align-items: center;">
+            <span>Found <strong>${allMatches.length}</strong> matching options across JoSAA & UPTAC</span>
+            <a href="/predictor.html" style="color: var(--primary-light); font-weight: 700; text-decoration: underline;">Open Full Predictor ↗</a>
+          </div>
+        `;
+
+        allMatches.slice(0, 15).forEach(col => {
+          const tagClass = col.chance === 'high' ? 'tag-high' : col.chance === 'mod' ? 'tag-mod' : 'tag-back';
+          const tagLabel = col.chanceLabel || (col.chance === 'high' ? 'High Chance' : 'Moderate');
+          modalContainer.innerHTML += `
+            <div class="modal-res-item" style="cursor: default;">
+              <div class="modal-res-left" style="cursor: pointer;" onclick="exploreCollege('${col.college_name}', '${col.branch_name}')">
+                <span style="font-size:1.4rem">🏛️</span>
+                <div>
+                  <div class="modal-res-name">${col.college_name}</div>
+                  <div class="modal-res-meta">${col.branch_name} &bull; ${col.quota || 'AI'} Quota &bull; CR: ${col.closing_rank.toLocaleString()}</div>
+                </div>
+              </div>
+              <div style="text-align:right">
+                <span class="${tagClass}">${tagLabel}</span>
+                <div style="display: flex; gap: 8px; margin-top: 6px; justify-content: flex-end;">
+                  <a href="/senior-connect.html?college=${encodeURIComponent(col.college_name)}" class="btn btn-secondary" style="padding: 4px 10px; font-size: 0.75rem;">
+                    👥 Talk to Senior
+                  </a>
+                  <button class="btn btn-primary" onclick="exploreCollege('${col.college_name}', '${col.branch_name}')" style="padding: 4px 10px; font-size: 0.75rem;">
+                    ▶ Video
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+        });
+      }
+
+      document.getElementById('resultsOverlay').classList.add('show');
+      document.body.style.overflow = 'hidden';
+    } catch (err) {
+      console.error(err);
+      if (btn) {
+        btn.innerHTML = 'Predict My Colleges Now →';
+        btn.style.opacity = '1';
+        btn.style.pointerEvents = '';
+      }
+      alert('Could not fetch prediction. Please check your connection.');
+    }
+  };
+
+  window.exploreCollege = function(name, branch) {
+    closeResults();
+    const insiderSec = document.getElementById('insider');
+    const seniorSec = document.getElementById('senior');
+
+    if (insiderSec) {
+      const heading = insiderSec.querySelector('.section-title');
+      if (heading) heading.innerHTML = `Reality of <span class="g">${name}</span>`;
+      const sub = insiderSec.querySelector('.section-sub');
+      if (sub) sub.textContent = `Watch ground-level reality videos recorded by current students at ${name}.`;
+    }
+
+    if (seniorSec) {
+      const srHead = seniorSec.querySelector('.section-title');
+      if (srHead) srHead.innerHTML = `Talk to Seniors from <span class="g">${name}</span>`;
+      document.querySelectorAll('.sr-meta').forEach(el => {
+        el.innerHTML = `${branch}, 3rd Year • ${name}`;
+      });
+    }
+
+    setTimeout(() => {
+      const off = navbar.offsetHeight + 20;
+      window.scrollTo({ top: insiderSec.getBoundingClientRect().top + window.pageYOffset - off, behavior: 'smooth' });
+    }, 200);
+  };
+
+  window.closeResults = function() {
+    document.getElementById('resultsOverlay').classList.remove('show');
+    document.body.style.overflow = '';
+  };
+
+  document.getElementById('resultsOverlay').addEventListener('click', function(e) {
+    if (e.target === this) closeResults();
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeResults(); });
+
+  /* ---- Load Opportunities Dashboard ---- */
+  async function loadOpportunities() {
+    const container = document.getElementById('opportunitiesContainer');
+    if (!container) return;
+
+    try {
+      const res = await fetch('/api/opportunities');
+      const data = await res.json();
+      const opps = data.opportunities || [];
+
+      container.innerHTML = '';
+      if (opps.length === 0) {
+        container.innerHTML = '<p style="color:var(--text-muted);text-align:center;grid-column:1/-1">No opportunities available right now.</p>';
+      } else {
+        opps.forEach(o => {
+          const deadline = new Date(o.registration_deadline).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+          container.innerHTML += `
+            <div class="opp-card">
+              <div class="opp-card-hdr">
+                <div>
+                  <div class="opp-org">${o.organizer}</div>
+                  <div class="opp-title">${o.title}</div>
+                </div>
+                <div class="opp-badge ${o.featured ? 'featured' : ''}">${o.featured ? 'Featured' : 'Open'}</div>
+              </div>
+              <div class="opp-meta">
+                <div class="opp-meta-item">📍 ${o.location}</div>
+                <div class="opp-meta-item">💻 ${o.mode}</div>
+                <div class="opp-meta-item">⏳ Deadline: ${deadline}</div>
+                <div class="opp-meta-item">🏆 Prize: ${o.prize}</div>
+              </div>
+              <div class="opp-card-ftr">
+                <button class="btn btn-primary" style="padding: 9px 20px; font-size: 0.85rem">Register Now</button>
+                <button class="btn btn-outline" style="padding: 9px 20px; font-size: 0.85rem">View Details</button>
+              </div>
+            </div>
+          `;
+        });
+      }
+    } catch (err) {
+      console.error('Failed to load opportunities:', err);
+    }
+  }
+
+  loadOpportunities();
+
+  /* ---- FAQ Accordion Toggle ---- */
+  window.toggleFaq = function(el) {
+    const parent = el.parentElement;
+    const isActive = parent.classList.contains('active');
+    document.querySelectorAll('.faq-item').forEach(item => item.classList.remove('active'));
+    if (!isActive) parent.classList.add('active');
+  };
+
+})();
+</script>
+<script src="/js/platform.js"></script>
+</body>
+</html>

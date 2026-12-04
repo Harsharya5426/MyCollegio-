@@ -1,0 +1,1432 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <script>
+    (function(){
+      var isAuth = sessionStorage.getItem('mc_session_authenticated') === 'true' && localStorage.getItem('mc_token');
+      if (!isAuth) {
+        sessionStorage.setItem('mc_redirect_after_login', window.location.pathname + window.location.search);
+        window.location.replace('/index.html');
+      }
+    })();
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Senior Connect by MyCollegio — Book 1-on-1 Zoom consultation sessions with verified seniors studying in top engineering and medical colleges.">
+  <title>MyCollegio</title>
+  <link rel="icon" type="image/png" href="/images/logo.png">
+  <link rel="shortcut icon" type="image/png" href="/images/logo.png">
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .page-hero-banner {
+      padding: 130px 0 50px;
+      text-align: center;
+      position: relative;
+      background: radial-gradient(circle at 50% 20%, rgba(247, 181, 25, 0.14) 0%, #F9F8F3 75%);
+    }
+  </style>
+</head>
+<body>
+
+<!-- ========== NAVBAR ========== -->
+<nav class="navbar" id="navbar">
+  <div class="container">
+    <a href="/home.html" class="nav-logo">
+      <img src="/images/logo.png" alt="MyCollegio Logo" class="nav-logo-img">
+      <div class="brand-text-col">
+        <span class="brand-text"><span class="brand-my">My</span><span class="brand-collegio">Collegio</span></span>
+      </div>
+    </a>
+    <div class="nav-links">
+      <a href="/home.html">Home</a>
+      <a href="/counselling.html">Counselling</a>
+      <a href="/hackathons.html">Hackathons</a>
+      <a href="/mycollegio-ai" style="color: #F28C0F; font-weight: 800;">MyCollegio AI</a>
+      <a href="/senior-connect.html" style="color: var(--primary); font-weight:700;">Senior Connect</a>
+      <a href="/senior-videos.html">Experience Videos</a>
+      <a href="/predictor.html">Predictor</a>
+    </div>
+    <div class="nav-cta">
+      <button class="btn btn-primary" onclick="switchTab('browse')">Book a Senior</button>
+    </div>
+    <button class="hamburger" id="hamburger" aria-label="Toggle navigation">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- Mobile Navigation -->
+<div class="mobile-nav" id="mobileNav">
+  <a href="/home.html">Home</a>
+  <a href="/counselling.html">Counselling Hub</a>
+  <a href="/hackathons.html">Hackathons</a>
+  <a href="/mycollegio-ai" style="color: #F28C0F; font-weight: 800;">MyCollegio AI</a>
+  <a href="/senior-connect.html">Senior Connect</a>
+  <a href="/predictor.html">Predictor</a>
+  <a href="/dashboard.html" style="color: var(--primary); font-weight: 700;">Student Dashboard</a>
+</div>
+
+<!-- ========== HERO HEADER ========== -->
+<header class="page-hero-banner">
+  <div class="container">
+    <span class="section-label"><span class="dot"></span> 1-on-1 Student Consultation</span>
+    <h1 class="section-title" style="margin-top: 12px;">
+      Talk to a <span class="g">Verified Senior</span> via Zoom
+    </h1>
+    <p class="section-sub mx-auto" style="max-width: 720px;">
+      Clear your branch doubts, understand hostel & mess reality, and build your choice-filling strategy with students who walk the campus daily.
+    </p>
+
+    <!-- Navigation Tabs -->
+    <div class="feature-tabs-wrap">
+      <button class="tab-btn active" id="tabBtn-browse" onclick="switchTab('browse')">
+        👥 Browse Seniors & Book
+      </button>
+      <button class="tab-btn" id="tabBtn-student" onclick="switchTab('student')">
+        📅 My Senior Sessions
+      </button>
+      <button class="tab-btn" id="tabBtn-mentor" onclick="switchTab('mentor')">
+        🎓 Senior Mentor Portal
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ========== MAIN CONTENT CONTAINER ========== -->
+<main class="container" style="padding-bottom: 90px;">
+
+  <!-- ========================================== -->
+  <!-- TAB 1: BROWSE SENIORS & BOOK CONSULTATION  -->
+  <!-- ========================================== -->
+  <section id="section-browse">
+    <!-- Live Filters Bar -->
+    <div class="filter-bar-card">
+      <div class="filter-bar-grid">
+        <div class="filter-field">
+          <label>Filter by College</label>
+          <select id="filterCollege" class="filter-control" onchange="loadSeniors()">
+            <option value="all">All Colleges</option>
+            <option value="IET Lucknow">IET Lucknow</option>
+            <option value="KNIT Sultanpur">KNIT Sultanpur</option>
+            <option value="BIET Jhansi">BIET Jhansi</option>
+            <option value="HBTU Kanpur">HBTU Kanpur</option>
+            <option value="MNNIT Allahabad">MNNIT Allahabad</option>
+            <option value="IIIT Lucknow">IIIT Lucknow</option>
+            <option value="NIT Trichy">NIT Trichy</option>
+            <option value="JSS Noida">JSS Noida</option>
+          </select>
+        </div>
+
+        <div class="filter-field">
+          <label>Branch / Department</label>
+          <select id="filterBranch" class="filter-control" onchange="loadSeniors()">
+            <option value="all">All Branches</option>
+            <option value="Computer Science">Computer Science / IT</option>
+            <option value="Electronics">Electronics (ECE)</option>
+            <option value="Electrical">Electrical (EE)</option>
+            <option value="Mechanical">Mechanical</option>
+          </select>
+        </div>
+
+        <div class="filter-field">
+          <label>Year of Study</label>
+          <select id="filterYear" class="filter-control" onchange="loadSeniors()">
+            <option value="all">Any Year</option>
+            <option value="2nd Year">2nd Year</option>
+            <option value="3rd Year">3rd Year</option>
+            <option value="4th Year">Final Year</option>
+          </select>
+        </div>
+
+        <div class="filter-field">
+          <label>Areas of Expertise</label>
+          <select id="filterExpertise" class="filter-control" onchange="loadSeniors()">
+            <option value="all">All Expertise</option>
+            <option value="Placements">Placements & Packages</option>
+            <option value="Choice Filling">Choice Filling & Cutoffs</option>
+            <option value="Hostel">Hostel & Mess Reality</option>
+            <option value="Hackathons">Hackathons & Coding Culture</option>
+            <option value="Gate Prep">GATE & Higher Studies</option>
+          </select>
+        </div>
+
+        <div class="filter-field">
+          <label>Max Session Price</label>
+          <select id="filterPrice" class="filter-control" onchange="loadSeniors()">
+            <option value="500">Any Price</option>
+            <option value="0">Free Sessions</option>
+            <option value="99">Under ₹99</option>
+            <option value="150">Under ₹150</option>
+          </select>
+        </div>
+
+        <div class="filter-field">
+          <label>Minimum Rating</label>
+          <select id="filterRating" class="filter-control" onchange="loadSeniors()">
+            <option value="all">All Ratings</option>
+            <option value="4.8">★ 4.8 & Above</option>
+            <option value="4.5">★ 4.5 & Above</option>
+            <option value="4.0">★ 4.0 & Above</option>
+          </select>
+        </div>
+
+        <div class="filter-field" style="display: flex; align-items: center; gap: 8px; padding-bottom: 8px;">
+          <input type="checkbox" id="filterVerified" checked onchange="loadSeniors()" style="width: 18px; height: 18px; accent-color: var(--primary); cursor: pointer;">
+          <label for="filterVerified" style="margin: 0; cursor: pointer; text-transform: none; color: #F4C27A; font-size: 0.88rem;">
+            Verified Seniors Only
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Senior Cards Grid -->
+    <div id="seniorsGrid" class="senior-directory-grid">
+      <!-- Loaded dynamically via /api/seniors -->
+    </div>
+  </section>
+
+  <!-- ========================================== -->
+  <!-- TAB 2: MY SENIOR SESSIONS (STUDENT PORTAL) -->
+  <!-- ========================================== -->
+  <section id="section-student" style="display: none;">
+    <div class="admin-card-wrap">
+      <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-bottom: 24px;">
+        <div>
+          <h2 style="font-family: var(--font-heading); font-size: 1.5rem; color: #F4C27A;">
+            My Booked Guidance Sessions
+          </h2>
+          <p style="color: var(--text-muted); font-size: 0.88rem; margin-top: 4px;">
+            Access your unique Zoom links, session schedules, and previous consultation recordings.
+          </p>
+        </div>
+        <div style="display: flex; gap: 10px; align-items: center;">
+          <input type="email" id="studentEmailLookup" class="form-control" placeholder="Enter student email to lookup" style="width: 250px;">
+          <button class="btn btn-secondary" onclick="loadStudentBookings()">Find My Sessions</button>
+        </div>
+      </div>
+
+      <div id="studentBookingsContainer">
+        <!-- Rendered dynamically -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================== -->
+  <!-- TAB 3: SENIOR MENTOR DASHBOARD             -->
+  <!-- ========================================== -->
+  <section id="section-mentor" style="display: none;">
+    <div class="admin-card-wrap">
+      <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-bottom: 24px;">
+        <div>
+          <h2 style="font-family: var(--font-heading); font-size: 1.5rem; color: #F4C27A;">
+            Senior Mentor Management Portal
+          </h2>
+          <p style="color: var(--text-muted); font-size: 0.88rem; margin-top: 4px;">
+            Manage your consultation availability, view student queries, and start your Zoom guidance meetings.
+          </p>
+        </div>
+        <div>
+          <label style="font-size: 0.78rem; color: var(--text-muted); text-transform: uppercase;">Switch Active Mentor:</label>
+          <select id="mentorSelector" class="filter-control" onchange="loadMentorDashboard()" style="width: 240px; margin-top: 4px;">
+            <!-- Populated dynamically -->
+          </select>
+        </div>
+      </div>
+
+      <div class="hero-stats-row" style="margin-bottom: 28px; justify-content: flex-start; gap: 24px;">
+        <div class="hero-stat-item" style="text-align: left; background: rgba(255,255,255,0.03); padding: 16px 20px; border-radius: 12px; border: 1px solid var(--border-subtle);">
+          <div class="hero-stat-val" id="mentorStatTotal" style="font-size: 1.8rem;">0</div>
+          <div class="hero-stat-lbl">Consultations</div>
+        </div>
+        <div class="hero-stat-item" style="text-align: left; background: rgba(255,255,255,0.03); padding: 16px 20px; border-radius: 12px; border: 1px solid var(--border-subtle);">
+          <div class="hero-stat-val" id="mentorStatRating" style="font-size: 1.8rem; color: var(--primary);">4.9 ★</div>
+          <div class="hero-stat-lbl">Average Rating</div>
+        </div>
+        <div class="hero-stat-item" style="text-align: left; background: rgba(255,255,255,0.03); padding: 16px 20px; border-radius: 12px; border: 1px solid var(--border-subtle);">
+          <div class="hero-stat-val" id="mentorStatEarnings" style="font-size: 1.8rem; color: #10B981;">₹0</div>
+          <div class="hero-stat-lbl">Session Earnings</div>
+        </div>
+      </div>
+
+      <!-- Mentor Availability Adder -->
+      <div style="background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border-subtle); border-radius: 14px; padding: 20px; margin-bottom: 28px;">
+        <h4 style="color: #F4C27A; font-size: 1.1rem; margin-bottom: 12px;">➕ Set Consultation Availability</h4>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; align-items: flex-end;">
+          <div>
+            <label style="font-size: 0.78rem; color: var(--text-muted); display: block; margin-bottom: 4px;">Available Date</label>
+            <input type="date" id="availDate" class="filter-control">
+          </div>
+          <div>
+            <label style="font-size: 0.78rem; color: var(--text-muted); display: block; margin-bottom: 4px;">Start Time (IST)</label>
+            <select id="availTime" class="filter-control">
+              <option value="10:00 AM">10:00 AM</option>
+              <option value="11:30 AM">11:30 AM</option>
+              <option value="02:00 PM">02:00 PM</option>
+              <option value="04:00 PM">04:00 PM</option>
+              <option value="06:00 PM">06:00 PM</option>
+              <option value="07:30 PM">07:30 PM</option>
+              <option value="08:30 PM">08:30 PM</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size: 0.78rem; color: var(--text-muted); display: block; margin-bottom: 4px;">Duration</label>
+            <select id="availDuration" class="filter-control">
+              <option value="30">30 Minutes</option>
+              <option value="45">45 Minutes</option>
+              <option value="15">15 Minutes</option>
+            </select>
+          </div>
+          <div>
+            <button class="btn btn-primary" onclick="addAvailabilitySlot()" style="width: 100%;">Add Slot to Calendar</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Upcoming Sessions Table -->
+      <h3 style="font-family: var(--font-heading); font-size: 1.25rem; color: #F4C27A; margin-bottom: 14px;">
+        Scheduled Consultations
+      </h3>
+      <div id="mentorBookingsContainer">
+        <!-- Rendered dynamically -->
+      </div>
+
+      <!-- New Mentor Registration Box -->
+      <div style="margin-top: 40px; padding-top: 24px; border-top: 1px solid rgba(255,255,255,0.08);">
+        <h4 style="color: #F4C27A; font-size: 1.1rem; margin-bottom: 8px;">Want to guide juniors? Register as a Senior Mentor</h4>
+        <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 14px;">Submit your college details. Once verified by our admin, your profile will be live for bookings.</p>
+        <button class="btn btn-secondary" onclick="openRegisterModal()">Register as Senior Mentor →</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ==================================================== -->
+<!-- INTERACTIVE BOOKING MODAL (Calendar, Slots, Zoom)    -->
+<!-- ==================================================== -->
+<div class="modal-overlay" id="bookingModal">
+  <div class="booking-modal-box">
+    <div class="booking-step-hdr">
+      <div>
+        <h3 id="modalSeniorName" style="color: #F4C27A; font-size: 1.35rem; font-family: var(--font-heading);">
+          Book Consultation
+        </h3>
+        <p id="modalSeniorSub" style="color: var(--primary-light); font-size: 0.85rem; margin-top: 2px;">
+          IET Lucknow • Computer Science
+        </p>
+      </div>
+      <button onclick="closeBookingModal()" style="background: none; color: var(--text-muted); font-size: 1.3rem;">✕</button>
+    </div>
+
+    <!-- Booking Form Wizard -->
+    <div id="bookingStepForm">
+      <!-- 1. Select Duration -->
+      <label style="font-size: 0.78rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700;">
+        1. Select Session Duration
+      </label>
+      <div class="duration-toggle-group">
+        <button type="button" class="btn-duration active" onclick="setDuration(30, this)">30 Minutes (Recommended)</button>
+        <button type="button" class="btn-duration" onclick="setDuration(15, this)">15 Minutes (Quick Q&A)</button>
+        <button type="button" class="btn-duration" onclick="setDuration(45, this)">45 Minutes (Full Roadmap)</button>
+      </div>
+
+      <!-- 2. Select Date Strip -->
+      <label style="font-size: 0.78rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; display: block; margin-bottom: 8px;">
+        2. Choose Consultation Date
+      </label>
+      <div class="date-chip-strip" id="datePickerStrip">
+        <!-- Rendered dynamically -->
+      </div>
+
+      <!-- 3. Available Slots -->
+      <label style="font-size: 0.78rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; display: block; margin-bottom: 8px;">
+        3. Choose Time Slot (Asia/Kolkata IST)
+      </label>
+      <div class="slots-time-grid" id="slotsContainer">
+        <!-- Rendered dynamically -->
+      </div>
+
+      <!-- 4. Student Details -->
+      <label style="font-size: 0.78rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; display: block; margin-bottom: 8px; margin-top: 14px;">
+        4. Your Student Details
+      </label>
+      <div class="mc-grid-2" style="gap: 12px; margin-bottom: 12px;">
+        <input type="text" id="bookStudentName" class="filter-control" placeholder="Full Name" required>
+        <input type="email" id="bookStudentEmail" class="filter-control" placeholder="Email Address" required>
+        <input type="tel" id="bookStudentPhone" class="filter-control" placeholder="WhatsApp / Phone (+91...)" required>
+        <input type="text" id="bookStudentRank" class="filter-control" placeholder="JEE Rank / Exam Score (optional)">
+      </div>
+
+      <!-- 5. Questions / Topics to discuss -->
+      <label style="font-size: 0.78rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; display: block; margin-bottom: 6px;">
+        5. Specific Questions or Doubts to Discuss
+      </label>
+      <textarea id="bookStudentTopics" class="filter-control" rows="3" placeholder="e.g. Which branch has better placements at my rank? What is the reality of hostel facilities and coding clubs?"></textarea>
+
+      <!-- Concurrency / Booking Protection Notice -->
+      <div style="margin: 14px 0; padding: 10px 14px; background: rgba(245, 158, 11, 0.08); border: 1px dashed rgba(245, 158, 11, 0.3); border-radius: 8px; font-size: 0.78rem; color: #FDE68A;">
+        ⚡ <strong>Double-Booking Protection Active:</strong> Time slots are locked in real-time. A unique Zoom meeting is generated automatically upon confirmation.
+      </div>
+
+      <button type="button" class="btn btn-primary" id="btnConfirmBooking" onclick="submitBooking()" style="width: 100%; padding: 14px; font-size: 1rem;">
+        Confirm & Generate Zoom Meeting →
+      </button>
+    </div>
+
+    <!-- Booking Confirmation Result Step -->
+    <div id="bookingStepSuccess" style="display: none;">
+      <!-- Generated upon successful booking -->
+    </div>
+  </div>
+</div>
+
+<!-- ==================================================== -->
+<!-- MENTOR REGISTRATION MODAL                            -->
+<!-- ==================================================== -->
+<div class="modal-overlay" id="registerModal">
+  <div class="booking-modal-box">
+    <div class="booking-step-hdr">
+      <div>
+        <h3 style="color: #F4C27A; font-size: 1.35rem; font-family: var(--font-heading);">
+          Senior Mentor Application
+        </h3>
+        <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 2px;">
+          Join MyCollegio's verified student mentorship community.
+        </p>
+      </div>
+      <button onclick="closeRegisterModal()" style="background: none; color: var(--text-muted); font-size: 1.3rem;">✕</button>
+    </div>
+
+    <form onsubmit="handleSeniorRegister(event)">
+      <div class="mc-grid-2" style="gap: 12px; margin-bottom: 12px;">
+        <div>
+          <label style="font-size: 0.78rem; color: var(--text-muted);">Full Name</label>
+          <input type="text" id="regName" class="filter-control" required placeholder="e.g. Yash Singhal">
+        </div>
+        <div>
+          <label style="font-size: 0.78rem; color: var(--text-muted);">College Email ID</label>
+          <input type="email" id="regEmail" class="filter-control" required placeholder="e.g. yash@ietlucknow.ac.in">
+        </div>
+        <div>
+          <label style="font-size: 0.78rem; color: var(--text-muted);">College Name</label>
+          <input type="text" id="regCollege" class="filter-control" required placeholder="e.g. IET Lucknow">
+        </div>
+        <div>
+          <label style="font-size: 0.78rem; color: var(--text-muted);">Branch & Department</label>
+          <input type="text" id="regBranch" class="filter-control" required placeholder="e.g. Computer Science">
+        </div>
+        <div>
+          <label style="font-size: 0.78rem; color: var(--text-muted);">Year of Study</label>
+          <select id="regYear" class="filter-control">
+            <option>3rd Year</option>
+            <option>4th Year / Final Year</option>
+            <option>2nd Year</option>
+            <option>Recent Graduate</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size: 0.78rem; color: var(--text-muted);">WhatsApp / Phone</label>
+          <input type="tel" id="regPhone" class="filter-control" required placeholder="+91 98765 00000">
+        </div>
+      </div>
+
+      <div style="margin-bottom: 12px;">
+        <label style="font-size: 0.78rem; color: var(--text-muted);">Short Introduction & Mentorship Background</label>
+        <textarea id="regBio" class="filter-control" rows="2" placeholder="Tell juniors how you can guide them on cutoffs, hostel life, or tech placements..."></textarea>
+      </div>
+
+      <div style="margin-bottom: 16px;">
+        <label style="font-size: 0.78rem; color: var(--text-muted);">Areas of Expertise (Comma-separated)</label>
+        <input type="text" id="regExpertise" class="filter-control" placeholder="e.g. Placements, Choice Filling, Coding Club, Gate Prep">
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px;">Submit Application for Admin Review →</button>
+    </form>
+  </div>
+</div>
+
+<!-- ==================================================== -->
+<!-- FEEDBACK & RATING MODAL                              -->
+<!-- ==================================================== -->
+<div class="modal-overlay" id="feedbackModal">
+  <div class="booking-modal-box" style="max-width: 480px;">
+    <div class="booking-step-hdr">
+      <div>
+        <h3 style="color: #F4C27A; font-size: 1.3rem;">Rate Consultation Session</h3>
+        <p style="color: var(--text-muted); font-size: 0.82rem;">Help fellow juniors by leaving verified feedback.</p>
+      </div>
+      <button onclick="closeFeedbackModal()" style="background: none; color: var(--text-muted); font-size: 1.3rem;">✕</button>
+    </div>
+
+    <input type="hidden" id="feedbackBookingId">
+    
+    <!-- Multi-criteria ratings -->
+    <div style="margin: 16px 0; display: flex; flex-direction: column; gap: 14px;">
+      <div>
+        <div style="display:flex; justify-content:space-between; margin-bottom: 4px;">
+          <label style="font-size: 0.82rem; color: #F4C27A; font-weight:700;">Overall Session Rating *</label>
+          <span id="labelOverallVal" style="font-weight:700; color:#F7B519;">5 ★</span>
+        </div>
+        <input type="range" id="ratingOverall" min="1" max="5" value="5" class="filter-control" style="width:100%; accent-color:#F7B519;" oninput="document.getElementById('labelOverallVal').textContent = this.value + ' ★'">
+      </div>
+
+      <div>
+        <div style="display:flex; justify-content:space-between; margin-bottom: 4px;">
+          <label style="font-size: 0.82rem; color: #FCE6A4;">Communication Clarity (1-5) *</label>
+          <span id="labelCommVal" style="font-weight:700; color:#F7B519;">5 ★</span>
+        </div>
+        <input type="range" id="ratingComm" min="1" max="5" value="5" class="filter-control" style="width:100%; accent-color:#F7B519;" oninput="document.getElementById('labelCommVal').textContent = this.value + ' ★'">
+      </div>
+
+      <div>
+        <div style="display:flex; justify-content:space-between; margin-bottom: 4px;">
+          <label style="font-size: 0.82rem; color: #FCE6A4;">Knowledge & Expertise (1-5) *</label>
+          <span id="labelKnowVal" style="font-weight:700; color:#F7B519;">5 ★</span>
+        </div>
+        <input type="range" id="ratingKnow" min="1" max="5" value="5" class="filter-control" style="width:100%; accent-color:#F7B519;" oninput="document.getElementById('labelKnowVal').textContent = this.value + ' ★'">
+      </div>
+
+      <div>
+        <div style="display:flex; justify-content:space-between; margin-bottom: 4px;">
+          <label style="font-size: 0.82rem; color: #FCE6A4;">Helpfulness & Doubt Resolution (1-5) *</label>
+          <span id="labelHelpVal" style="font-weight:700; color:#F7B519;">5 ★</span>
+        </div>
+        <input type="range" id="ratingHelp" min="1" max="5" value="5" class="filter-control" style="width:100%; accent-color:#F7B519;" oninput="document.getElementById('labelHelpVal').textContent = this.value + ' ★'">
+      </div>
+    </div>
+
+    <div style="margin-bottom: 16px;">
+      <label style="font-size: 0.78rem; color: #F4C27A; font-weight:700;">Written Review (Optional)</label>
+      <textarea id="feedbackText" class="filter-control" rows="3" placeholder="How helpful was the senior in answering your questions about campus life, placements, and branch choices?"></textarea>
+    </div>
+
+    <button class="btn btn-primary" onclick="submitMultiCriteriaFeedback()" style="width: 100%; padding: 12px; background:#F7B519; color:#11141E !important; font-weight:700;">
+      Submit Verified Review
+    </button>
+  </div>
+</div>
+
+<!-- ==================================================== -->
+<!-- MENTOR REVIEWS & BREAKDOWN VIEWER MODAL             -->
+<!-- ==================================================== -->
+<div class="modal-overlay" id="mentorReviewsModal">
+  <div class="booking-modal-box" style="max-width: 620px; max-height: 85vh; overflow-y: auto;">
+    <div class="booking-step-hdr">
+      <div>
+        <h3 id="revModalSeniorName" style="color: #F4C27A; font-size: 1.3rem;">Senior Reviews & Breakdown</h3>
+        <p id="revModalSeniorMeta" style="color: var(--text-muted); font-size: 0.82rem;">Verified Student Feedback & Multi-Criteria Ratings</p>
+      </div>
+      <button onclick="closeMentorReviewsModal()" style="background: none; color: var(--text-muted); font-size: 1.3rem;">✕</button>
+    </div>
+
+    <!-- Rating Summary Box -->
+    <div id="revSummaryBox" style="background: rgba(244,194,122,0.08); border: 1px solid rgba(244,194,122,0.25); border-radius: 14px; padding: 18px; margin: 16px 0;">
+      Loading ratings breakdown...
+    </div>
+
+    <!-- Individual Reviews List -->
+    <h4 style="color: #F4C27A; font-size: 0.95rem; margin-bottom: 12px;">Verified Student Reviews (<span id="revTotalCount">0</span>)</h4>
+    <div id="revItemsList" style="display: flex; flex-direction: column; gap: 12px;">
+      Loading reviews...
+    </div>
+  </div>
+</div>
+
+<!-- ========== COMPREHENSIVE FOOTER ========== -->
+<footer class="footer" style="margin-top: 48px;">
+  <div class="container">
+    
+    <!-- Top Proof Points Bar -->
+    <div class="footer-top-proof">
+      <div class="footer-proof-item">
+        <span class="footer-proof-icon">🏛️</span>
+        <div>500+ Verified Colleges &amp; Cutoffs</div>
+      </div>
+      <div class="footer-proof-item">
+        <span class="footer-proof-icon">📹</span>
+        <div>1000+ Ground Reality Videos</div>
+      </div>
+      <div class="footer-proof-item">
+        <span class="footer-proof-icon">🤝</span>
+        <div>1-on-1 Zoom Senior Mentorship</div>
+      </div>
+      <div class="footer-proof-item">
+        <span class="footer-proof-icon">🍯</span>
+        <div>Guide Students for Lifetime Success</div>
+      </div>
+    </div>
+
+    <!-- 5-Column Navigation Grid -->
+    <div class="footer-grid">
+      <!-- Brand Column -->
+      <div class="footer-brand">
+        <div class="footer-logo-wrap">
+          <img src="/images/logo.png" alt="MyCollegio Logo" class="footer-logo-img">
+          <span class="footer-brand-title"><span class="brand-my">My</span><span class="brand-collegio" style="color: #FFF9EB !important;">Collegio</span></span>
+        </div>
+        <div class="footer-tagline-text">Right College &bull; Real Guidance &bull; Brighter Future</div>
+        <p>Choose the right college, with someone who's already there. India's trusted student-to-student admission mentorship and cutoff intelligence platform.</p>
+        <div class="badge-honey" style="display:inline-block; margin-top:4px; font-size:0.8rem; width:fit-content;">#MyCollegio &bull; Guide Students for Lifetime Success</div>
+      </div>
+
+      <!-- Column 1: Guidance Hub -->
+      <div class="footer-col">
+        <h4>Guidance Hub</h4>
+        <ul>
+          <li><a href="/predictor.html">College Cutoff Predictor</a></li>
+          <li><a href="/senior-connect.html">1-on-1 Senior Mentorship</a></li>
+          <li><a href="/counselling.html">Counselling Roadmap &amp; Plans</a></li>
+          <li><a href="/dashboard.html">Choice Filling Preferences</a></li>
+          <li><a href="/dashboard.html">Document Reporting Vault</a></li>
+        </ul>
+      </div>
+
+      <!-- Column 2: Exams & Cutoffs -->
+      <div class="footer-col">
+        <h4>Exams &amp; Cutoffs</h4>
+        <ul>
+          <li><a href="/predictor.html">JoSAA Cutoffs (IIT, NIT, IIIT)</a></li>
+          <li><a href="/predictor.html">CSAB Special Round Trends</a></li>
+          <li><a href="/predictor.html">UPTAC / AKTU Engineering</a></li>
+          <li><a href="/predictor.html">JAC Delhi (DTU, NSUT, IIIT-D)</a></li>
+          <li><a href="/predictor.html">NEET UG Medical &amp; CUET Central</a></li>
+        </ul>
+      </div>
+
+      <!-- Column 3: Student Community -->
+      <div class="footer-col">
+        <h4>Student Network</h4>
+        <ul>
+          <li><a href="/hackathons.html">Smart India Hackathon (SIH 2026)</a></li>
+          <li><a href="/hackathons.html">Coding Contests &amp; Internships</a></li>
+          <li><a href="/senior-connect.html">Become a Senior Mentor</a></li>
+          <li><a href="/home.html#testimonials">Student Success Stories</a></li>
+          <li><a href="/home.html#faq">Admissions FAQ &amp; Doubts</a></li>
+        </ul>
+      </div>
+
+      <!-- Column 4: Platform & Support -->
+      <div class="footer-col">
+        <h4>Support &amp; Trust</h4>
+        <ul>
+          <li><a href="/dashboard.html">Student &amp; Senior Dashboard</a></li>
+          <li><a href="/admin.html">Admin Control Center</a></li>
+          <li><a href="/index.html">Centralized Portal Login</a></li>
+          <li><a href="/counselling.html">Counsellor Live Chat</a></li>
+          <li><a href="mailto:support@mycollegio.in">support@mycollegio.in</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Bottom Copyright & Credit Bar -->
+    <div class="footer-bottom">
+      <div>&copy; 2026 MyCollegio. All rights reserved. Right College &bull; Real Guidance &bull; Brighter Future.</div>
+      <div class="footer-bottom-links">
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Service</a>
+        <a href="#">Fair Guidance Policy</a>
+      </div>
+    </div>
+    <div class="footer-dev-credit">Developed by TechnoCat Arya</div>
+  </div>
+</footer>
+
+<!-- Senior Connect Master Client Logic -->
+<script>
+(function() {
+  'use strict';
+
+  let currentSeniors = [];
+  let selectedSenior = null;
+  let selectedDuration = 30;
+  let selectedDate = '';
+  let selectedTimeSlot = '';
+
+  // Initial load
+  document.addEventListener('DOMContentLoaded', () => {
+    initDateChips();
+    loadSeniors();
+    loadStudentBookings();
+  });
+
+  // Tab Switching Logic
+  window.switchTab = function(tabName) {
+    if (tabName === 'mentor') {
+      try {
+        const u = JSON.parse(localStorage.getItem('mc_user') || '{}');
+        if (u.role !== 'senior' && u.role !== 'admin') {
+          openRegisterModal();
+        }
+      } catch(e){}
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+    const btn = document.getElementById(`tabBtn-${tabName}`);
+    if (btn) btn.classList.add('active');
+
+    document.getElementById('section-browse').style.display = tabName === 'browse' ? 'block' : 'none';
+    document.getElementById('section-student').style.display = tabName === 'student' ? 'block' : 'none';
+    document.getElementById('section-mentor').style.display = tabName === 'mentor' ? 'block' : 'none';
+
+    if (tabName === 'mentor') loadMentorDashboard();
+  };
+
+  // Generate Visual Calendar Date Strip for upcoming 14 days
+  function initDateChips() {
+    const strip = document.getElementById('datePickerStrip');
+    if (!strip) return;
+    strip.innerHTML = '';
+
+    const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const today = new Date();
+
+    for (let i = 1; i <= 14; i++) {
+      const d = new Date(today);
+      d.setDate(today.getDate() + i);
+      const dateStr = d.toISOString().split('T')[0];
+      const dayName = days[d.getDay()];
+      const dayNum = d.getDate();
+
+      const chip = document.createElement('div');
+      chip.className = `date-chip ${i === 1 ? 'active' : ''}`;
+      chip.innerHTML = `
+        <span class="date-chip-day">${dayName}</span>
+        <span class="date-chip-num">${dayNum}</span>
+      `;
+      chip.onclick = () => selectDate(dateStr, chip);
+      strip.appendChild(chip);
+
+      if (i === 1) selectedDate = dateStr;
+    }
+  }
+
+  function selectDate(dateStr, el) {
+    document.querySelectorAll('.date-chip').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    selectedDate = dateStr;
+    if (selectedSenior) {
+      loadSlotsForSenior(selectedSenior.id, selectedDate);
+    }
+  }
+
+  window.setDuration = function(mins, el) {
+    document.querySelectorAll('.btn-duration').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+    selectedDuration = mins;
+  };
+
+  // Load Seniors from API
+  window.loadSeniors = async function() {
+    const college = document.getElementById('filterCollege').value;
+    const branch = document.getElementById('filterBranch').value;
+    const year = document.getElementById('filterYear').value;
+    const expertise = document.getElementById('filterExpertise').value;
+    const max_price = document.getElementById('filterPrice').value;
+    const verified = document.getElementById('filterVerified').checked;
+    const minRating = document.getElementById('filterRating') ? document.getElementById('filterRating').value : 'all';
+
+    let url = `/api/seniors?college=${encodeURIComponent(college)}&branch=${encodeURIComponent(branch)}&year=${encodeURIComponent(year)}&expertise=${encodeURIComponent(expertise)}&max_price=${max_price}&verified=${verified}`;
+
+    try {
+      const res = await fetch(url);
+      const data = await res.json();
+      let seniors = data.seniors || [];
+      if (minRating !== 'all') {
+        const threshold = parseFloat(minRating);
+        seniors = seniors.filter(s => (s.rating || 0) >= threshold);
+      }
+      currentSeniors = seniors;
+      renderSeniors(currentSeniors);
+      populateMentorSelector(currentSeniors);
+    } catch (e) {
+      console.error('Error fetching seniors:', e);
+    }
+  };
+
+  function renderSeniors(seniors) {
+    const container = document.getElementById('seniorsGrid');
+    if (!container) return;
+    container.innerHTML = '';
+
+    if (seniors.length === 0) {
+      container.innerHTML = `
+        <div style="grid-column: 1/-1; text-align: center; padding: 40px; color: var(--text-muted); background: var(--bg-card); border-radius: 16px;">
+          No verified seniors matching your criteria. Try adjusting your filters.
+        </div>
+      `;
+      return;
+    }
+
+    seniors.forEach(s => {
+      const expertiseList = (s.expertise || '').split(',').map(tag => `<span class="expertise-chip">${tag.trim()}</span>`).join('');
+      const card = document.createElement('div');
+      card.className = 'senior-card-full';
+      card.innerHTML = `
+        <div class="senior-card-top">
+          <div class="senior-avatar-frame">
+            <img src="${s.avatar_url || '/images/mentor_hero.jpg'}" alt="${s.name}" class="senior-avatar-photo">
+            ${s.is_verified ? '<span class="verified-icon-badge" title="Verified College Student">✓</span>' : ''}
+          </div>
+          <div class="senior-headline">
+            <h3>${s.name}</h3>
+            <div class="senior-college-tag">${s.college_name}</div>
+            <div class="senior-branch-tag">${s.branch} • ${s.year_of_study}</div>
+            <div class="senior-rating-pill" onclick="openMentorReviewsModal(${s.id})" style="cursor: pointer;" title="Click to view verified student reviews and rating breakdown">
+              ★ ${s.rating || '4.9'} (${s.review_count || '25+'} reviews) ➔
+            </div>
+            <button onclick="openMentorReviewsModal(${s.id})" class="btn-action-pill" style="font-size:0.75rem; margin-top:4px; padding:3px 8px; border-radius:12px;">
+              📊 Ratings Breakdown
+            </button>
+          </div>
+        </div>
+
+        <p class="senior-bio-text">${s.bio || 'Honest college guidance, branch reality, and choice-filling clarity.'}</p>
+
+        <div class="senior-expertise-wrap">
+          ${expertiseList}
+        </div>
+
+        <div style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 14px;">
+          🗣️ Languages: <strong style="color: #F4C27A;">${s.languages || 'Hindi, English'}</strong>
+        </div>
+
+        <div class="senior-footer-meta">
+          <div class="session-price-box">
+            <div class="price-val">${s.session_price === 0 ? 'Free' : '₹' + s.session_price}</div>
+            <div class="price-unit">Per 30-min Consultation</div>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <a href="/predictor.html?college=${encodeURIComponent(s.college_name)}" class="btn-action-pill" style="font-size: 0.78rem;" title="Check Cutoffs for this college">
+              Cutoffs ↗
+            </a>
+            <button class="btn-book-consult" onclick="openBookingModal(${s.id})">
+              Book Call →
+            </button>
+          </div>
+        </div>
+      `;
+      container.appendChild(card);
+    });
+  }
+
+  // Open Booking Modal for specific Senior
+  window.openBookingModal = async function(seniorId) {
+    const s = currentSeniors.find(item => item.id === seniorId);
+    if (!s) return;
+    selectedSenior = s;
+
+    // Auto-fill logged-in user credentials if available
+    const authUser = window.MyCollegioAuth ? window.MyCollegioAuth.getUser() : null;
+    if (authUser) {
+      const nameEl = document.getElementById('bookStudentName');
+      const emailEl = document.getElementById('bookStudentEmail');
+      const phoneEl = document.getElementById('bookStudentPhone');
+      if (nameEl && !nameEl.value && authUser.name) nameEl.value = authUser.name;
+      if (emailEl && !emailEl.value && authUser.email) emailEl.value = authUser.email;
+      if (phoneEl && !phoneEl.value && authUser.phone) phoneEl.value = authUser.phone;
+    }
+
+    document.getElementById('modalSeniorName').textContent = `Book 1-on-1 with ${s.name}`;
+    document.getElementById('modalSeniorSub').textContent = `${s.college_name} • ${s.branch}`;
+    document.getElementById('btnConfirmBooking').textContent = `Confirm & Generate Zoom Meeting (${s.session_price === 0 ? 'Free' : '₹' + s.session_price}) →`;
+
+    document.getElementById('bookingStepForm').style.display = 'block';
+    document.getElementById('bookingStepSuccess').style.display = 'none';
+
+    document.getElementById('bookingModal').classList.add('show');
+    loadSlotsForSenior(seniorId, selectedDate);
+  };
+
+  async function loadSlotsForSenior(seniorId, dateStr) {
+    const container = document.getElementById('slotsContainer');
+    container.innerHTML = '<span style="color:var(--text-muted);font-size:0.85rem">Checking real-time slot availability...</span>';
+
+    try {
+      const res = await fetch(`/api/seniors/${seniorId}/availability?date=${dateStr}`);
+      const data = await res.json();
+      const slots = data.slots || [];
+
+      container.innerHTML = '';
+      if (slots.length === 0) {
+        // Fallback default slots
+        const defaultSlots = ['10:00 AM', '11:30 AM', '03:00 PM', '05:30 PM', '07:00 PM', '08:30 PM'];
+        defaultSlots.forEach((st, idx) => {
+          const pill = document.createElement('div');
+          pill.className = `slot-pill ${idx === 0 ? 'active' : ''}`;
+          pill.textContent = st;
+          pill.onclick = () => selectSlot(st, pill);
+          container.appendChild(pill);
+          if (idx === 0) selectedTimeSlot = st;
+        });
+      } else {
+        slots.forEach((slot, idx) => {
+          const pill = document.createElement('div');
+          pill.className = `slot-pill ${slot.is_booked ? 'booked' : ''} ${idx === 0 && !slot.is_booked ? 'active' : ''}`;
+          pill.textContent = slot.start_time;
+          if (!slot.is_booked) {
+            pill.onclick = () => selectSlot(slot.start_time, pill);
+            if (idx === 0) selectedTimeSlot = slot.start_time;
+          }
+          container.appendChild(pill);
+        });
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
+  function selectSlot(timeStr, el) {
+    document.querySelectorAll('.slot-pill').forEach(p => p.classList.remove('active'));
+    el.classList.add('active');
+    selectedTimeSlot = timeStr;
+  }
+
+  window.closeBookingModal = function() {
+    document.getElementById('bookingModal').classList.remove('show');
+  };
+
+  // Submit Booking & Generate Zoom Meeting
+  window.submitBooking = async function() {
+    if (!selectedSenior) return;
+
+    const student_name = document.getElementById('bookStudentName').value.trim();
+    const student_email = document.getElementById('bookStudentEmail').value.trim();
+    const student_phone = document.getElementById('bookStudentPhone').value.trim();
+    const student_rank = document.getElementById('bookStudentRank').value.trim();
+    const topics_to_discuss = document.getElementById('bookStudentTopics').value.trim();
+
+    if (!student_name || student_name.length < 2) {
+      alert('Please enter your full name.');
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(student_email)) {
+      alert('Please enter a valid email address.');
+      return;
+    }
+    const cleanPhone = student_phone.replace(/\s+/g, '');
+    if (!/^(\+91)?[6-9]\d{9}$/.test(cleanPhone)) {
+      alert('Please enter a valid 10-digit Indian mobile number (+91 or starting with 6-9).');
+      return;
+    }
+    if (!selectedTimeSlot) {
+      alert('Please select an available time slot.');
+      return;
+    }
+
+    const price = selectedSenior.session_price !== undefined ? selectedSenior.session_price : 99;
+
+    const doCreateBooking = async (paymentInfo = null) => {
+      const btn = document.getElementById('btnConfirmBooking');
+      btn.innerHTML = '⚡ Generating Secure Zoom Meeting...';
+      btn.style.pointerEvents = 'none';
+
+      const payload = {
+        senior_id: selectedSenior.id,
+        student_name,
+        student_email,
+        student_phone: cleanPhone,
+        student_rank,
+        topics_to_discuss: topics_to_discuss || 'College cutoffs & campus clarity',
+        session_date: selectedDate,
+        session_time: selectedTimeSlot || '07:00 PM',
+        duration_minutes: selectedDuration,
+        payment_id: paymentInfo?.id || null,
+        payment_receipt: paymentInfo?.receipt_number || null
+      };
+
+      try {
+        const res = await (window.MyCollegioAuth ? window.MyCollegioAuth.authFetch : fetch)('/api/bookings', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+
+        btn.innerHTML = `Confirm & Generate Zoom Meeting (${price === 0 ? 'Free' : '₹' + price}) →`;
+        btn.style.pointerEvents = '';
+
+        if (!res.ok) {
+          alert(data.error || 'Failed to book session.');
+          return;
+        }
+
+        const b = data.booking;
+        renderBookingSuccess(b);
+        loadStudentBookings(); // refresh student sessions
+      } catch (e) {
+        console.error(e);
+        btn.innerHTML = `Confirm & Generate Zoom Meeting (${price === 0 ? 'Free' : '₹' + price}) →`;
+        btn.style.pointerEvents = '';
+        alert('Network error while booking. Please try again.');
+      }
+    };
+
+    // If paid session, trigger checkout gateway modal
+    if (price > 0 && window.MyCollegioPayment) {
+      window.MyCollegioPayment.openCheckout({
+        itemType: 'senior_session',
+        itemRefId: selectedSenior.id,
+        title: `1-on-1 Guidance with ${selectedSenior.name} (${selectedSenior.college_name})`,
+        amount: price,
+        onSuccess: (payment) => {
+          doCreateBooking(payment);
+        }
+      });
+    } else {
+      doCreateBooking();
+    }
+  };
+
+  function renderBookingSuccess(b) {
+    document.getElementById('bookingStepForm').style.display = 'none';
+    const successBox = document.getElementById('bookingStepSuccess');
+    successBox.style.display = 'block';
+
+    successBox.innerHTML = `
+      <div style="text-align: center; margin-bottom: 20px;">
+        <div style="font-size: 3rem;">🎉</div>
+        <h3 style="font-family: var(--font-heading); font-size: 1.5rem; color: #F4C27A;">Booking Confirmed!</h3>
+        <p style="color: #34D399; font-weight: 600; font-size: 0.9rem; margin-top: 4px;">
+          ${b.confirmationMessage}
+        </p>
+      </div>
+
+      <div class="zoom-confirmation-box">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+          <span style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">
+            Booking ID: <strong style="color: #F4C27A;">${b.bookingCode}</strong>
+          </span>
+          <span class="status-pill confirmed">● Scheduled</span>
+        </div>
+
+        <div style="font-size: 0.95rem; color: #F4C27A; margin-bottom: 8px;">
+          <strong>Date & Time:</strong> ${b.sessionDate} at ${b.sessionTime} IST
+        </div>
+        <div style="font-size: 0.95rem; color: #F4C27A; margin-bottom: 8px;">
+          <strong>Senior Mentor:</strong> ${b.seniorName} (${b.college})
+        </div>
+        <div style="font-size: 0.95rem; color: #F4C27A; margin-bottom: 12px;">
+          <strong>Duration:</strong> ${b.durationMinutes} Minutes (1-on-1 Audio/Video)
+        </div>
+
+        <div style="padding: 12px; background: rgba(0, 0, 0, 0.35); border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.08); margin: 12px 0;">
+          <div style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 4px;">Zoom Meeting Details</div>
+          <div style="font-size: 0.88rem; color: #38BDF8; word-break: break-all;">
+            <strong>Meeting ID:</strong> ${b.zoomMeetingId} &bull; <strong>Passcode:</strong> ${b.zoomPasscode}
+          </div>
+        </div>
+
+        <a href="${b.zoomJoinUrl}" target="_blank" rel="noopener" class="zoom-join-action-btn">
+          📹 Join Zoom Meeting Directly →
+        </a>
+      </div>
+
+      <div style="display: flex; gap: 10px; margin-top: 20px;">
+        <button class="btn btn-secondary" onclick="closeBookingModal(); switchTab('student');" style="flex: 1;">
+          View in My Sessions
+        </button>
+        <button class="btn btn-primary" onclick="closeBookingModal()" style="flex: 1;">
+          Done
+        </button>
+      </div>
+    `;
+  }
+
+  // Load Student Dashboard Bookings
+  window.loadStudentBookings = async function() {
+    const authUser = window.MyCollegioAuth ? window.MyCollegioAuth.getUser() : null;
+    const lookupInput = document.getElementById('studentEmailLookup');
+    if (lookupInput && !lookupInput.value && authUser?.email) {
+      lookupInput.value = authUser.email;
+    }
+    const email = (lookupInput ? lookupInput.value.trim() : '') || (authUser ? authUser.email : '');
+    const container = document.getElementById('studentBookingsContainer');
+    if (!container) return;
+
+    if (!email) {
+      container.innerHTML = `
+        <div style="text-align: center; padding: 40px; color: var(--text-muted); background: rgba(255,255,255,0.02); border-radius: 14px;">
+          Please enter your student email above or <a href="/index.html" style="color:var(--primary);font-weight:700;">Sign In</a> to view your booked sessions.
+        </div>
+      `;
+      return;
+    }
+
+    try {
+      const res = await fetch(`/api/bookings/student?email=${encodeURIComponent(email)}`);
+      const data = await res.json();
+      const bookings = data.bookings || [];
+
+      container.innerHTML = '';
+      if (bookings.length === 0) {
+        container.innerHTML = `
+          <div style="text-align: center; padding: 40px; color: var(--text-muted); background: rgba(255,255,255,0.02); border-radius: 14px;">
+            No guidance sessions found for <strong>${email}</strong>.<br>
+            <button class="btn btn-primary" style="margin-top: 16px;" onclick="switchTab('browse')">Book a Senior Consultation Now</button>
+          </div>
+        `;
+        return;
+      }
+
+      bookings.forEach(b => {
+        const item = document.createElement('div');
+        item.className = 'session-card-item';
+        item.innerHTML = `
+          <div style="display: flex; gap: 16px; align-items: center;">
+            <img src="${b.avatar_url || '/images/mentor_hero.jpg'}" style="width: 54px; height: 54px; border-radius: 50%; object-fit: cover; border: 2px solid var(--primary);">
+            <div>
+              <div style="font-weight: 800; font-size: 1.1rem; color: #F4C27A;">${b.senior_name}</div>
+              <div style="font-size: 0.82rem; color: var(--primary-light);">${b.college_name} &bull; ${b.senior_branch}</div>
+              <div style="font-size: 0.82rem; color: var(--text-muted); margin-top: 2px;">
+                🗓️ ${b.session_date} at ${b.session_time} IST (${b.duration_minutes} min)
+              </div>
+              <div style="font-size: 0.78rem; color: #94A3B8; margin-top: 2px;">
+                Topics: "${b.topics_to_discuss}"
+              </div>
+            </div>
+          </div>
+
+          <div style="text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 8px;">
+            <span class="status-pill ${b.status}">${b.status}</span>
+            <div style="display: flex; gap: 8px;">
+              ${b.status !== 'cancelled' ? `
+                <a href="${b.zoom_join_url}" target="_blank" rel="noopener" class="btn btn-primary" style="padding: 8px 16px; font-size: 0.85rem;">
+                  Join Zoom Meeting
+                </a>
+                <button class="btn btn-secondary" onclick="cancelBooking(${b.id})" style="padding: 8px 12px; font-size: 0.82rem;">
+                  Cancel
+                </button>
+              ` : ''}
+              <button class="btn-action-pill" onclick="openFeedbackModal(${b.id})" style="font-size: 0.82rem;">
+                ★ Rate
+              </button>
+            </div>
+          </div>
+        `;
+        container.appendChild(item);
+      });
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  window.cancelBooking = async function(bookingId) {
+    if (!confirm('Are you sure you want to cancel this consultation session?')) return;
+    try {
+      const res = await fetch(`/api/bookings/${bookingId}/status`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: 'cancelled' })
+      });
+      loadStudentBookings();
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  // Feedback Modal
+  window.openFeedbackModal = function(bookingId) {
+    document.getElementById('feedbackBookingId').value = bookingId;
+    document.getElementById('feedbackModal').classList.add('show');
+  };
+  window.closeFeedbackModal = function() {
+    document.getElementById('feedbackModal').classList.remove('show');
+  };
+  window.setRating = function(stars) {
+    document.getElementById('selectedRatingVal').value = stars;
+    const spans = document.getElementById('starRatingSelect').querySelectorAll('span');
+    spans.forEach((s, idx) => {
+      s.style.opacity = idx < stars ? '1' : '0.3';
+    });
+  };
+  window.submitMultiCriteriaFeedback = async function() {
+    const bookingId = document.getElementById('feedbackBookingId').value;
+    const overall = parseInt(document.getElementById('ratingOverall').value) || 5;
+    const comm = parseInt(document.getElementById('ratingComm').value) || 5;
+    const know = parseInt(document.getElementById('ratingKnow').value) || 5;
+    const help = parseInt(document.getElementById('ratingHelp').value) || 5;
+    const review_text = document.getElementById('feedbackText').value.trim();
+    const token = localStorage.getItem('mc_token');
+
+    try {
+      const res = await fetch('/api/mentor-reviews', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          session_id: bookingId,
+          overall_rating: overall,
+          communication_rating: comm,
+          knowledge_rating: know,
+          helpfulness_rating: help,
+          review_text
+        })
+      });
+
+      const data = await res.json();
+      if (!data.success) {
+        alert(data.error || 'Failed to submit review');
+        return;
+      }
+
+      alert('🎉 Thank you! Your verified rating and review have been published to the senior mentor profile.');
+      closeFeedbackModal();
+      loadStudentBookings();
+      loadSeniors();
+    } catch (e) {
+      alert('Network error submitting review.');
+    }
+  };
+
+  // Mentor Reviews & Breakdown Modal
+  window.openMentorReviewsModal = async function(seniorId) {
+    const modal = document.getElementById('mentorReviewsModal');
+    const summaryBox = document.getElementById('revSummaryBox');
+    const itemsList = document.getElementById('revItemsList');
+
+    modal.classList.add('show');
+    summaryBox.innerHTML = '<div style="text-align:center; color:#F4C27A;">Loading verified ratings & reviews...</div>';
+    itemsList.innerHTML = '<div style="text-align:center; color:#F4C27A;">Fetching student feedback...</div>';
+
+    try {
+      const res = await fetch(`/api/mentor-reviews/senior/${seniorId}`);
+      const data = await res.json();
+      if (!data.success) {
+        summaryBox.innerHTML = `<div style="color:#ef4444;">${data.error || 'Failed to load reviews'}</div>`;
+        return;
+      }
+
+      const s = data.senior;
+      const b = data.breakdown;
+      const revs = data.reviews || [];
+
+      document.getElementById('revModalSeniorName').textContent = `${s.name} — Reviews & Ratings`;
+      document.getElementById('revModalSeniorMeta').textContent = `${s.college_name} • ${s.branch} • ${s.completed_sessions || 0} Verified Sessions Completed`;
+      document.getElementById('revTotalCount').textContent = b.totalReviews;
+
+      summaryBox.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px; margin-bottom:14px;">
+          <div>
+            <div style="font-size: 2.2rem; font-weight:800; color:#F7B519; line-height:1;">${b.overallAverage || '5.0'} ★</div>
+            <div style="font-size: 0.8rem; color:#FCE6A4; margin-top:4px;">Based on ${b.totalReviews} verified student reviews</div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:4px; font-size:0.84rem; color:#F4C27A;">
+            <div>💬 Communication: <strong>${b.communicationAverage || '5.0'} / 5.0</strong></div>
+            <div>💡 Knowledge &amp; Expertise: <strong>${b.knowledgeAverage || '5.0'} / 5.0</strong></div>
+            <div>🤝 Helpfulness: <strong>${b.helpfulnessAverage || '5.0'} / 5.0</strong></div>
+          </div>
+        </div>
+      `;
+
+      if (revs.length === 0) {
+        itemsList.innerHTML = `<div style="text-align:center; padding:20px; color:#FCE6A4;">No written reviews submitted yet for this senior mentor. Be the first to book a session and leave verified feedback!</div>`;
+      } else {
+        itemsList.innerHTML = revs.map(r => `
+          <div style="background: rgba(255,255,255,0.03); border: 1px solid rgba(244,194,122,0.2); border-radius:10px; padding:12px 16px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <span style="font-weight:700; color:#F4C27A; font-size:0.9rem;">${r.student_name}</span>
+              <span style="color:#F7B519; font-weight:700; font-size:0.85rem;">${r.overall_rating} ★ Verified Session</span>
+            </div>
+            <div style="font-size:0.78rem; color:#FCE6A4; margin-bottom:6px;">
+              Session Date: ${r.session_date} &bull; Communication: ${r.communication_rating}★ &bull; Expertise: ${r.knowledge_rating}★ &bull; Helpfulness: ${r.helpfulness_rating}★
+            </div>
+            <p style="font-size:0.86rem; color:#E2CEB0; margin:0; line-height:1.4;">${r.review_text || 'Attended verified 1-on-1 consultation session.'}</p>
+          </div>
+        `).join('');
+      }
+    } catch (e) {
+      summaryBox.innerHTML = '<div style="color:#ef4444;">Error loading reviews.</div>';
+    }
+  };
+
+  window.closeMentorReviewsModal = function() {
+    document.getElementById('mentorReviewsModal').classList.remove('show');
+  };
+
+  // Senior Dashboard Functions
+  function populateMentorSelector(seniors) {
+    const sel = document.getElementById('mentorSelector');
+    if (!sel) return;
+    sel.innerHTML = '';
+    seniors.forEach(s => {
+      const opt = document.createElement('option');
+      opt.value = s.id;
+      opt.textContent = `${s.name} (${s.college_name.split('(')[0].trim()})`;
+      sel.appendChild(opt);
+    });
+  }
+
+  window.loadMentorDashboard = async function() {
+    const sel = document.getElementById('mentorSelector');
+    if (!sel || !sel.value) return;
+    const seniorId = sel.value;
+
+    const s = currentSeniors.find(item => String(item.id) === String(seniorId));
+    if (s) {
+      document.getElementById('mentorStatRating').textContent = `${s.rating || 4.9} ★`;
+    }
+
+    try {
+      const res = await fetch(`/api/bookings/senior/${seniorId}`);
+      const data = await res.json();
+      const bookings = data.bookings || [];
+
+      document.getElementById('mentorStatTotal').textContent = bookings.length;
+      const earnings = bookings.reduce((sum, b) => b.status !== 'cancelled' ? sum + (b.price || 99) : sum, 0);
+      document.getElementById('mentorStatEarnings').textContent = `₹${earnings.toLocaleString()}`;
+
+      const container = document.getElementById('mentorBookingsContainer');
+      container.innerHTML = '';
+
+      if (bookings.length === 0) {
+        container.innerHTML = '<p style="color:var(--text-muted);padding:20px;text-align:center">No scheduled student consultations yet.</p>';
+        return;
+      }
+
+      bookings.forEach(b => {
+        const item = document.createElement('div');
+        item.className = 'session-card-item';
+        item.innerHTML = `
+          <div>
+            <div style="font-weight: 800; font-size: 1.05rem; color: #F4C27A;">
+              Student: ${b.student_name} (${b.student_phone})
+            </div>
+            <div style="font-size: 0.82rem; color: var(--primary-light);">
+              Rank: ${b.student_rank || 'N/A'} &bull; Category: ${b.student_category || 'General'}
+            </div>
+            <div style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">
+              🗓️ ${b.session_date} at ${b.session_time} IST &bull; Booking Code: ${b.booking_code}
+            </div>
+            <div style="font-size: 0.8rem; color: #CBD5E1; margin-top: 4px;">
+              <strong>Discussion:</strong> "${b.topics_to_discuss}"
+            </div>
+          </div>
+          <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 8px;">
+            <span class="status-pill ${b.status}">${b.status}</span>
+            <div style="display: flex; gap: 8px;">
+              <a href="${b.zoom_join_url}" target="_blank" rel="noopener" class="btn btn-primary" style="padding: 6px 14px; font-size: 0.82rem;">
+                Start Zoom
+              </a>
+              <button class="btn btn-secondary" onclick="markCompleted(${b.id})" style="padding: 6px 12px; font-size: 0.82rem;">
+                Mark Complete
+              </button>
+            </div>
+          </div>
+        `;
+        container.appendChild(item);
+      });
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  window.markCompleted = async function(bookingId) {
+    await fetch(`/api/bookings/${bookingId}/status`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status: 'completed' })
+    });
+    loadMentorDashboard();
+  };
+
+  window.addAvailabilitySlot = async function() {
+    const sel = document.getElementById('mentorSelector');
+    const seniorId = sel.value;
+    const date = document.getElementById('availDate').value;
+    const time = document.getElementById('availTime').value;
+
+    if (!date) {
+      alert('Please select an available date.');
+      return;
+    }
+
+    try {
+      const res = await fetch(`/api/seniors/${seniorId}/availability`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ slots: [{ available_date: date, start_time: time }] })
+      });
+      alert('Availability slot added to your calendar successfully!');
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  // Senior Registration Modal
+  window.openRegisterModal = function() {
+    document.getElementById('registerModal').classList.add('show');
+  };
+  window.closeRegisterModal = function() {
+    document.getElementById('registerModal').classList.remove('show');
+  };
+  window.handleSeniorRegister = async function(e) {
+    e.preventDefault();
+    const payload = {
+      name: document.getElementById('regName').value,
+      email: document.getElementById('regEmail').value,
+      college_name: document.getElementById('regCollege').value,
+      branch: document.getElementById('regBranch').value,
+      year_of_study: document.getElementById('regYear').value,
+      phone: document.getElementById('regPhone').value,
+      bio: document.getElementById('regBio').value,
+      expertise: document.getElementById('regExpertise').value
+    };
+
+    try {
+      const res = await fetch('/api/seniors/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.error || 'Registration failed');
+        return;
+      }
+
+      // Upgrade session role on-page
+      if (localStorage.getItem('mc_token')) {
+        try {
+          const upRes = await fetch('/api/auth/role-upgrade', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer ' + localStorage.getItem('mc_token')
+            },
+            body: JSON.stringify({
+              role: 'senior',
+              profileData: payload
+            })
+          });
+          const upData = await upRes.json();
+          if (upData.success) {
+            if (upData.token) localStorage.setItem('mc_token', upData.token);
+            if (upData.user) localStorage.setItem('mc_user', JSON.stringify(upData.user));
+          }
+        } catch(e){}
+      }
+
+      alert('Thank you! Your senior mentor registration is submitted and your mentor profile is active.');
+      closeRegisterModal();
+      loadSeniors();
+      switchTab('mentor');
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  // End of Senior Connect user & mentor workflows
+})();
+</script>
+<script src="/js/platform.js"></script>
+</body>
+</html>
+

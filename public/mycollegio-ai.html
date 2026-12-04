@@ -1,0 +1,1418 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="MyCollegio AI — Your Personal AI Admission Counsellor powered by Google Gemini. Get personalized college cutoffs, JoSAA, NEET, CUET counselling guidance, comparisons, and scholarship alerts.">
+  <title>MyCollegio AI — Personal AI Admission Counsellor</title>
+  <link rel="icon" type="image/png" href="/images/logo.png">
+  <link rel="shortcut icon" type="image/png" href="/images/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    body {
+      background: #F9F8F3;
+      color: #082447;
+    }
+
+    /* Icon helper sizing & hover */
+    .mc-lucide {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      stroke: currentColor;
+      stroke-width: 2;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: transform 0.18s ease;
+    }
+    .mc-lucide-lg {
+      width: 24px;
+      height: 24px;
+    }
+
+    /* Hero Banner */
+    .ai-hero {
+      position: relative;
+      overflow: hidden;
+      padding: 108px 0 36px;
+      background: linear-gradient(135deg, #061A36 0%, #0A2E5C 58%, #0E468A 100%);
+      color: #FFFFFF;
+      border-bottom: 2px solid rgba(230, 126, 34, 0.55);
+    }
+    .ai-hero-glow-1 {
+      position: absolute;
+      top: -90px;
+      right: -80px;
+      width: 340px;
+      height: 340px;
+      background: radial-gradient(circle, rgba(230, 126, 34, 0.2), transparent 70%);
+      pointer-events: none;
+    }
+    .ai-hero-glow-2 {
+      position: absolute;
+      bottom: -110px;
+      left: -60px;
+      width: 300px;
+      height: 300px;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.16), transparent 70%);
+      pointer-events: none;
+    }
+    .ai-hero-inner {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 28px;
+      flex-wrap: wrap;
+    }
+    .ai-hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(247, 181, 25, 0.2);
+      border: 1px solid rgba(247, 181, 25, 0.55);
+      color: #FEF08A;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      opacity: 1 !important;
+    }
+    .ai-hero-title {
+      font-family: var(--font-heading);
+      font-size: clamp(1.75rem, 3.2vw, 2.55rem);
+      line-height: 1.18;
+      font-weight: 800;
+      color: #FFFFFF !important;
+      opacity: 1 !important;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+      margin: 0 0 12px;
+      max-width: 760px;
+    }
+    .ai-hero-title span.hl {
+      color: #FDBA4D !important;
+    }
+    .ai-hero-sub {
+      color: #F1F5F9 !important;
+      opacity: 1 !important;
+      font-size: 1.02rem;
+      line-height: 1.6;
+      max-width: 720px;
+      margin: 0 0 22px;
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.25);
+    }
+    .ai-hero-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .ai-hero-btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, #F7B519, #F28C0F);
+      color: #082447 !important;
+      font-weight: 800;
+      font-size: 0.94rem;
+      padding: 12px 22px;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(247, 181, 25, 0.3);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .ai-hero-btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px rgba(247, 181, 25, 0.4);
+    }
+    .ai-hero-visual {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(8px);
+      border-radius: 18px;
+      padding: 16px 20px;
+      min-width: 260px;
+    }
+    .ai-bot-orb {
+      width: 54px;
+      height: 54px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #F7B519, #F28C0F);
+      color: #082447;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: aiOrbFloat 3.6s ease-in-out infinite;
+    }
+    @keyframes aiOrbFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+
+    /* Main Workspace Layout */
+    .ai-workspace-wrap {
+      max-width: 1380px;
+      margin: 26px auto 64px;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 320px minmax(0, 1fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    /* Left Sidebar */
+    .ai-side-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      position: sticky;
+      top: 90px;
+    }
+    .ai-side-card {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 6px 20px rgba(8, 36, 71, 0.05);
+    }
+    .ai-side-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .ai-side-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-heading);
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: #082447;
+      margin: 0;
+    }
+    .ai-history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 210px;
+      overflow-y: auto;
+    }
+    .ai-history-item {
+      width: 100%;
+      text-align: left;
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #0D3B70;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: all 0.16s ease;
+    }
+    .ai-history-item:hover, .ai-history-item.active {
+      background: #FFF3D1;
+      border-color: #F7B519;
+      color: #082447;
+    }
+    .ai-history-item span.txt {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+    .ai-nav-shortcuts {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 7px;
+    }
+    .ai-nav-link-tile {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: #FFFDF7;
+      border: 1px solid #FCE6A4;
+      color: #082447 !important;
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 700;
+      transition: transform 0.16s ease, background 0.16s ease;
+    }
+    .ai-nav-link-tile:hover {
+      transform: translateX(3px);
+      background: #FFF3D1;
+    }
+    .ai-nav-link-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      color: #0D3B70;
+    }
+
+    /* Main Chat Surface — Modern Dark-Glass AI Workspace */
+    .ai-chat-shell {
+      background: linear-gradient(180deg, #091529 0%, #0D1E3B 100%);
+      border: 1.5px solid rgba(230, 126, 34, 0.35);
+      border-radius: 22px;
+      box-shadow: 0 20px 50px rgba(6, 20, 45, 0.25), 0 0 28px rgba(230, 126, 34, 0.1);
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - 140px);
+      min-height: 620px;
+      max-height: 840px;
+      overflow: hidden;
+    }
+    .ai-chat-topbar {
+      background: rgba(8, 22, 46, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      color: #FFFDF7;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    .ai-chat-topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .ai-chat-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #F59E0B, #D97706);
+      color: #082447;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 14px rgba(230, 126, 34, 0.35);
+    }
+    .ai-topbar-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #F8FAFC;
+      border-radius: 10px;
+      padding: 7px 13px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .ai-topbar-btn:hover {
+      background: rgba(230, 126, 34, 0.22);
+      border-color: rgba(245, 158, 11, 0.65);
+    }
+
+    /* Quick Action Suggestion Cards */
+    .ai-suggestions-section {
+      padding: 14px 20px 12px;
+      background: rgba(12, 28, 56, 0.85);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      flex-shrink: 0;
+    }
+    .ai-suggestions-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 9px;
+      margin-top: 8px;
+    }
+    .ai-suggest-card {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 10px 12px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      color: #F1F5F9;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    }
+    .ai-suggest-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(245, 158, 11, 0.65);
+      background: rgba(230, 126, 34, 0.14);
+      box-shadow: 0 6px 16px rgba(230, 126, 34, 0.18);
+    }
+    .ai-suggest-card:hover .mc-lucide {
+      transform: scale(1.1);
+      color: #FDBA4D;
+    }
+    .ai-suggest-ico {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: rgba(245, 158, 11, 0.18);
+      color: #FDBA4D;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .ai-suggest-title {
+      font-size: 0.79rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: #F8FAFC;
+    }
+
+    /* Messages Stream */
+    #aiPageMessages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 22px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: radial-gradient(circle at 80% 10%, rgba(230, 126, 34, 0.08), transparent 45%), #091529;
+      scroll-behavior: smooth;
+    }
+    .ai-welcome-hero {
+      margin: auto;
+      max-width: 560px;
+      text-align: center;
+      padding: 28px 24px;
+      border-radius: 20px;
+      background: rgba(13, 30, 59, 0.75);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      backdrop-filter: blur(10px);
+    }
+    .ai-welcome-hero h3 {
+      font-family: var(--font-heading);
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: #FFFFFF !important;
+      opacity: 1 !important;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+      margin: 10px 0 8px;
+    }
+    .ai-welcome-hero p {
+      color: #F3ECE0 !important;
+      opacity: 1 !important;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.25);
+      font-size: 0.94rem;
+      line-height: 1.6;
+      margin: 0;
+    }
+    .ai-msg-user {
+      align-self: flex-end;
+      max-width: 78%;
+      background: linear-gradient(135deg, #D97706 0%, #B45309 100%);
+      color: #FFFDF7;
+      padding: 12px 16px;
+      border-radius: 18px 18px 4px 18px;
+      font-size: 0.93rem;
+      line-height: 1.5;
+      box-shadow: 0 6px 18px rgba(180, 83, 9, 0.28);
+      word-break: break-word;
+    }
+    .ai-msg-bot {
+      align-self: flex-start;
+      max-width: 88%;
+      background: rgba(255, 255, 255, 0.97);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-left: 4px solid #D97706;
+      border-radius: 18px 18px 18px 4px;
+      padding: 15px 18px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+      color: #0F172A;
+    }
+    .ai-msg-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #0D3B70;
+      margin-bottom: 8px;
+    }
+    .ai-msg-body {
+      font-size: 0.92rem;
+      line-height: 1.62;
+      color: #1E293B;
+    }
+    .ai-msg-footer {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid #E2E8F0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.72rem;
+      color: #64748B;
+    }
+    .ai-fb-btn {
+      padding: 4px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      border: 1px solid #CBD5E1;
+      background: #F8FAFC;
+      color: #0D3B70;
+      font-size: 0.74rem;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+    .ai-fb-btn:hover {
+      background: #FFF3D1;
+      border-color: #D97706;
+    }
+    .ai-typing {
+      align-self: flex-start;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 14px;
+      padding: 10px 16px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #FDE68A;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    /* Footer Input Bar */
+    .ai-input-dock {
+      background: rgba(8, 22, 46, 0.95);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 14px 18px;
+      flex-shrink: 0;
+    }
+    .ai-input-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1.5px solid rgba(255, 255, 255, 0.2);
+      border-radius: 16px;
+      padding: 9px 12px;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    }
+    .ai-input-row:focus-within {
+      border-color: #F59E0B;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
+      background: rgba(255, 255, 255, 0.12);
+    }
+    #aiPageInput {
+      flex: 1;
+      border: none !important;
+      background: transparent !important;
+      box-shadow: none !important;
+      resize: none;
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      color: #FFFFFF !important;
+      outline: none;
+      max-height: 120px;
+      padding: 6px 6px;
+      line-height: 1.45;
+    }
+    #aiPageInput::placeholder {
+      color: rgba(226, 232, 240, 0.72) !important;
+    }
+    .ai-send-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(135deg, #F59E0B, #D97706);
+      color: #082447 !important;
+      border: none;
+      border-radius: 11px;
+      padding: 10px 18px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .ai-send-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    @media (max-width: 1120px) {
+      .ai-workspace-wrap {
+        grid-template-columns: 1fr;
+      }
+      .ai-side-panel {
+        position: static;
+        order: 2;
+      }
+      .ai-chat-shell {
+        order: 1;
+        height: 76vh;
+        min-height: 540px;
+      }
+      .ai-suggestions-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 640px) {
+      .ai-hero {
+        padding: 92px 0 26px;
+      }
+      .ai-hero-visual {
+        width: 100%;
+      }
+      .ai-workspace-wrap {
+        padding: 0 12px;
+        margin-top: 16px;
+      }
+      .ai-chat-shell {
+        height: 78vh;
+        min-height: 490px;
+        border-radius: 16px;
+      }
+      .ai-suggestions-section {
+        padding: 12px 12px 8px;
+      }
+      .ai-suggestions-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 7px;
+      }
+      .ai-suggest-card {
+        padding: 8px;
+      }
+      .ai-msg-user, .ai-msg-bot {
+        max-width: 94%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========== NAVBAR ========== -->
+  <nav class="navbar" id="navbar">
+    <div class="container">
+      <a href="/home.html" class="nav-logo">
+        <img src="/images/logo.png" alt="MyCollegio Logo" class="nav-logo-img">
+        <div class="brand-text-col">
+          <span class="brand-text"><span class="brand-my">My</span><span class="brand-collegio">Collegio</span></span>
+        </div>
+      </a>
+      <div class="nav-links">
+        <a href="/home.html">Home</a>
+        <a href="/counselling.html">Counselling</a>
+        <a href="/predictor.html">College Predictor</a>
+        <a href="/mycollegio-ai" style="color: var(--primary); font-weight: 800;">MyCollegio AI</a>
+        <a href="/senior-connect.html">Senior Connect</a>
+        <a href="/hackathons.html">Hackathons</a>
+      </div>
+      <div class="nav-cta" style="display: flex; gap: 10px; align-items: center;">
+        <a href="#aiPageInput" onclick="focusAiInput()" class="btn btn-primary" style="padding: 8px 16px; font-size: 0.85rem;">
+          Start Chatting →
+        </a>
+      </div>
+      <button class="hamburger" id="hamburger" aria-label="Toggle navigation">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Mobile Navigation -->
+  <div class="mobile-nav" id="mobileNav">
+    <a href="/home.html" onclick="closeMobile()">Home</a>
+    <a href="/counselling.html" onclick="closeMobile()">Counselling</a>
+    <a href="/predictor.html" onclick="closeMobile()">College Predictor</a>
+    <a href="/mycollegio-ai" onclick="closeMobile()" style="color: var(--primary); font-weight: 800;">MyCollegio AI</a>
+    <a href="/senior-connect.html" onclick="closeMobile()">Senior Connect</a>
+    <a href="/hackathons.html" onclick="closeMobile()">Hackathons</a>
+    <a href="/dashboard.html" onclick="closeMobile()">Login / Profile</a>
+  </div>
+
+  <!-- ========== HERO SECTION ========== -->
+  <header class="ai-hero">
+    <div class="ai-hero-glow-1"></div>
+    <div class="ai-hero-glow-2"></div>
+    <div class="container ai-hero-inner">
+      <div style="flex: 1; min-width: 280px;">
+        <div class="ai-hero-badge">
+          <svg class="mc-lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg>
+          MyCollegio AI • Google Gemini Powered Admission Counsellor
+        </div>
+        <h1 class="ai-hero-title">
+          Meet <span class="hl">MyCollegio AI</span> – Your Personal AI Admission Counsellor
+        </h1>
+        <p class="ai-hero-sub">
+          "From choosing your dream college to understanding admission cutoffs, counselling procedures, and career opportunities, get intelligent guidance throughout your admission journey."
+        </p>
+        <div class="ai-hero-actions">
+          <button type="button" id="btnHeroStartConv" class="ai-hero-btn-primary" onclick="focusAiInput()">
+            <svg class="mc-lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+            Start Conversation
+          </button>
+          <a href="/predictor.html" class="btn btn-secondary" style="background: rgba(255,255,255,0.12); color: #FFF9EB !important; border-color: rgba(255,255,255,0.28);">
+            Open College Predictor ↗
+          </a>
+        </div>
+      </div>
+
+      <div class="ai-hero-visual" aria-label="AI Capabilities Summary">
+        <div class="ai-bot-orb">
+          <svg class="mc-lucide mc-lucide-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg>
+        </div>
+        <div>
+          <div style="font-family: var(--font-heading); font-weight: 800; font-size: 0.98rem; color: #F7B519;">Grounded Intelligence</div>
+          <div style="font-size: 0.78rem; color: #E2E8F0; line-height: 1.45; margin-top: 2px;">
+            Historical Cutoffs • Live Announcements<br>
+            JEE • NEET • CUET • Scholarships
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========== MAIN AI WORKSPACE ========== -->
+  <main class="ai-workspace-wrap">
+
+    <!-- LEFT UTILITY SIDEBAR -->
+    <aside class="ai-side-panel" aria-label="Student Context, Chat History & Shortcuts">
+      <!-- Authorized Student Personalization Card -->
+      <section class="ai-side-card" id="aiPersonalCard">
+        <div class="ai-side-card-header">
+          <h2 class="ai-side-title">
+            <svg class="mc-lucide" style="color:#0A74DA;" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+            Student Context
+          </h2>
+        </div>
+        <div id="aiPersonalContent" style="font-size: 0.82rem; color: #475569; line-height: 1.5;">
+          Checking session status...
+        </div>
+      </section>
+
+      <!-- Persistent Chat History Panel -->
+      <section class="ai-side-card">
+        <div class="ai-side-card-header">
+          <h2 class="ai-side-title">
+            <svg class="mc-lucide" style="color:#D97706;" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+            Chat History
+          </h2>
+          <button type="button" onclick="startFreshConversation()" title="Start New Conversation" style="background:#FFF3D1;border:1px solid #FCE6A4;color:#082447;border-radius:8px;padding:4px 9px;font-size:0.74rem;font-weight:800;cursor:pointer;">
+            + New
+          </button>
+        </div>
+        <div id="aiHistoryList" class="ai-history-list">
+          <div style="font-size:0.78rem;color:#64748B;padding:6px 2px;">Start chatting to save your counselling history.</div>
+        </div>
+      </section>
+
+      <!-- Live Admission Announcements Snapshot -->
+      <section class="ai-side-card">
+        <div class="ai-side-card-header">
+          <h2 class="ai-side-title">
+            <svg class="mc-lucide" style="color:#DC2626;" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>
+            Admission Updates
+          </h2>
+          <a href="/counselling.html" style="font-size:0.74rem;font-weight:700;color:#0A74DA;">View All</a>
+        </div>
+        <div id="aiSideAnnouncements" style="display:flex;flex-direction:column;gap:8px;font-size:0.78rem;color:#475569;">
+          Loading official updates...
+        </div>
+      </section>
+
+      <!-- Quick Platform Navigation -->
+      <nav class="ai-side-card" aria-label="Quick Platform Navigation">
+        <div class="ai-side-card-header">
+          <h2 class="ai-side-title">Quick Navigation</h2>
+        </div>
+        <div class="ai-nav-shortcuts">
+          <a href="/home.html" class="ai-nav-link-tile" title="Back to Homepage">
+            <span class="ai-nav-link-left">
+              <svg class="mc-lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+              Home
+            </span>
+            <span>→</span>
+          </a>
+          <a href="/predictor.html" class="ai-nav-link-tile" title="Open College Predictor">
+            <span class="ai-nav-link-left">
+              <svg class="mc-lucide" viewBox="0 0 24 24" aria-hidden="true"><line x1="12" x2="12" y1="20" y2="10"/><line x1="18" x2="18" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="16"/></svg>
+              College Predictor
+            </span>
+            <span>→</span>
+          </a>
+          <a href="/counselling.html" class="ai-nav-link-tile" title="Counselling Guidance & Announcements">
+            <span class="ai-nav-link-left">
+              <svg class="mc-lucide" viewBox="0 0 24 24" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg>
+              Counselling Guidance
+            </span>
+            <span>→</span>
+          </a>
+          <a href="/senior-connect.html" class="ai-nav-link-tile" title="1-on-1 Senior College Guidance">
+            <span class="ai-nav-link-left">
+              <svg class="mc-lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+              College Guidance (Seniors)
+            </span>
+            <span>→</span>
+          </a>
+          <a href="/senior-videos.html" class="ai-nav-link-tile" title="Explore Courses & Campus Reality Reviews">
+            <span class="ai-nav-link-left">
+              <svg class="mc-lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+              Courses &amp; Reviews
+            </span>
+            <span>→</span>
+          </a>
+        </div>
+      </nav>
+    </aside>
+
+    <!-- MAIN DEDICATED CHATBOT INTERFACE -->
+    <section class="ai-chat-shell" aria-label="MyCollegio AI Admission Counsellor Chat">
+      <div class="ai-chat-topbar">
+        <div class="ai-chat-topbar-left">
+          <div class="ai-chat-avatar" title="AI Admission Counsellor">
+            <svg class="mc-lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg>
+          </div>
+          <div>
+            <div style="font-family:var(--font-heading);font-weight:800;font-size:1.05rem;color:#FFF9EB;">MyCollegio AI</div>
+            <div style="font-size:0.74rem;color:#CBD5E1;display:flex;align-items:center;gap:6px;">
+              <span class="mc-ai-pulse-dot" style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#10B981;"></span>
+              <span id="aiStatusText">Your AI Admission Companion • Connected to Gemini AI</span>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="ai-topbar-btn" onclick="startFreshConversation()" title="Start New Conversation">+ New</button>
+          <button type="button" class="ai-topbar-btn" id="btnClearConv" onclick="clearDedicatedChat()" title="Clear Conversation">Clear Chat</button>
+        </div>
+      </div>
+
+      <!-- Suggested Questions & Quick Actions Cards (8 Cards) -->
+      <div class="ai-suggestions-section" id="aiSuggestionsSection">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:0.74rem;font-weight:800;text-transform:uppercase;letter-spacing:0.6px;color:#0D3B70;">Suggested Questions &amp; Quick Actions</span>
+          <button type="button" onclick="toggleSuggestionsBar()" id="btnToggleSuggestions" style="background:none;border:none;color:#64748B;font-size:0.74rem;font-weight:700;cursor:pointer;">Hide Suggestions</button>
+        </div>
+        <div class="ai-suggestions-grid" id="aiSuggestionsGrid">
+          <button type="button" class="ai-suggest-card" data-prompt="Help me find colleges based on my rank." title="Predict matching Safe, Target, and Reach colleges">
+            <span class="ai-suggest-ico">
+              <svg class="mc-lucide" viewBox="0 0 24 24" aria-hidden="true"><line x1="12" x2="12" y1="20" y2="10"/><line x1="18" x2="18" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="16"/></svg>
+            </span>
+            <span class="ai-suggest-title">Find Colleges Based on My Rank</span>
+          </button>
+
+          <button type="button" class="ai-suggest-card" data-prompt="Show previous-year college cutoffs across engineering, medical, and CUET." title="View multi-year official cutoff trends">
+            <span class="ai-suggest-ico">
+              <svg class="mc-lucide" viewBox="0 0 24 24" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
+            </span>
+            <span class="ai-suggest-title">Explore Previous-Year Cutoffs</span>
+          </button>
+
+          <button type="button" class="ai-suggest-card" data-prompt="Explain the NEET counselling process including MCC 15% AIQ vs 85% State Quota." title="Learn NEET UG MCC and State medical counselling steps">
+            <span class="ai-suggest-ico">
+              <svg class="mc-lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+            </span>
+            <span class="ai-suggest-title">Understand NEET Counselling</span>
+          </button>
+
+          <button type="button" class="ai-suggest-card" data-prompt="Explain JoSAA counselling rules, rounds, and Freeze vs Float vs Slide." title="Understand JoSAA & CSAB admission procedure">
+            <span class="ai-suggest-ico">
+              <svg class="mc-lucide" viewBox="0 0 24 24" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/></svg>
+            </span>
+            <span class="ai-suggest-title">Understand JoSAA Counselling</span>
+          </button>
+
+          <button type="button" class="ai-suggest-card" data-prompt="Compare IITs and NITs including fees, cutoffs, and placement outlook." title="Compare top colleges and universities">
+            <span class="ai-suggest-ico">
+              <svg class="mc-lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+            </span>
+            <span class="ai-suggest-title">Compare Colleges and Universities</span>
+          </button>
+
+          <button type="button" class="ai-suggest-card" data-prompt="Help me choose my Dream College and plan my admission preparation." title="Get personalized admission strategy">
+            <span class="ai-suggest-ico">
+              <svg class="mc-lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/></svg>
+            </span>
+            <span class="ai-suggest-title">Get Admission Guidance</span>
+          </button>
+
+          <button type="button" class="ai-suggest-card" data-prompt="Explore latest government scholarship opportunities and National Scholarship Portal updates." title="Check NSP & verified education scholarships">
+            <span class="ai-suggest-ico">
+              <svg class="mc-lucide" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>
+            </span>
+            <span class="ai-suggest-title">Explore Scholarship Opportunities</span>
+          </button>
+
+          <button type="button" class="ai-suggest-card" data-prompt="Give me career guidance on choosing engineering branches, medical streams, or central university courses." title="Explore courses, specializations & career paths">
+            <span class="ai-suggest-ico">
+              <svg class="mc-lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+            </span>
+            <span class="ai-suggest-title">Get Career Guidance</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Messages Stream -->
+      <div id="aiPageMessages" role="log" aria-live="polite"></div>
+
+      <!-- Input Dock -->
+      <form id="aiPageForm" class="ai-input-dock">
+        <div class="ai-input-row">
+          <textarea id="aiPageInput" rows="1" required aria-label="Ask MyCollegio AI a question" placeholder="Ask about your rank, Dream College, NEET/JEE/CUET cutoffs, schedules, or career paths... (Enter to send)"></textarea>
+          <button type="button" id="aiPageVoiceBtn" title="Speak Question" aria-label="Voice Input" style="display:none;background:#FFF3D1;border:1px solid #FCE6A4;color:#082447;border-radius:8px;padding:7px 10px;cursor:pointer;font-size:0.85rem;">🎙️</button>
+          <button type="submit" id="aiPageSendBtn" class="ai-send-btn" aria-label="Send message">
+            <span>Send</span>
+            <svg class="mc-lucide" style="width:16px;height:16px;" viewBox="0 0 24 24" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+          </button>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:0.72rem;color:#64748B;flex-wrap:wrap;gap:6px;">
+          <span>Grounded in verified JoSAA, CSAB, MCC, State DME, CUET &amp; Official Announcements</span>
+          <span>Historical cutoffs do not guarantee admission</span>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <!-- ========== FOOTER ========== -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="footer-logo-wrap">
+            <img src="/images/logo.png" alt="MyCollegio Logo" class="footer-logo-img">
+            <span class="footer-brand-title"><span class="brand-my">My</span><span class="brand-collegio" style="color: #FFF9EB !important;">Collegio</span></span>
+          </div>
+          <div class="footer-tagline-text">Right College &bull; Real Guidance &bull; Brighter Future</div>
+          <p>India's trusted student-to-student admission mentorship, historical cutoff intelligence, and AI counselling platform.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Platform</h4>
+          <ul>
+            <li><a href="/home.html">Home</a></li>
+            <li><a href="/counselling.html">Counselling Hub</a></li>
+            <li><a href="/predictor.html">College Predictor</a></li>
+            <li><a href="/mycollegio-ai">MyCollegio AI</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Community</h4>
+          <ul>
+            <li><a href="/senior-connect.html">Senior Connect</a></li>
+            <li><a href="/senior-videos.html">Experience Videos</a></li>
+            <li><a href="/hackathons.html">Hackathons &amp; Contests</a></li>
+            <li><a href="/dashboard.html">Student Dashboard</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div>&copy; 2026 MyCollegio. All rights reserved. Right College &bull; Real Guidance &bull; Brighter Future.</div>
+      </div>
+      <div class="footer-dev-credit">Developed by TechnoCat Arya</div>
+    </div>
+  </footer>
+
+  <script src="/js/platform.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const AI_CONV_KEY = 'mc_ai_conversation_id';
+      const AI_GUEST_KEY = 'mc_ai_guest_history';
+      let isSending = false;
+      let authorizedStudent = null;
+
+      // Mobile nav toggle (safely handles standalone load)
+      const ham = document.getElementById('hamburger');
+      const mob = document.getElementById('mobileNav');
+      if (ham && mob && !ham.dataset.mcWired) {
+        ham.dataset.mcWired = 'true';
+        ham.addEventListener('click', () => {
+          ham.classList.toggle('active');
+          mob.classList.toggle('open');
+        });
+        window.closeMobile = () => {
+          ham.classList.remove('active');
+          mob.classList.remove('open');
+        };
+      }
+
+      function escapeHtml(str) {
+        return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function formatAiMarkdown(raw) {
+        if (!raw) return '';
+        let text = escapeHtml(raw);
+        const lines = text.split(/\r?\n/);
+        const transformed = [];
+        let inTable = false;
+        let tableRows = [];
+
+        const flushTable = () => {
+          if (!tableRows.length) return;
+          const headers = tableRows[0];
+          const body = tableRows.slice(1).filter(r => !r.every(c => /^[-:]+$/.test(c.trim())));
+          let html = '<div style="overflow-x:auto;margin:8px 0;"><table style="width:100%;border-collapse:collapse;font-size:0.82rem;border:1px solid #CBD5E1;">';
+          html += '<thead><tr style="background:#082447;color:#FFFDF7;">' + headers.map(c => `<th style="padding:7px 9px;text-align:left;border:1px solid #1E3A5F;">${c.trim()}</th>`).join('') + '</tr></thead>';
+          if (body.length) {
+            html += '<tbody>' + body.map((row, idx) =>
+              `<tr style="background:${idx % 2 === 0 ? '#FFFFFF' : '#F8FAFC'};">` +
+              row.map(c => `<td style="padding:6px 9px;border:1px solid #E2E8F0;color:#0F172A;">${c.trim()}</td>`).join('') +
+              '</tr>'
+            ).join('') + '</tbody>';
+          }
+          html += '</table></div>';
+          transformed.push(html);
+          tableRows = [];
+        };
+
+        for (const line of lines) {
+          const trimmed = line.trim();
+          if (trimmed.startsWith('|') && trimmed.endsWith('|') && trimmed.length > 2) {
+            inTable = true;
+            tableRows.push(trimmed.slice(1, -1).split('|'));
+          } else {
+            if (inTable) {
+              inTable = false;
+              flushTable();
+            }
+            transformed.push(line);
+          }
+        }
+        if (inTable) flushTable();
+        text = transformed.join('\n');
+
+        text = text.replace(/^### (.*$)/gim, '<h4 style="margin:10px 0 4px;font-size:0.98rem;color:#082447;font-weight:800;">$1</h4>');
+        text = text.replace(/^## (.*$)/gim, '<h3 style="margin:12px 0 6px;font-size:1.06rem;color:#082447;font-weight:800;">$1</h3>');
+        text = text.replace(/`([^`]+)`/g, '<code style="background:#F1F5F9;padding:1px 5px;border-radius:4px;font-size:0.84em;color:#082447;">$1</code>');
+        text = text.replace(/\*\*(.*?)\*\*/g, '<strong style="color:#082447;">$1</strong>');
+        text = text.replace(/^\s*[-•*]\s+(.*$)/gim, '<div style="margin:3px 0 3px 10px;display:flex;align-items:flex-start;gap:6px;"><span>•</span><span>$1</span></div>');
+        text = text.replace(/^\s*(\d+)\.\s+(.*$)/gim, '<div style="margin:3px 0 3px 10px;display:flex;align-items:flex-start;gap:6px;"><strong>$1.</strong><span>$2</span></div>');
+        text = text.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer" style="color:#0369A1;font-weight:700;text-decoration:underline;">$1 ↗</a>');
+        text = text.replace(/\[([^\]]+)\]\(([^\s)]+)\)/g, '<a href="$2" style="color:#B45309;font-weight:700;text-decoration:underline;">$1</a>');
+        return text;
+      }
+
+      function renderWelcomeBanner(msgBox) {
+        const dreamTxt = authorizedStudent?.dreamCollege
+          ? `<div style="margin-top:14px;padding:10px 14px;background:rgba(245,158,11,0.16);border:1px solid rgba(245,158,11,0.4);border-radius:12px;font-size:0.84rem;color:#FDE68A;"><strong>Personalized Active:</strong> Your Dream College is <strong>${escapeHtml(authorizedStudent.dreamCollege)}</strong>. Ask me for cutoffs, comparisons, or strategy!</div>`
+          : '';
+        msgBox.innerHTML = `
+          <div class="ai-welcome-hero">
+            <div style="width:52px;height:52px;margin:0 auto;border-radius:16px;background:linear-gradient(135deg,#F59E0B,#D97706);color:#082447;display:flex;align-items:center;justify-content:center;font-size:1.5rem;box-shadow:0 8px 20px rgba(217,119,6,0.35);">✨</div>
+            <h3>Hey! Welcome to MyCollegio AI</h3>
+            <p>Your personal admission companion is here. Ask anything about colleges, cutoffs, counselling, choice filling, exams, or your admission journey.</p>
+            ${dreamTxt}
+          </div>
+        `;
+      }
+
+      window.copyAiResponse = function (btnEl) {
+        const card = btnEl.closest('.ai-msg-bot');
+        const body = card ? card.querySelector('.ai-msg-body') : null;
+        if (!body) return;
+        navigator.clipboard.writeText(body.innerText || '').then(() => {
+          const prev = btnEl.textContent;
+          btnEl.textContent = '✓ Copied';
+          setTimeout(() => { btnEl.textContent = prev; }, 1400);
+        }).catch(() => {});
+      };
+
+      function appendUserBubble(msgBox, text) {
+        const welcome = msgBox.querySelector('.ai-welcome-hero');
+        if (welcome) welcome.remove();
+        msgBox.innerHTML += `<div class="ai-msg-user">${escapeHtml(text).replace(/\n/g, '<br>')}</div>`;
+      }
+
+      function appendBotBubble(msgBox, { answer, topic, modelUsed, interactionId, disclaimer }) {
+        const welcome = msgBox.querySelector('.ai-welcome-hero');
+        if (welcome) welcome.remove();
+        const badge = (modelUsed && modelUsed.startsWith('gemini')) ? '✨ MyCollegio AI (Gemini)' : '🛡️ Verified Knowledge Engine';
+        msgBox.innerHTML += `
+          <div class="ai-msg-bot">
+            <div class="ai-msg-meta">${badge}${topic ? ` • ${escapeHtml(topic)}` : ''}</div>
+            <div class="ai-msg-body">${formatAiMarkdown(answer || '')}</div>
+            <div class="ai-msg-footer">
+              <span>${escapeHtml(disclaimer || 'Historical cutoffs are indicative and do not guarantee admission.')}</span>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="ai-fb-btn" onclick="copyAiResponse(this)">📋 Copy</button>
+                ${interactionId ? `
+                  <button type="button" class="ai-fb-btn" onclick="submitPageFeedback(${interactionId}, 'helpful', this)">👍 Helpful</button>
+                  <button type="button" class="ai-fb-btn" onclick="submitPageFeedback(${interactionId}, 'reported', this)">🚩 Report</button>
+                ` : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      window.submitPageFeedback = async function (interactionId, rating, btnEl) {
+        try {
+          await fetch('/api/ai/feedback', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ interactionId, rating })
+          });
+          if (btnEl) btnEl.textContent = rating === 'helpful' ? '✓ Thanked' : '✓ Reported';
+        } catch (_) {}
+      };
+
+      window.focusAiInput = function () {
+        const inp = document.getElementById('aiPageInput');
+        if (inp) {
+          inp.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          inp.focus();
+        }
+      };
+
+      window.toggleSuggestionsBar = function () {
+        const grid = document.getElementById('aiSuggestionsGrid');
+        const btn = document.getElementById('btnToggleSuggestions');
+        if (!grid || !btn) return;
+        const hidden = grid.style.display === 'none';
+        grid.style.display = hidden ? 'grid' : 'none';
+        btn.textContent = hidden ? 'Hide Suggestions' : 'Show Suggestions';
+      };
+
+      function getPredictorSessionContext() {
+        try {
+          const raw = sessionStorage.getItem('mc_last_predictor_inputs');
+          return raw ? JSON.parse(raw) : null;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function saveGuestTurn(role, content, meta = {}) {
+        try {
+          const list = JSON.parse(localStorage.getItem(AI_GUEST_KEY) || '[]');
+          list.push({ role, content, ...meta, ts: Date.now() });
+          localStorage.setItem(AI_GUEST_KEY, JSON.stringify(list.slice(-30)));
+        } catch (_) {}
+      }
+
+      async function loadAuthorizedStudentContext() {
+        const box = document.getElementById('aiPersonalContent');
+        const token = localStorage.getItem('mc_token');
+        const pred = getPredictorSessionContext();
+
+        let html = '';
+        if (token) {
+          try {
+            const res = await fetch('/api/auth/me', { headers: { Authorization: `Bearer ${token}` } });
+            if (res.ok) {
+              const data = await res.json();
+              if (data.success && data.user) {
+                authorizedStudent = data.user;
+                const dream = data.user.target_college || data.user.dream_college || null;
+                html += `<div style="font-weight:800;color:#082447;margin-bottom:4px;">${escapeHtml(data.user.name || 'Student')}</div>`;
+                if (data.user.student_id) {
+                  html += `<div style="font-size:0.75rem;color:#0D3B70;margin-bottom:6px;">ID: <code>${escapeHtml(data.user.student_id)}</code></div>`;
+                }
+                if (dream) {
+                  html += `
+                    <div style="background:#FFF3D1;border:1px solid #FCE6A4;border-radius:10px;padding:8px 10px;margin-bottom:8px;">
+                      <div style="font-size:0.7rem;text-transform:uppercase;color:#92400E;font-weight:800;">Dream College</div>
+                      <div style="font-weight:800;color:#082447;font-size:0.86rem;">${escapeHtml(dream)}</div>
+                      <button type="button" onclick="sendQuickPrompt('Tell me cutoffs, fees, and preparation advice for ${escapeHtml(dream).replace(/'/g, '')}.')" style="margin-top:5px;background:#082447;color:#F7B519;border:none;border-radius:6px;padding:4px 8px;font-size:0.72rem;font-weight:700;cursor:pointer;">Ask AI about Dream College →</button>
+                    </div>
+                  `;
+                }
+              }
+            }
+          } catch (_) {}
+        }
+
+        if (pred && (pred.rank || pred.score)) {
+          html += `
+            <div style="background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:8px 10px;margin-bottom:8px;">
+              <div style="font-size:0.7rem;text-transform:uppercase;color:#1E40AF;font-weight:800;">Recent Predictor Context</div>
+              <div style="font-size:0.78rem;color:#082447;font-weight:700;">
+                ${escapeHtml(pred.exam || 'Exam')} • ${pred.rank ? 'Rank #' + Number(pred.rank).toLocaleString() : 'Score ' + pred.score} (${escapeHtml(pred.category || 'OPEN')})
+              </div>
+              <button type="button" onclick="sendQuickPrompt('Explain my Safe, Target, and Reach college options for these predictor results.')" style="margin-top:5px;background:#0A74DA;color:#FFFFFF;border:none;border-radius:6px;padding:4px 8px;font-size:0.72rem;font-weight:700;cursor:pointer;">Explain My Results →</button>
+            </div>
+          `;
+        }
+
+        if (!html) {
+          html = `
+            <div>Personalize guidance with your Dream College and saved predictions by signing in.</div>
+            <a href="/index.html" class="btn btn-secondary" style="display:inline-block;margin-top:8px;padding:6px 12px;font-size:0.76rem;">Sign In / Register →</a>
+          `;
+        }
+        if (box) box.innerHTML = html;
+      }
+
+      async function loadConversationsSidebar() {
+        const listEl = document.getElementById('aiHistoryList');
+        const token = localStorage.getItem('mc_token');
+        if (!listEl) return;
+        if (!token) {
+          listEl.innerHTML = '<div style="font-size:0.76rem;color:#64748B;">Sign in to sync multi-device conversation history.</div>';
+          return;
+        }
+        try {
+          const authFetch = window.MyCollegioAuth?.authFetch || fetch;
+          const res = await authFetch('/api/ai/conversations');
+          if (!res.ok) return;
+          const data = await res.json();
+          const activeId = localStorage.getItem(AI_CONV_KEY);
+          if (!data.conversations || data.conversations.length === 0) {
+            listEl.innerHTML = '<div style="font-size:0.76rem;color:#64748B;">No saved conversations yet.</div>';
+            return;
+          }
+          listEl.innerHTML = data.conversations.slice(0, 12).map(c => {
+            const key = c.session_key || String(c.id);
+            const isAct = activeId === key ? 'active' : '';
+            return `<button type="button" class="ai-history-item ${isAct}" onclick="openConversationThread('${escapeHtml(key)}')" title="${escapeHtml(c.title)}"><span class="txt">${escapeHtml(c.title || 'Counselling Chat')}</span><span>›</span></button>`;
+          }).join('');
+        } catch (_) {}
+      }
+
+      window.openConversationThread = async function (convKey) {
+        const msgBox = document.getElementById('aiPageMessages');
+        if (!msgBox) return;
+        try {
+          const authFetch = window.MyCollegioAuth?.authFetch || fetch;
+          const res = await authFetch(`/api/ai/conversations/${encodeURIComponent(convKey)}`);
+          if (!res.ok) return;
+          const data = await res.json();
+          localStorage.setItem(AI_CONV_KEY, convKey);
+          msgBox.innerHTML = '';
+          if (Array.isArray(data.messages) && data.messages.length > 0) {
+            data.messages.forEach(m => {
+              if (m.role === 'user') appendUserBubble(msgBox, m.content);
+              else appendBotBubble(msgBox, { answer: m.content, modelUsed: m.model_used });
+            });
+          } else {
+            renderWelcomeBanner(msgBox);
+          }
+          msgBox.scrollTop = msgBox.scrollHeight;
+          loadConversationsSidebar();
+        } catch (_) {}
+      };
+
+      async function restoreActiveChat() {
+        const msgBox = document.getElementById('aiPageMessages');
+        if (!msgBox) return;
+        const convId = localStorage.getItem(AI_CONV_KEY);
+        if (convId) {
+          try {
+            const authFetch = window.MyCollegioAuth?.authFetch || fetch;
+            const res = await authFetch(`/api/ai/conversations/${encodeURIComponent(convId)}`);
+            if (res.ok) {
+              const data = await res.json();
+              if (Array.isArray(data.messages) && data.messages.length > 0) {
+                msgBox.innerHTML = '';
+                data.messages.forEach(m => {
+                  if (m.role === 'user') appendUserBubble(msgBox, m.content);
+                  else appendBotBubble(msgBox, { answer: m.content, modelUsed: m.model_used });
+                });
+                msgBox.scrollTop = msgBox.scrollHeight;
+                return;
+              }
+            }
+          } catch (_) {}
+        }
+
+        try {
+          const guest = JSON.parse(localStorage.getItem(AI_GUEST_KEY) || '[]');
+          if (guest.length > 0) {
+            msgBox.innerHTML = '';
+            guest.forEach(m => {
+              if (m.role === 'user') appendUserBubble(msgBox, m.content);
+              else appendBotBubble(msgBox, m);
+            });
+            msgBox.scrollTop = msgBox.scrollHeight;
+            return;
+          }
+        } catch (_) {}
+
+        renderWelcomeBanner(msgBox);
+      }
+
+      async function loadSideAnnouncements() {
+        const box = document.getElementById('aiSideAnnouncements');
+        if (!box) return;
+        try {
+          const res = await fetch('/api/announcements?limit=3');
+          const data = await res.json();
+          if (!data.success || !Array.isArray(data.announcements) || data.announcements.length === 0) {
+            box.innerHTML = '<span>No active announcements found.</span>';
+            return;
+          }
+          box.innerHTML = data.announcements.map(a => `
+            <div style="background:#FFFDF7;border:1px solid #E2E8F0;border-left:3px solid ${a.is_urgent_deadline ? '#DC2626' : '#0A74DA'};border-radius:8px;padding:7px 9px;">
+              <div style="font-weight:700;color:#082447;line-height:1.3;">${escapeHtml(a.title)}</div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;font-size:0.7rem;color:#64748B;">
+                <span>${escapeHtml(a.authority_code)}</span>
+                <a href="${escapeHtml(a.official_source_url)}" target="_blank" rel="noopener noreferrer" style="color:#0369A1;font-weight:700;">Official Link ↗</a>
+              </div>
+            </div>
+          `).join('');
+        } catch (_) {
+          box.innerHTML = '<span>Unable to load latest updates.</span>';
+        }
+      }
+
+      window.clearDedicatedChat = function () {
+        localStorage.removeItem(AI_GUEST_KEY);
+        const msgBox = document.getElementById('aiPageMessages');
+        if (msgBox) {
+          renderWelcomeBanner(msgBox);
+          msgBox.scrollTop = 0;
+        }
+      };
+
+      window.startFreshConversation = function () {
+        localStorage.removeItem(AI_CONV_KEY);
+        localStorage.removeItem(AI_GUEST_KEY);
+        clearDedicatedChat();
+        loadConversationsSidebar();
+        focusAiInput();
+      };
+
+      window.sendQuickPrompt = function (text) {
+        const inp = document.getElementById('aiPageInput');
+        const form = document.getElementById('aiPageForm');
+        if (!inp || !form) return;
+        inp.value = text;
+        form.dispatchEvent(new Event('submit', { cancelable: true }));
+      };
+
+      document.querySelectorAll('#aiSuggestionsGrid .ai-suggest-card').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const q = btn.getAttribute('data-prompt');
+          if (q) sendQuickPrompt(q);
+        });
+      });
+
+      const inputEl = document.getElementById('aiPageInput');
+      inputEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          document.getElementById('aiPageForm').dispatchEvent(new Event('submit', { cancelable: true }));
+        }
+      });
+
+      // Voice input if browser supports Web Speech API
+      const voiceBtn = document.getElementById('aiPageVoiceBtn');
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (voiceBtn && SpeechRec) {
+        voiceBtn.style.display = 'inline-flex';
+        const rec = new SpeechRec();
+        rec.lang = 'en-IN';
+        voiceBtn.addEventListener('click', () => {
+          try { voiceBtn.textContent = '⏺️'; rec.start(); } catch (_) { voiceBtn.textContent = '🎙️'; }
+        });
+        rec.onresult = (ev) => {
+          const t = ev.results?.[0]?.[0]?.transcript || '';
+          if (t) inputEl.value = (inputEl.value ? inputEl.value + ' ' : '') + t;
+          voiceBtn.textContent = '🎙️';
+          inputEl.focus();
+        };
+        rec.onerror = () => { voiceBtn.textContent = '🎙️'; };
+        rec.onend = () => { voiceBtn.textContent = '🎙️'; };
+      }
+
+      document.getElementById('aiPageForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (isSending) return;
+        const prompt = inputEl.value.trim();
+        if (!prompt) return;
+
+        const msgBox = document.getElementById('aiPageMessages');
+        const sendBtn = document.getElementById('aiPageSendBtn');
+        isSending = true;
+        sendBtn.disabled = true;
+        sendBtn.style.opacity = '0.6';
+        inputEl.value = '';
+
+        appendUserBubble(msgBox, prompt);
+        saveGuestTurn('user', prompt);
+        msgBox.scrollTop = msgBox.scrollHeight;
+
+        const typingId = 'aiPageTyping_' + Date.now();
+        msgBox.innerHTML += `<div id="${typingId}" class="ai-typing"><span class="mc-ai-dot"></span><span class="mc-ai-dot"></span><span class="mc-ai-dot"></span><span>AI Admission Counsellor is thinking...</span></div>`;
+        msgBox.scrollTop = msgBox.scrollHeight;
+
+        try {
+          const authFetch = window.MyCollegioAuth?.authFetch || fetch;
+          const convId = localStorage.getItem(AI_CONV_KEY) || null;
+          const predictorInputs = getPredictorSessionContext();
+
+          const res = await authFetch('/api/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              message: prompt,
+              conversationId: convId,
+              createConversation: true,
+              predictorInputs
+            })
+          });
+          const data = await res.json();
+          const typ = document.getElementById(typingId);
+          if (typ) typ.remove();
+
+          if (!res.ok || !data.success) {
+            throw new Error(data.error || 'Our AI counsellor is temporarily unavailable. Please try again shortly.');
+          }
+
+          if (data.conversationId) {
+            localStorage.setItem(AI_CONV_KEY, data.conversationId);
+          }
+          appendBotBubble(msgBox, data);
+          saveGuestTurn('assistant', data.answer, {
+            topic: data.topic,
+            modelUsed: data.modelUsed,
+            interactionId: data.interactionId,
+            disclaimer: data.disclaimer
+          });
+          loadConversationsSidebar();
+          msgBox.scrollTop = msgBox.scrollHeight;
+        } catch (err) {
+          const typ = document.getElementById(typingId);
+          if (typ) typ.remove();
+          msgBox.innerHTML += `
+            <div class="ai-msg-bot" style="border-left-color:#EF4444;background:#FEF2F2;">
+              <div style="font-weight:800;color:#B91C1C;margin-bottom:4px;">⚠️ Temporary Notice</div>
+              <div style="font-size:0.86rem;color:#7F1D1D;">${escapeHtml(err.message || 'Our AI counsellor is temporarily unavailable. Please try again shortly.')}</div>
+            </div>
+          `;
+          msgBox.scrollTop = msgBox.scrollHeight;
+        } finally {
+          isSending = false;
+          sendBtn.disabled = false;
+          sendBtn.style.opacity = '1';
+        }
+      });
+
+      document.addEventListener('DOMContentLoaded', async () => {
+        await loadAuthorizedStudentContext();
+        await Promise.all([restoreActiveChat(), loadConversationsSidebar(), loadSideAnnouncements()]);
+        const qParam = new URLSearchParams(window.location.search).get('q');
+        if (qParam && qParam.trim()) {
+          sendQuickPrompt(qParam.trim());
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,2778 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <!-- ========== MODAL 5: REGISTER NEW EXTENSIBLE DATA SOURCE ========== -->
+<div id="modalNewSource" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 9999; align-items: center; justify-content: center; padding: 20px;">
+  <div style="background: var(--navy-card); border: 1px solid var(--border-glow); border-radius: var(--radius-lg); max-width: 600px; width: 100%; padding: 28px;">
+    <h3 style="color: #F4C27A; font-family: var(--font-heading); margin-bottom: 8px;">Register External Integration Source</h3>
+    <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 16px;">
+      Connect official state/national admission portals (WBJEE, JAC, COMEDK) or competition feeds.
+    </p>
+
+    <form onsubmit="handleNewSourceSubmit(event)">
+      <div class="mc-grid-2" style="gap: 12px; margin-bottom: 12px;">
+        <div>
+          <label style="font-size: 0.8rem; color: var(--text-muted);">Source Key (Unique Identifier)</label>
+          <input type="text" id="srcKey" class="form-control" placeholder="e.g. comedk_official" required style="width: 100%;">
+        </div>
+        <div>
+          <label style="font-size: 0.8rem; color: var(--text-muted);">Source Name</label>
+          <input type="text" id="srcName" class="form-control" placeholder="e.g. COMEDK UGET Admissions" required style="width: 100%;">
+        </div>
+      </div>
+
+      <div class="mc-grid-2" style="gap: 12px; margin-bottom: 12px;">
+        <div>
+          <label style="font-size: 0.8rem; color: var(--text-muted);">Module Target</label>
+          <select id="srcModule" class="form-control" style="width: 100%;">
+            <option value="counselling">Counselling &amp; Cutoffs</option>
+            <option value="hackathons">Hackathons &amp; Competitions</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size: 0.8rem; color: var(--text-muted);">Integration Type</label>
+          <select id="srcType" class="form-control" style="width: 100%;">
+            <option value="official_portal">Official Web Portal</option>
+            <option value="api">Official / Permitted API</option>
+            <option value="rss_feed">RSS / Public Notice Feed</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="margin-bottom: 12px;">
+        <label style="font-size: 0.8rem; color: var(--text-muted);">Official Base URL</label>
+        <input type="url" id="srcBaseUrl" class="form-control" placeholder="https://..." required style="width: 100%;">
+      </div>
+
+      <div class="mc-grid-2" style="gap: 12px; margin-bottom: 16px;">
+        <div>
+          <label style="font-size: 0.8rem; color: var(--text-muted);">API / Feed Endpoint (Optional)</label>
+          <input type="url" id="srcApiEndpoint" class="form-control" placeholder="https://.../api" style="width: 100%;">
+        </div>
+        <div>
+          <label style="font-size: 0.8rem; color: var(--text-muted);">Sync Frequency (Minutes)</label>
+          <input type="number" id="srcFreq" class="form-control" value="360" style="width: 100%;">
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 10px; justify-content: flex-end;">
+        <button type="button" class="btn btn-secondary" onclick="closeNewSourceModal()">Cancel</button>
+        <button type="submit" class="btn btn-primary" style="background: linear-gradient(135deg, #F7B519 0%, #F28C0F 100%); color: #082447 !important; font-weight: 700;">Connect Source</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ========== MODAL 6: VERIFICATION QUEUE AUDIT & APPROVAL ========== -->
+<div id="modalQueueReview" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 9999; align-items: center; justify-content: center; padding: 20px;">
+  <div style="background: var(--navy-card); border: 1px solid var(--border-glow); border-radius: var(--radius-lg); max-width: 680px; width: 100%; padding: 28px;">
+    <h3 style="color: #F4C27A; font-family: var(--font-heading); margin-bottom: 6px;">Audit &amp; Verify Discovered Item</h3>
+    <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 14px;" id="queueModalSubtitle">
+      Verify authenticity against official source before student publication.
+    </p>
+
+    <input type="hidden" id="queueItemId">
+
+    <div style="margin-bottom: 12px;">
+      <label style="font-size: 0.8rem; color: var(--text-muted);">Original Source URL</label>
+      <div style="display: flex; gap: 8px; align-items: center;">
+        <input type="text" id="queueSourceUrl" class="form-control" readonly style="width: 100%; background: rgba(255,255,255,0.03);">
+        <a id="queueSourceLink" href="#" target="_blank" class="btn btn-secondary" style="font-size: 0.8rem; white-space: nowrap;">Open ↗</a>
+      </div>
+    </div>
+
+    <div style="margin-bottom: 12px;">
+      <label style="font-size: 0.8rem; color: var(--text-muted);">Extracted Data Payload (Editable)</label>
+      <textarea id="queueExtractedData" class="form-control" rows="8" style="width: 100%; font-family: monospace; font-size: 0.8rem;"></textarea>
+    </div>
+
+    <div style="margin-bottom: 16px;">
+      <label style="font-size: 0.8rem; color: var(--text-muted);">Administrator Review Notes / Rejection Reason</label>
+      <input type="text" id="queueAdminNotes" class="form-control" placeholder="e.g. Verified from official press circular, approved." style="width: 100%;">
+    </div>
+
+    <div style="display: flex; gap: 10px; justify-content: space-between; flex-wrap: wrap;">
+      <button type="button" class="btn btn-secondary" onclick="closeQueueModal()">Close</button>
+      <div style="display: flex; gap: 8px;">
+        <button type="button" class="btn" onclick="handleQueueReject()" style="background: rgba(239, 68, 68, 0.2); color: #EF4444; border: 1px solid #EF4444; font-weight: 700; padding: 6px 14px; font-size: 0.85rem;">Reject</button>
+        <button type="button" class="btn" onclick="handleQueueEditApprove()" style="background: rgba(59, 130, 246, 0.2); color: #60A5FA; border: 1px solid #3B82F6; font-weight: 700; padding: 6px 14px; font-size: 0.85rem;">Save Edits &amp; Approve</button>
+        <button type="button" class="btn" onclick="handleQueueDirectApprove()" style="background: #22c55e; color: #111 !important; font-weight: 800; padding: 6px 16px; font-size: 0.85rem;">Approve &amp; Publish</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+    var isUserAdmin = false;
+    (function(){
+      var isAuth = sessionStorage.getItem('mc_session_authenticated') === 'true' && localStorage.getItem('mc_token');
+      if (!isAuth) {
+        sessionStorage.setItem('mc_redirect_after_login', window.location.pathname + window.location.search);
+        window.location.replace('/index.html');
+        return;
+      }
+      try {
+        var u = JSON.parse(localStorage.getItem('mc_user') || '{}');
+        if (['admin', 'super_admin', 'counselling_admin', 'hackathon_admin', 'mentorship_admin'].includes(u.role)) {
+          isUserAdmin = true;
+        } else {
+          window.location.replace('/dashboard.html');
+          return;
+        }
+      } catch(e){
+        window.location.replace('/index.html');
+      }
+    })();
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MyCollegio</title>
+  <link rel="icon" type="image/png" href="/images/logo.png">
+  <link rel="shortcut icon" type="image/png" href="/images/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    body {
+      background: #F9F8F3 !important;
+      color: #082447 !important;
+      min-height: 100vh;
+    }
+    .admin-hero {
+      padding: 120px 0 35px;
+      background: radial-gradient(circle at 50% 10%, rgba(247, 181, 25, 0.12) 0%, #F9F8F3 70%);
+      border-bottom: 1px solid rgba(13, 59, 112, 0.12);
+    }
+    .admin-nav-tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid rgba(13, 59, 112, 0.14);
+    }
+    .admin-tab-btn {
+      padding: 10px 18px;
+      border-radius: var(--radius-md);
+      background: #FFFFFF;
+      border: 1px solid rgba(13, 59, 112, 0.14);
+      color: #0D3B70;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+    .admin-tab-btn:hover {
+      color: #0A74DA;
+      background: #F9F8F3;
+      border-color: var(--primary);
+    }
+    .admin-tab-btn.active {
+      background: rgba(245, 158, 11, 0.15);
+      border-color: var(--primary);
+      color: var(--primary-light);
+      font-weight: 700;
+    }
+    .admin-card {
+      background: rgba(13, 34, 61, 0.85);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+    .admin-table-wrap {
+      overflow-x: auto;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      margin-top: 14px;
+    }
+    .admin-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      text-align: left;
+    }
+    .admin-table th {
+      background: rgba(6, 19, 42, 0.9);
+      color: var(--primary-light);
+      padding: 12px 14px;
+      font-weight: 700;
+      border-bottom: 1px solid var(--border-subtle);
+      white-space: nowrap;
+    }
+    .admin-table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      color: var(--text-secondary);
+    }
+    .admin-table tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+      color: #F4C27A;
+    }
+    .badge-pill {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: var(--radius-pill);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .badge-green { background: rgba(16, 185, 129, 0.15); color: #10B981; border: 1px solid #10B981; }
+    .badge-amber { background: rgba(245, 158, 11, 0.15); color: #F59E0B; border: 1px solid #F59E0B; }
+    .badge-blue { background: rgba(59, 130, 246, 0.15); color: #3B82F6; border: 1px solid #3B82F6; }
+    .badge-red { background: rgba(239, 68, 68, 0.15); color: #EF4444; border: 1px solid #EF4444; }
+    
+    .stat-metric-card {
+      background: rgba(10, 25, 48, 0.8);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+    }
+    .stat-metric-val {
+      font-size: 1.8rem;
+      font-weight: 800;
+      font-family: var(--font-heading);
+      color: #F4C27A;
+      margin: 4px 0;
+    }
+    .stat-metric-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- In-Page Admin Security Verification Gate (Shown if role is not yet admin) -->
+  <div id="adminAuthGate" style="display:none; position:fixed; inset:0; z-index:99999; background:rgba(8, 36, 71, 0.88); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); align-items:center; justify-content:center; padding:20px;">
+    <div style="background:#FFFDF5; border:2px solid #FCE6A4; border-radius:24px; max-width:440px; width:100%; padding:32px 28px; box-shadow:0 24px 60px rgba(0,0,0,0.45); text-align:center;">
+      <div style="font-size:3.2rem; margin-bottom:8px;">🛡️</div>
+      <h2 style="font-family:'Outfit',sans-serif; color:#082447; font-size:1.45rem; font-weight:800; margin-bottom:6px;">Administrator Verification</h2>
+      <p style="color:#0D3B70; font-size:0.88rem; margin-bottom:20px; line-height:1.45;">Enter your administrative security credentials to access the management portal.</p>
+      
+      <div style="text-align:left; margin-bottom:14px;">
+        <label style="display:block; font-size:0.75rem; font-weight:700; color:#082447; margin-bottom:5px; text-transform:uppercase;">Admin Security Passcode</label>
+        <input type="password" id="gatePasscode" placeholder="Enter administrator security passcode" style="width:100%; height:46px; padding:0 14px; border:1.5px solid #FCE6A4; border-radius:12px; font-size:0.95rem; background:#FFF; color:#082447; outline:none;">
+      </div>
+      <div style="text-align:left; margin-bottom:18px;">
+        <label style="display:block; font-size:0.75rem; font-weight:700; color:#082447; margin-bottom:5px; text-transform:uppercase;">Department / Designation</label>
+        <input type="text" id="gateDept" placeholder="e.g. Central Admissions Board" style="width:100%; height:46px; padding:0 14px; border:1.5px solid #FCE6A4; border-radius:12px; font-size:0.95rem; background:#FFF; color:#082447; outline:none;">
+      </div>
+      
+      <button type="button" onclick="verifyAdminOnPage()" id="gateVerifyBtn" style="width:100%; height:48px; background:linear-gradient(135deg, #F7B519 0%, #F28C0F 100%); border:none; border-radius:12px; font-weight:800; font-size:0.95rem; color:#082447; cursor:pointer; box-shadow:0 4px 16px rgba(247, 181, 25, 0.4); transition:all 0.2s;">
+        Verify &amp; Unlock Dashboard →
+      </button>
+      <div id="gateError" style="color:#EF4444; font-size:0.82rem; font-weight:700; margin-top:10px;"></div>
+      <div style="margin-top:16px;">
+        <a href="/home.html" style="color:#7A6348; font-size:0.82rem; font-weight:600; text-decoration:none;">&larr; Return to Student Portal</a>
+      </div>
+    </div>
+  </div>
+
+<!-- ========== NAVBAR ========== -->
+<nav class="navbar" id="navbar">
+  <div class="container">
+    <a href="/home.html" class="nav-logo">
+      <img src="/images/logo.png" alt="MyCollegio Logo" class="nav-logo-img">
+      <div class="brand-text-col">
+        <span class="brand-text"><span class="brand-my">My</span><span class="brand-collegio">Collegio</span></span>
+      </div>
+    </a>
+    <div class="nav-links">
+      <a href="/home.html">Home</a>
+      <a href="/counselling.html">Counselling</a>
+      <a href="/hackathons.html">Hackathons</a>
+      <a href="/senior-connect.html">Senior Connect</a>
+      <a href="/predictor.html">Predictor</a>
+      <a href="/admin.html" style="color: var(--primary); font-weight: 700;">Admin</a>
+    </div>
+    <div class="nav-cta" style="display: flex; gap: 10px;">
+      <button onclick="syncHackathons()" class="btn btn-primary" style="padding: 8px 16px; font-size: 0.85rem;">Sync Deadlines</button>
+    </div>
+    <button class="hamburger" id="hamburger" aria-label="Toggle navigation">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- Mobile Navigation Menu -->
+<div class="mobile-nav" id="mobileNav">
+  <a href="/home.html">Home</a>
+  <a href="/counselling.html">Counselling Hub</a>
+  <a href="/hackathons.html">Hackathons</a>
+  <a href="/senior-connect.html">Senior Connect (Zoom)</a>
+  <a href="/predictor.html">Predictor</a>
+  <a href="/dashboard.html" style="color: var(--primary); font-weight: 700;">Student Dashboard</a>
+  <a href="/admin.html" style="color: var(--primary); font-weight: 700;">Admin Portal</a>
+</div>
+
+<!-- ========== ADMIN HEADER ========== -->
+<header class="admin-hero">
+  <div class="container">
+    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
+      <div>
+        <div class="hero-badge" style="display: inline-flex; align-items: center; gap: 8px; margin-bottom: 10px;">
+          <span class="pulse-dot"></span> Central Platform Management Desk
+        </div>
+        <h1 class="section-title" style="margin: 0; font-size: 2.2rem; text-align: left;">
+          MyCollegio <span class="g">Control Center</span>
+        </h1>
+        <p style="color: var(--text-secondary); margin-top: 6px; font-size: 0.95rem;">
+          Manage cutoff databases, approve mentors, assign counsellors, configure Zoom meetings, and sync competitions.
+        </p>
+      </div>
+
+      <div style="display: flex; gap: 12px; align-items: center; background: rgba(13,34,61,0.8); padding: 10px 18px; border-radius: var(--radius-pill); border: 1px solid var(--border-subtle);">
+        <span style="font-size: 1.2rem;">🛡️</span>
+        <div>
+          <div style="font-weight: 700; color: #F4C27A; font-size: 0.88rem;">System Administrator</div>
+          <div style="font-size: 0.75rem; color: #10B981;">● System Online &bull; Live Operations Active</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ========== ADMIN MAIN CONTENT ========== -->
+<main class="container" style="padding: 30px 20px 80px;">
+
+  <!-- EXECUTIVE METRICS -->
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; margin-bottom: 28px;">
+    <div class="stat-metric-card">
+      <div class="stat-metric-sub">Historical Cutoffs</div>
+      <div class="stat-metric-val" id="adminTotalCutoffs">--</div>
+      <div class="stat-metric-sub">JoSAA, UPTAC &amp; CSAB</div>
+    </div>
+    <div class="stat-metric-card">
+      <div class="stat-metric-sub">Senior Mentors</div>
+      <div class="stat-metric-val" id="adminTotalSeniors">--</div>
+      <div class="stat-metric-sub" id="adminVerifiedSeniors">Loading...</div>
+    </div>
+    <div class="stat-metric-card">
+      <div class="stat-metric-sub">Consultations Booked</div>
+      <div class="stat-metric-val" id="adminTotalBookings">--</div>
+      <div class="stat-metric-sub" id="adminRevenue">Loading...</div>
+    </div>
+    <div class="stat-metric-card">
+      <div class="stat-metric-sub">Choice Filling Desks</div>
+      <div class="stat-metric-val" id="adminTotalChoiceReqs">--</div>
+      <div class="stat-metric-sub">Personalized Lists</div>
+    </div>
+    <div class="stat-metric-card">
+      <div class="stat-metric-sub">Zoom Integration</div>
+      <div class="stat-metric-val" style="font-size: 1.25rem; color: #60A5FA; margin-top: 10px;" id="adminZoomStatus">--</div>
+      <div class="stat-metric-sub">System Integration Status</div>
+    </div>
+  </div>
+
+  <!-- ADMIN NAVIGATION TABS -->
+  <div class="admin-nav-tabs">
+    <button class="admin-tab-btn active" onclick="switchAdminTab('cutoffs', this)">
+      📊 Cutoff Database Manager
+    </button>
+    <button class="admin-tab-btn" onclick="switchAdminTab('choiceFilling', this)">
+      📝 Choice Filling & Counsellors
+    </button>
+    <button class="admin-tab-btn" onclick="switchAdminTab('seniors', this)">
+      🎓 Senior Mentors & Approvals
+    </button>
+    <button class="admin-tab-btn" onclick="switchAdminTab('reporting', this)">
+      🤝 Physical Reporting Pairing
+    </button>
+    <button class="admin-tab-btn" onclick="switchAdminTab('hackathons', this)">
+      🏆 Hackathon Events Manager
+    </button>
+    <button class="admin-tab-btn" onclick="switchAdminTab('videos', this)">
+      📹 Senior Experience Videos
+    </button>
+    <button class="admin-tab-btn" onclick="switchAdminTab('integration', this)">
+      ⚡ Data Integration &amp; Sync
+    </button>
+    <button class="admin-tab-btn" onclick="switchAdminTab('users', this)">
+      👥 Users &amp; Mentor Approvals
+    </button>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- TAB 1: CUTOFF DATABASE MANAGER             -->
+  <!-- ========================================== -->
+  <div id="tabCutoffs" class="admin-tab-pane">
+    <div class="admin-card">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; margin-bottom: 18px;">
+        <div>
+          <h3 style="color: #F4C27A; font-size: 1.35rem; font-family: var(--font-heading);">
+            Official Counselling Cutoff Archives &amp; Data Coverage
+          </h3>
+          <p style="color: var(--text-secondary); font-size: 0.88rem;">
+            Multi-year normalized archives (2023–2026) from JoSAA, CSAB, UPTAC, JAC Delhi, MCC, State DMEs &amp; DU CSAS.
+          </p>
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button class="btn btn-secondary" onclick="triggerCutoffSync()" style="font-size: 0.82rem;">
+            ↻ Sync Official Seed
+          </button>
+          <button class="btn btn-secondary" onclick="triggerCutoffDeduplicate()" style="font-size: 0.82rem;">
+            🧹 Deduplicate
+          </button>
+          <button class="btn btn-secondary" onclick="openCutoffSingleModal()" style="font-size: 0.82rem;">
+            + Add Single Cutoff
+          </button>
+          <button class="btn btn-primary" onclick="openCutoffUploadModal()" style="font-size: 0.82rem;">
+            📥 Bulk CSV Uploader
+          </button>
+        </div>
+      </div>
+
+      <!-- Coverage KPI Summary Strip -->
+      <div id="adminCutoffCoverageStrip" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:12px; margin-bottom:18px;">
+        <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:12px 14px;">
+          <div style="font-size:0.72rem; color:var(--text-muted); text-transform:uppercase;">Total Verified Cutoffs</div>
+          <div id="covTotalCutoffs" style="font-size:1.35rem; font-weight:800; color:#F4C27A; margin-top:4px;">--</div>
+        </div>
+        <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:12px 14px;">
+          <div style="font-size:0.72rem; color:var(--text-muted); text-transform:uppercase;">Exam Coverage</div>
+          <div id="covExamBreakdown" style="font-size:0.78rem; color:#CBD5E1; margin-top:4px; line-height:1.4;">Loading...</div>
+        </div>
+        <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:12px 14px;">
+          <div style="font-size:0.72rem; color:var(--text-muted); text-transform:uppercase;">Year-Wise Coverage</div>
+          <div id="covYearBreakdown" style="font-size:0.78rem; color:#CBD5E1; margin-top:4px; line-height:1.4;">Loading...</div>
+        </div>
+        <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:12px 14px;">
+          <div style="font-size:0.72rem; color:var(--text-muted); text-transform:uppercase;">Quality &amp; Missing Meta</div>
+          <div id="covQualityHealth" style="font-size:0.78rem; color:#10B981; margin-top:4px; line-height:1.4;">Checking...</div>
+        </div>
+      </div>
+
+      <!-- Filter / Search Bar -->
+      <div class="mc-grid-search" style="margin-bottom: 16px;">
+        <input type="text" id="adminCutoffSearch" class="form-control" placeholder="Search by college, branch, or category..." oninput="debounceCutoffSearch()">
+        <select id="adminCutoffExamFilter" class="form-control" onchange="loadAdminCutoffs()">
+          <option value="all">All Exams</option>
+          <option value="JEE_MAIN">JEE Main</option>
+          <option value="JEE_ADV">JEE Advanced</option>
+          <option value="NEET_UG">NEET UG</option>
+          <option value="CUET_UG">CUET UG</option>
+        </select>
+        <select id="adminCutoffAuthFilter" class="form-control" onchange="loadAdminCutoffs()">
+          <option value="all">All Authorities</option>
+          <option value="UPTAC">UPTAC (AKTU)</option>
+          <option value="JoSAA">JoSAA (IIT/NIT/IIIT)</option>
+          <option value="CSAB">CSAB Special</option>
+          <option value="JAC_DELHI">JAC Delhi</option>
+          <option value="MCC">MCC Medical</option>
+          <option value="DGME_UP">DGME UP (State NEET)</option>
+          <option value="DU_CSAS">DU CSAS (CUET)</option>
+        </select>
+        <select id="adminCutoffYearFilter" class="form-control" onchange="loadAdminCutoffs()">
+          <option value="all">All Years</option>
+          <option value="2026">2026</option>
+          <option value="2025">2025</option>
+          <option value="2024">2024</option>
+          <option value="2023">2023</option>
+        </select>
+        <button class="btn btn-secondary" onclick="loadAdminCutoffs()">Refresh</button>
+      </div>
+
+      <!-- Cutoffs Table -->
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Exam / Auth</th>
+              <th>Year</th>
+              <th>College Name</th>
+              <th>Branch / Course</th>
+              <th>Category</th>
+              <th>Quota</th>
+              <th>Round</th>
+              <th>Closing Rank / Score</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="adminCutoffsTableBody">
+            <tr>
+              <td colspan="10" style="text-align: center; padding: 24px;">Loading cutoff records...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Data Import Logs Table -->
+      <div style="margin-top: 26px;">
+        <h4 style="color:#F4C27A; font-family:var(--font-heading); font-size:1.05rem; margin-bottom:10px;">
+          📜 Cutoff Data Import &amp; Verification Logs
+        </h4>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Run Time</th>
+                <th>Source Dataset</th>
+                <th>Exams</th>
+                <th>Year</th>
+                <th>Imported</th>
+                <th>Duplicates</th>
+                <th>Failed</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="adminCutoffImportLogsBody">
+              <tr><td colspan="8" style="text-align:center; padding:16px;">Loading import logs...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- TAB 2: CHOICE FILLING MANAGEMENT           -->
+  <!-- ========================================== -->
+  <div id="tabChoiceFilling" class="admin-tab-pane" style="display: none;">
+    <div class="admin-card">
+      <div style="margin-bottom: 18px;">
+        <h3 style="color: #F4C27A; font-size: 1.35rem; font-family: var(--font-heading);">
+          Personalized Choice Filling Requests Queue
+        </h3>
+        <p style="color: var(--text-secondary); font-size: 0.88rem;">
+          Assign dedicated campus mentors, update review statuses, and publish custom choice order sequences.
+        </p>
+      </div>
+
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Req ID</th>
+              <th>Student Name</th>
+              <th>Rank &amp; Category</th>
+              <th>Exam / State</th>
+              <th>Status</th>
+              <th>Assigned Mentor</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="adminChoiceTableBody">
+            <tr>
+              <td colspan="7" style="text-align: center; padding: 24px;">Loading choice requests...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- TAB 3: SENIOR MENTORS MANAGEMENT           -->
+  <!-- ========================================== -->
+  <div id="tabSeniors" class="admin-tab-pane" style="display: none;">
+    <div class="admin-card">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; margin-bottom: 20px;">
+        <div>
+          <h3 style="color: #F4C27A; font-size: 1.35rem; font-family: var(--font-heading);">
+            Campus Senior Mentors Directory
+          </h3>
+          <p style="color: var(--text-secondary); font-size: 0.88rem;">
+            Verify senior college credentials, set session prices, and monitor guidance ratings.
+          </p>
+        </div>
+      </div>
+
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Senior Name</th>
+              <th>College &amp; Branch</th>
+              <th>Year</th>
+              <th>Price</th>
+              <th>Rating</th>
+              <th>Status</th>
+              <th>Verification</th>
+            </tr>
+          </thead>
+          <tbody id="adminSeniorsTableBody">
+            <tr>
+              <td colspan="8" style="text-align: center; padding: 24px;">Loading mentors...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- TAB 4: PHYSICAL REPORTING PAIRING          -->
+  <!-- ========================================== -->
+  <div id="tabReporting" class="admin-tab-pane" style="display: none;">
+    <div class="admin-card">
+      <div style="margin-bottom: 18px;">
+        <h3 style="color: #F4C27A; font-size: 1.35rem; font-family: var(--font-heading);">
+          Physical Reporting &amp; On-Campus Senior Escort Pairing
+        </h3>
+        <p style="color: var(--text-secondary); font-size: 0.88rem;">
+          Pair incoming students with verified senior guides stationed at their allotted college campus.
+        </p>
+      </div>
+
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Student</th>
+              <th>Allotted College</th>
+              <th>Branch</th>
+              <th>Reporting Date</th>
+              <th>Assigned Campus Guide</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="adminReportingTableBody">
+            <tr>
+              <td colspan="8" style="text-align: center; padding: 24px;">Loading reporting requests...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- TAB 5: HACKATHONS MANAGER                  -->
+  <!-- ========================================== -->
+  <div id="tabHackathons" class="admin-tab-pane" style="display: none;">
+    <div class="admin-card">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; margin-bottom: 20px;">
+        <div>
+          <h3 style="color: #F4C27A; font-size: 1.35rem; font-family: var(--font-heading);">
+            Competitions &amp; Hackathons Management
+          </h3>
+          <p style="color: var(--text-secondary); font-size: 0.88rem;">
+            Add national hackathons, sync registration deadlines, and feature premier coding contests.
+          </p>
+        </div>
+        <div style="display: flex; gap: 10px;">
+          <button class="btn btn-secondary" onclick="syncHackathons()" style="font-size: 0.85rem;">
+            🔄 Sync Deadlines
+          </button>
+          <button class="btn btn-primary" onclick="openAddHackathonModal()" style="font-size: 0.85rem;">
+            + Post Hackathon
+          </button>
+        </div>
+      </div>
+
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Title</th>
+              <th>Organizer</th>
+              <th>Domain</th>
+              <th>Deadline</th>
+              <th>Prize</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="adminHackathonsTableBody">
+            <tr>
+              <td colspan="8" style="text-align: center; padding: 24px;">Loading hackathons...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- TAB 6: SENIOR EXPERIENCE VIDEOS MODERATION -->
+  <!-- ========================================== -->
+  <div id="tabVideos" class="admin-tab-pane" style="display: none;">
+    <div class="admin-card">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; margin-bottom: 20px;">
+        <div>
+          <h3 style="color: #F4C27A; font-size: 1.35rem; font-family: var(--font-heading);">
+            Senior Experience Videos Moderation
+          </h3>
+          <p style="color: var(--text-secondary); font-size: 0.88rem;">
+            Review, approve, reject, or remove videos uploaded by registered seniors. Only approved videos appear publicly to students.
+          </p>
+        </div>
+        <div style="display: flex; gap: 10px;">
+          <button class="btn btn-secondary" onclick="loadAdminVideos()" style="font-size: 0.82rem; padding: 7px 14px;">
+            🔄 Refresh List
+          </button>
+          <a href="/senior-videos.html" target="_blank" class="btn btn-primary" style="font-size: 0.82rem; padding: 7px 14px; background:#F7B519; color:#11141E !important; font-weight:700;">
+            🌐 View Public Video Hub
+          </a>
+        </div>
+      </div>
+
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Thumbnail &amp; Title</th>
+              <th>College</th>
+              <th>Senior</th>
+              <th>Category</th>
+              <th>Views</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="adminVideosTableBody">
+            <tr>
+              <td colspan="8" style="text-align: center; padding: 24px;">Loading experience videos...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- TAB 7: DATA INTEGRATION & SYNC MANAGEMENT  -->
+  <!-- ========================================== -->
+  <div id="tabIntegration" class="admin-tab-pane" style="display: none;">
+    <!-- SECTION 0: SYSTEM HEALTH & MONITORING -->
+    <div class="admin-card" style="margin-bottom: 24px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; margin-bottom: 16px;">
+        <div>
+          <h3 style="color: #F4C27A; font-size: 1.3rem; font-family: var(--font-heading);">System Health &amp; Scheduled Job Monitoring</h3>
+          <p style="color: var(--text-secondary); font-size: 0.85rem;">Real-time metrics across users, active/expired competitions, AI sessions, and 12-hour automated ingestion.</p>
+        </div>
+        <div style="display: flex; gap: 10px;">
+          <button class="btn btn-secondary" onclick="loadAdminMonitoring()" style="font-size: 0.85rem;">Refresh Metrics</button>
+          <button class="btn btn-primary" onclick="triggerOpportunitySyncAdmin(this)" style="font-size: 0.85rem; background: linear-gradient(135deg, #F7B519 0%, #F28C0F 100%); color: #082447 !important; font-weight: 700;">Run Live Opportunity Sync</button>
+        </div>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px;" id="adminMonitoringGrid">
+        <div class="stat-metric-card"><div class="stat-metric-sub">Registered Users</div><div class="stat-metric-val" id="monUsers">--</div></div>
+        <div class="stat-metric-card"><div class="stat-metric-sub">Active Competitions</div><div class="stat-metric-val" id="monActiveComp" style="color:#10B981;">--</div></div>
+        <div class="stat-metric-card"><div class="stat-metric-sub">Expired Competitions</div><div class="stat-metric-val" id="monExpiredComp" style="color:#F59E0B;">--</div></div>
+        <div class="stat-metric-card"><div class="stat-metric-sub">Active Sessions</div><div class="stat-metric-val" id="monSessions">--</div></div>
+        <div class="stat-metric-card"><div class="stat-metric-sub">AI Conversations</div><div class="stat-metric-val" id="monAiConvs">--</div></div>
+        <div class="stat-metric-card"><div class="stat-metric-sub">Scheduler Cadence</div><div class="stat-metric-val" id="monSyncInterval" style="font-size:1.1rem;">--</div></div>
+      </div>
+
+      <!-- SECTION 0B: INDEPENDENT PROVIDER 12H API CACHE MONITORING (Brabble.ai & API.sh) -->
+      <div style="margin-top: 22px; padding-top: 18px; border-top: 1px solid rgba(255,255,255,0.1);">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+          <div>
+            <h4 style="color:#F4C27A; font-family:var(--font-heading); font-size:1.08rem; margin:0;">Brabble.ai &amp; API.sh Persistent 12-Hour API Cache Monitor</h4>
+            <p style="color:var(--text-secondary); font-size:0.8rem; margin:4px 0 0;">Zero external calls on page loads; providers refresh independently at most once every 12 hours (UTC).</p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-secondary" onclick="triggerManualProviderSync('brabble', this)" style="font-size:0.78rem;">↻ Sync Brabble.ai</button>
+            <button class="btn btn-secondary" onclick="triggerManualProviderSync('apish', this)" style="font-size:0.78rem;">↻ Sync API.sh</button>
+            <button class="btn btn-primary" onclick="triggerManualProviderSync('all', this)" style="font-size:0.78rem;">⚡ Sync Both Providers</button>
+          </div>
+        </div>
+        <div id="adminProvidersCacheGrid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:14px;">
+          <div style="padding:16px; color:var(--text-muted); font-size:0.84rem;">Loading provider cache metrics...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 1: CONNECTED SOURCES -->
+    <div class="admin-card" style="margin-bottom: 24px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; margin-bottom: 20px;">
+        <div>
+          <h3 style="color: #F4C27A; font-size: 1.35rem; font-family: var(--font-heading);">
+            Connected Integration Sources
+          </h3>
+          <p style="color: var(--text-secondary); font-size: 0.88rem;">
+            Automated synchronization pipelines for Unstop competitions and official engineering counselling authorities (JoSAA, CSAB, UPTAC).
+          </p>
+        </div>
+        <div style="display: flex; gap: 10px;">
+          <button class="btn btn-secondary" onclick="loadAdminSources()" style="font-size: 0.85rem;">
+            🔄 Refresh
+          </button>
+          <button class="btn btn-primary" onclick="openNewSourceModal()" style="font-size: 0.85rem; background: linear-gradient(135deg, #F7B519 0%, #F28C0F 100%); color: #082447 !important; font-weight: 700;">
+            + Register New Source
+          </button>
+        </div>
+      </div>
+
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Source Key &amp; Name</th>
+              <th>Module</th>
+              <th>Type</th>
+              <th>Sync Frequency</th>
+              <th>Health / Status</th>
+              <th>Total Discovered</th>
+              <th>Last Synced</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="adminSourcesTableBody">
+            <tr>
+              <td colspan="8" style="text-align: center; padding: 24px;">Loading connected integration sources...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- SECTION 2: VERIFICATION QUEUE -->
+    <div class="admin-card" style="margin-bottom: 24px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; margin-bottom: 16px;">
+        <div>
+          <h3 style="color: #F4C27A; font-size: 1.25rem; font-family: var(--font-heading);">
+            Audit &amp; Verification Queue
+            <span id="queueCountBadge" class="badge-pill badge-amber" style="margin-left: 8px;">0 Pending</span>
+          </h3>
+          <p style="color: var(--text-secondary); font-size: 0.85rem;">
+            Items flagged for human audit due to schedule revisions, low confidence scores, or unusual data structures before student publishing.
+          </p>
+        </div>
+        <div style="display: flex; gap: 8px;">
+          <select id="queueFilterType" class="form-control" style="font-size: 0.82rem; padding: 5px 10px;" onchange="loadAdminVerificationQueue()">
+            <option value="">All Entity Types</option>
+            <option value="hackathon">Hackathons</option>
+            <option value="counselling_schedule">Counselling Schedules</option>
+            <option value="counselling_notice">Notices</option>
+          </select>
+          <button class="btn btn-secondary" onclick="loadAdminVerificationQueue()" style="font-size: 0.82rem; padding: 5px 10px;">Filter</button>
+        </div>
+      </div>
+
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Entity</th>
+              <th>Source</th>
+              <th>Title / Event</th>
+              <th>Confidence</th>
+              <th>Reason for Flag</th>
+              <th>Timestamp</th>
+              <th>Review Actions</th>
+            </tr>
+          </thead>
+          <tbody id="adminQueueTableBody">
+            <tr>
+              <td colspan="8" style="text-align: center; padding: 24px;">Loading verification queue...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- SECTION 3: RECENT SYNC EXECUTION LOGS -->
+    <div class="admin-card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+        <h3 style="color: #F4C27A; font-size: 1.2rem; font-family: var(--font-heading);">
+          Real-Time Synchronization Logs
+        </h3>
+        <button class="btn btn-secondary" onclick="loadAdminSyncLogs()" style="font-size: 0.8rem; padding: 4px 10px;">
+          Refresh Logs
+        </button>
+      </div>
+
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Timestamp</th>
+              <th>Source Key</th>
+              <th>Sync Type</th>
+              <th>Status</th>
+              <th>Discovered</th>
+              <th>Updated</th>
+              <th>Queued</th>
+              <th>Duration</th>
+              <th>Triggered By</th>
+            </tr>
+          </thead>
+          <tbody id="adminSyncLogsTableBody">
+            <tr>
+              <td colspan="9" style="text-align: center; padding: 20px;">Loading sync logs...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- TAB 8: USERS, MENTOR APPROVALS & LOGS      -->
+  <!-- ========================================== -->
+  <div id="tabUsers" class="admin-tab-pane" style="display: none;">
+    <!-- Mentor Approvals & Directory -->
+    <div class="admin-card" style="margin-bottom: 24px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; margin-bottom: 16px;">
+        <div>
+          <h3 style="color: #F4C27A; font-size: 1.3rem; font-family: var(--font-heading);">Mentor Registration Approvals</h3>
+          <p style="color: var(--text-secondary); font-size: 0.85rem;">Review mentor credentials, verify organization/employee IDs, and approve or reject mentor privileges.</p>
+        </div>
+        <button class="btn btn-secondary" onclick="loadAdminUsersPanel()" style="font-size: 0.85rem;">Refresh Accounts</button>
+      </div>
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Mentor &amp; ID</th>
+              <th>Organization &amp; Expertise</th>
+              <th>Email Verified</th>
+              <th>Approval Status</th>
+              <th>Account Status</th>
+              <th>Registered</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="adminMentorsApprovalBody">
+            <tr><td colspan="7" style="text-align:center; padding:20px;">Loading mentor applications...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- All Registered Students & Staff -->
+    <div class="admin-card" style="margin-bottom: 24px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; margin-bottom: 16px;">
+        <div>
+          <h3 style="color: #F4C27A; font-size: 1.3rem; font-family: var(--font-heading);">Registered Users &amp; RBAC Control</h3>
+          <p style="color: var(--text-secondary); font-size: 0.85rem;">Inspect registered students, verification status, registration dates, suspend suspicious accounts, or assign permitted roles.</p>
+        </div>
+        <select id="userRoleFilter" class="form-control" style="max-width: 180px;" onchange="loadAdminUsersPanel()">
+          <option value="all">All Roles</option>
+          <option value="student">Students Only</option>
+          <option value="senior">Mentors Only</option>
+          <option value="admin">Admins Only</option>
+        </select>
+      </div>
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Name &amp; Contact</th>
+              <th>Profile / ID</th>
+              <th>Role</th>
+              <th>Verified</th>
+              <th>Status</th>
+              <th>Registered</th>
+              <th>Manage</th>
+            </tr>
+          </thead>
+          <tbody id="adminAllUsersBody">
+            <tr><td colspan="7" style="text-align:center; padding:20px;">Loading registered users...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Login & Security Activity Logs -->
+    <div class="admin-card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+        <h3 style="color: #F4C27A; font-size: 1.25rem; font-family: var(--font-heading);">Security &amp; Login Activity Logs</h3>
+        <button class="btn btn-secondary" onclick="loadAdminLoginLogs()" style="font-size: 0.82rem; padding: 5px 12px;">Refresh Logs</button>
+      </div>
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Timestamp</th>
+              <th>Identifier</th>
+              <th>Role</th>
+              <th>Event</th>
+              <th>Outcome</th>
+              <th>Reason</th>
+              <th>IP</th>
+            </tr>
+          </thead>
+          <tbody id="adminLoginLogsBody">
+            <tr><td colspan="7" style="text-align:center; padding:20px;">Loading login activity logs...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- ========== MODAL 1: BULK CSV UPLOADER ========== -->
+<div id="modalCsvUpload" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 9999; align-items: center; justify-content: center; padding: 20px;">
+  <div style="background: var(--navy-card); border: 1px solid var(--border-glow); border-radius: var(--radius-lg); max-width: 650px; width: 100%; padding: 28px; box-shadow: 0 20px 50px rgba(0,0,0,0.6);">
+    <h3 style="color: #F4C27A; font-family: var(--font-heading); margin-bottom: 8px;">Bulk Cutoff CSV Import</h3>
+    <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 16px;">
+      Paste CSV data or upload official cutoff rows (Columns: <code>college_name, branch_code, branch_name, category, quota, closing_rank, round_number</code>).
+    </p>
+
+    <form onsubmit="handleCsvUploadSubmit(event)">
+      <div class="mc-grid-2" style="gap: 12px; margin-bottom: 14px;">
+        <div>
+          <label style="display: block; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 4px;">Counselling Authority</label>
+          <select id="csvAuthCode" class="form-control" required style="width: 100%;">
+            <option value="UPTAC">UPTAC (AKTU)</option>
+            <option value="JoSAA">JoSAA</option>
+            <option value="CSAB">CSAB Special</option>
+            <option value="JAC_DELHI">JAC Delhi</option>
+            <option value="MCC">MCC (Medical NEET UG)</option>
+            <option value="DGME_UP">DGME UP (State Medical)</option>
+            <option value="DU_CSAS">DU CSAS (CUET UG)</option>
+          </select>
+        </div>
+        <div>
+          <label style="display: block; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 4px;">Academic Year</label>
+          <input type="number" id="csvYear" class="form-control" value="2024" required style="width: 100%;">
+        </div>
+      </div>
+
+      <div style="margin-bottom: 14px;">
+        <label style="display: block; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 4px;">Source Name</label>
+        <input type="text" id="csvSourceName" class="form-control" value="Official Counselling Round Allotment Archive" required style="width: 100%;">
+      </div>
+
+      <div style="margin-bottom: 18px;">
+        <label style="display: block; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 4px;">CSV Data (Header + Rows)</label>
+        <textarea id="csvText" class="form-control" rows="8" placeholder="college_name,branch_code,branch_name,category,quota,closing_rank,round_number
+Institute of Engineering and Technology Lucknow,CSE,Computer Science and Engineering,OPEN,HS,32000,1
+Kamla Nehru Institute of Technology Sultanpur,IT,Information Technology,OBC-NCL,HS,54000,1" required style="width: 100%; font-family: monospace; font-size: 0.82rem;"></textarea>
+      </div>
+
+      <div style="display: flex; gap: 10px; justify-content: flex-end;">
+        <button type="button" class="btn btn-secondary" onclick="closeCutoffUploadModal()">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="btnUploadCsv">Upload &amp; Process CSV</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ========== MODAL 2: ADD SINGLE CUTOFF ========== -->
+<div id="modalSingleCutoff" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 9999; align-items: center; justify-content: center; padding: 20px;">
+  <div style="background: var(--navy-card); border: 1px solid var(--border-glow); border-radius: var(--radius-lg); max-width: 580px; width: 100%; padding: 28px;">
+    <h3 style="color: #F4C27A; font-family: var(--font-heading); margin-bottom: 12px;">Add Single Cutoff Record</h3>
+
+    <form onsubmit="handleSingleCutoffSubmit(event)">
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
+        <div>
+          <label style="font-size: 0.8rem; color: var(--text-muted);">Authority</label>
+          <select id="singleAuth" class="form-control" style="width: 100%;">
+            <option value="UPTAC">UPTAC</option>
+            <option value="JoSAA">JoSAA</option>
+            <option value="CSAB">CSAB</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size: 0.8rem; color: var(--text-muted);">Year</label>
+          <input type="number" id="singleYear" class="form-control" value="2024" style="width: 100%;">
+        </div>
+      </div>
+
+      <div style="margin-bottom: 12px;">
+        <label style="font-size: 0.8rem; color: var(--text-muted);">College Name</label>
+        <input type="text" id="singleCollege" class="form-control" placeholder="e.g. Bundelkhand Institute of Engineering and Technology (BIET Jhansi)" required style="width: 100%;">
+      </div>
+
+      <div class="mc-grid-2" style="gap: 12px; margin-bottom: 12px;">
+        <div>
+          <label style="font-size: 0.8rem; color: var(--text-muted);">Branch Code</label>
+          <input type="text" id="singleBranchCode" class="form-control" value="CSE" required style="width: 100%;">
+        </div>
+        <div>
+          <label style="font-size: 0.8rem; color: var(--text-muted);">Branch Full Name</label>
+          <input type="text" id="singleBranchName" class="form-control" value="Computer Science and Engineering" required style="width: 100%;">
+        </div>
+      </div>
+
+      <div class="mc-grid-cards" style="grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 16px;">
+        <div>
+          <label style="font-size: 0.8rem; color: var(--text-muted);">Category</label>
+          <select id="singleCategory" class="form-control" style="width: 100%;">
+            <option>OPEN</option>
+            <option>OBC-NCL</option>
+            <option>EWS</option>
+            <option>SC</option>
+            <option>ST</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size: 0.8rem; color: var(--text-muted);">Quota</label>
+          <select id="singleQuota" class="form-control" style="width: 100%;">
+            <option>HS</option>
+            <option>OS</option>
+            <option>AI</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size: 0.8rem; color: var(--text-muted);">Closing Rank</label>
+          <input type="number" id="singleClosingRank" class="form-control" placeholder="48500" required style="width: 100%;">
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 10px; justify-content: flex-end;">
+        <button type="button" class="btn btn-secondary" onclick="closeCutoffSingleModal()">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Cutoff</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ========== MODAL 3: CHOICE DESK DETAILS & UPDATE ========== -->
+<div id="modalChoiceEdit" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 9999; align-items: center; justify-content: center; padding: 20px;">
+  <div style="background: var(--navy-card); border: 1px solid var(--border-glow); border-radius: var(--radius-lg); max-width: 650px; width: 100%; padding: 28px;">
+    <h3 style="color: #F4C27A; font-family: var(--font-heading); margin-bottom: 10px;" id="choiceModalTitle">Manage Choice Request</h3>
+
+    <form onsubmit="handleChoiceStatusSubmit(event)">
+      <input type="hidden" id="editChoiceId">
+
+      <div class="mc-grid-2" style="gap: 12px; margin-bottom: 14px;">
+        <div>
+          <label style="font-size: 0.8rem; color: var(--text-muted);">Workflow Status</label>
+          <select id="editChoiceStatus" class="form-control" style="width: 100%;">
+            <option value="requested">Requested</option>
+            <option value="reviewing">Reviewing Cutoffs</option>
+            <option value="draft_ready">Draft Ready</option>
+            <option value="finalized">Finalized &amp; Delivered</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size: 0.8rem; color: var(--text-muted);">Assigned Counsellor</label>
+          <input type="text" id="editChoiceCounsellor" class="form-control" placeholder="Rahul Sharma (IET Lucknow)" style="width: 100%;">
+        </div>
+      </div>
+
+      <div style="margin-bottom: 14px;">
+        <label style="font-size: 0.8rem; color: var(--text-muted);">Personalized Choice Order List</label>
+        <textarea id="editChoiceList" class="form-control" rows="6" placeholder="1. IET Lucknow (CSE)
+2. IET Lucknow (IT)
+3. KNIT Sultanpur (CSE)..." style="width: 100%; font-family: monospace;"></textarea>
+      </div>
+
+      <div style="display: flex; gap: 10px; justify-content: flex-end;">
+        <button type="button" class="btn btn-secondary" onclick="closeChoiceModal()">Cancel</button>
+        <button type="submit" class="btn btn-primary">Update Request</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ========== MODAL 4: ADD HACKATHON ========== -->
+<div id="modalAddHackathon" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 9999; align-items: center; justify-content: center; padding: 20px;">
+  <div style="background: var(--navy-card); border: 1px solid var(--border-glow); border-radius: var(--radius-lg); max-width: 600px; width: 100%; padding: 28px;">
+    <h3 style="color: #F4C27A; font-family: var(--font-heading); margin-bottom: 10px;">Post New Hackathon</h3>
+
+    <form onsubmit="handleAddHackathonSubmit(event)">
+      <div style="margin-bottom: 12px;">
+        <label style="font-size: 0.8rem; color: var(--text-muted);">Event Title</label>
+        <input type="text" id="hackTitle" class="form-control" placeholder="e.g. HackNITR 2026 / Smart India Hackathon" required style="width: 100%;">
+      </div>
+
+      <div class="mc-grid-2" style="gap: 12px; margin-bottom: 12px;">
+        <div>
+          <label style="font-size: 0.8rem; color: var(--text-muted);">Organizer</label>
+          <input type="text" id="hackOrg" class="form-control" placeholder="NIT Rourkela / AICTE" required style="width: 100%;">
+        </div>
+        <div>
+          <label style="font-size: 0.8rem; color: var(--text-muted);">Domain</label>
+          <select id="hackDomain" class="form-control" style="width: 100%;">
+            <option>Open Innovation</option>
+            <option>AI/ML</option>
+            <option>Full Stack</option>
+            <option>Competitive Programming</option>
+            <option>Robotics</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="mc-grid-2" style="gap: 12px; margin-bottom: 12px;">
+        <div>
+          <label style="font-size: 0.8rem; color: var(--text-muted);">Registration Deadline</label>
+          <input type="date" id="hackDeadline" class="form-control" required style="width: 100%;">
+        </div>
+        <div>
+          <label style="font-size: 0.8rem; color: var(--text-muted);">Prize Money</label>
+          <input type="text" id="hackPrize" class="form-control" value="₹1,00,000 + Swag" style="width: 100%;">
+        </div>
+      </div>
+
+      <div style="margin-bottom: 16px;">
+        <label style="font-size: 0.8rem; color: var(--text-muted);">Registration URL</label>
+        <input type="url" id="hackUrl" class="form-control" placeholder="https://..." required style="width: 100%;">
+      </div>
+
+      <div style="display: flex; gap: 10px; justify-content: flex-end;">
+        <button type="button" class="btn btn-secondary" onclick="closeAddHackathonModal()">Cancel</button>
+        <button type="submit" class="btn btn-primary">Publish Competition</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ========== MODAL 5: REGISTER NEW EXTENSIBLE DATA SOURCE ========== -->
+<div id="modalNewSource" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 9999; align-items: center; justify-content: center; padding: 20px;">
+  <div style="background: var(--navy-card); border: 1px solid var(--border-glow); border-radius: var(--radius-lg); max-width: 600px; width: 100%; padding: 28px;">
+    <h3 style="color: #F4C27A; font-family: var(--font-heading); margin-bottom: 8px;">Register External Integration Source</h3>
+    <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 16px;">
+      Connect official state/national admission portals (WBJEE, JAC, COMEDK) or competition feeds.
+    </p>
+
+    <form onsubmit="handleNewSourceSubmit(event)">
+      <div class="mc-grid-2" style="gap: 12px; margin-bottom: 12px;">
+        <div>
+          <label style="font-size: 0.8rem; color: var(--text-muted);">Source Key (Unique Identifier)</label>
+          <input type="text" id="srcKey" class="form-control" placeholder="e.g. comedk_official" required style="width: 100%;">
+        </div>
+        <div>
+          <label style="font-size: 0.8rem; color: var(--text-muted);">Source Name</label>
+          <input type="text" id="srcName" class="form-control" placeholder="e.g. COMEDK UGET Admissions" required style="width: 100%;">
+        </div>
+      </div>
+
+      <div class="mc-grid-2" style="gap: 12px; margin-bottom: 12px;">
+        <div>
+          <label style="font-size: 0.8rem; color: var(--text-muted);">Module Target</label>
+          <select id="srcModule" class="form-control" style="width: 100%;">
+            <option value="counselling">Counselling &amp; Cutoffs</option>
+            <option value="hackathons">Hackathons &amp; Competitions</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size: 0.8rem; color: var(--text-muted);">Integration Type</label>
+          <select id="srcType" class="form-control" style="width: 100%;">
+            <option value="official_portal">Official Web Portal</option>
+            <option value="api">Official / Permitted API</option>
+            <option value="rss_feed">RSS / Public Notice Feed</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="margin-bottom: 12px;">
+        <label style="font-size: 0.8rem; color: var(--text-muted);">Official Base URL</label>
+        <input type="url" id="srcBaseUrl" class="form-control" placeholder="https://..." required style="width: 100%;">
+      </div>
+
+      <div class="mc-grid-2" style="gap: 12px; margin-bottom: 16px;">
+        <div>
+          <label style="font-size: 0.8rem; color: var(--text-muted);">API / Feed Endpoint (Optional)</label>
+          <input type="url" id="srcApiEndpoint" class="form-control" placeholder="https://.../api" style="width: 100%;">
+        </div>
+        <div>
+          <label style="font-size: 0.8rem; color: var(--text-muted);">Sync Frequency (Minutes)</label>
+          <input type="number" id="srcFreq" class="form-control" value="360" style="width: 100%;">
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 10px; justify-content: flex-end;">
+        <button type="button" class="btn btn-secondary" onclick="closeNewSourceModal()">Cancel</button>
+        <button type="submit" class="btn btn-primary" style="background: linear-gradient(135deg, #F7B519 0%, #F28C0F 100%); color: #082447 !important; font-weight: 700;">Connect Source</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ========== MODAL 6: VERIFICATION QUEUE AUDIT & APPROVAL ========== -->
+<div id="modalQueueReview" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 9999; align-items: center; justify-content: center; padding: 20px;">
+  <div style="background: var(--navy-card); border: 1px solid var(--border-glow); border-radius: var(--radius-lg); max-width: 680px; width: 100%; padding: 28px;">
+    <h3 style="color: #F4C27A; font-family: var(--font-heading); margin-bottom: 6px;">Audit &amp; Verify Discovered Item</h3>
+    <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 14px;" id="queueModalSubtitle">
+      Verify authenticity against official source before student publication.
+    </p>
+
+    <input type="hidden" id="queueItemId">
+
+    <div style="margin-bottom: 12px;">
+      <label style="font-size: 0.8rem; color: var(--text-muted);">Original Source URL</label>
+      <div style="display: flex; gap: 8px; align-items: center;">
+        <input type="text" id="queueSourceUrl" class="form-control" readonly style="width: 100%; background: rgba(255,255,255,0.03);">
+        <a id="queueSourceLink" href="#" target="_blank" class="btn btn-secondary" style="font-size: 0.8rem; white-space: nowrap;">Open ↗</a>
+      </div>
+    </div>
+
+    <div style="margin-bottom: 12px;">
+      <label style="font-size: 0.8rem; color: var(--text-muted);">Extracted Data Payload (Editable)</label>
+      <textarea id="queueExtractedData" class="form-control" rows="8" style="width: 100%; font-family: monospace; font-size: 0.8rem;"></textarea>
+    </div>
+
+    <div style="margin-bottom: 16px;">
+      <label style="font-size: 0.8rem; color: var(--text-muted);">Administrator Review Notes / Rejection Reason</label>
+      <input type="text" id="queueAdminNotes" class="form-control" placeholder="e.g. Verified from official press circular, approved." style="width: 100%;">
+    </div>
+
+    <div style="display: flex; gap: 10px; justify-content: space-between; flex-wrap: wrap;">
+      <button type="button" class="btn btn-secondary" onclick="closeQueueModal()">Close</button>
+      <div style="display: flex; gap: 8px;">
+        <button type="button" class="btn" onclick="handleQueueReject()" style="background: rgba(239, 68, 68, 0.2); color: #EF4444; border: 1px solid #EF4444; font-weight: 700; padding: 6px 14px; font-size: 0.85rem;">Reject</button>
+        <button type="button" class="btn" onclick="handleQueueEditApprove()" style="background: rgba(59, 130, 246, 0.2); color: #60A5FA; border: 1px solid #3B82F6; font-weight: 700; padding: 6px 14px; font-size: 0.85rem;">Save Edits &amp; Approve</button>
+        <button type="button" class="btn" onclick="handleQueueDirectApprove()" style="background: #22c55e; color: #111 !important; font-weight: 800; padding: 6px 16px; font-size: 0.85rem;">Approve &amp; Publish</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let searchTimer;
+
+  function adminFetch(url, options = {}) {
+    const token = localStorage.getItem('mc_token') || '';
+    const headers = Object.assign({}, options.headers || {});
+    if (token) headers['Authorization'] = `Bearer ${token}`;
+    const csrfMatch = document.cookie.match(/(?:^|;\s*)mc_csrf=([^;]+)/);
+    if (csrfMatch && csrfMatch[1]) {
+      headers['X-CSRF-Token'] = decodeURIComponent(csrfMatch[1]);
+    }
+    return fetch(url, Object.assign({ credentials: 'include' }, options, { headers }));
+  }
+
+  function initAdminDashboard() {
+    loadAdminAnalytics();
+    loadAdminCutoffs();
+    loadAdminChoiceRequests();
+    loadAdminSeniors();
+    loadAdminReporting();
+    loadAdminHackathons();
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    if (!isUserAdmin) {
+      const gate = document.getElementById('adminAuthGate');
+      if (gate) gate.style.display = 'flex';
+    } else {
+      initAdminDashboard();
+    }
+  });
+
+  async function verifyAdminOnPage() {
+    const passcode = document.getElementById('gatePasscode').value.trim();
+    const department = document.getElementById('gateDept').value.trim();
+    const errEl = document.getElementById('gateError');
+    errEl.textContent = '';
+
+    try {
+      const res = await fetch('/api/auth/role-upgrade', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + localStorage.getItem('mc_token')
+        },
+        body: JSON.stringify({
+          role: 'admin',
+          passcode,
+          profileData: { department }
+        })
+      });
+      const data = await res.json();
+      if (data.success) {
+        if (data.token) localStorage.setItem('mc_token', data.token);
+        if (data.user) localStorage.setItem('mc_user', JSON.stringify(data.user));
+        isUserAdmin = true;
+        const gate = document.getElementById('adminAuthGate');
+        if (gate) gate.remove();
+        initAdminDashboard();
+      } else {
+        errEl.textContent = data.error || 'Passcode verification failed';
+      }
+    } catch (e) {
+      errEl.textContent = 'Network error: ' + e.message;
+    }
+  }
+
+  // Tab Switcher
+  function switchAdminTab(tabKey, btn) {
+    document.querySelectorAll('.admin-tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.admin-tab-pane').forEach(p => p.style.display = 'none');
+
+    btn.classList.add('active');
+    const target = document.getElementById('tab' + tabKey.charAt(0).toUpperCase() + tabKey.slice(1));
+    if (target) target.style.display = 'block';
+    if (tabKey === 'videos') loadAdminVideos();
+    if (tabKey === 'integration') loadAdminIntegration();
+    if (tabKey === 'users') {
+      loadAdminUsersPanel();
+      loadAdminLoginLogs();
+    }
+  }
+
+  // 0. Senior Experience Videos Moderation
+  async function loadAdminVideos() {
+    const tbody = document.getElementById('adminVideosTableBody');
+    if (!tbody) return;
+    try {
+      const res = await adminFetch('/api/admin/videos');
+      const data = await res.json();
+      if (!data.success || !data.videos || data.videos.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:24px;">No videos uploaded yet.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = data.videos.map(v => `
+        <tr>
+          <td>#${v.id}</td>
+          <td>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <img src="${escapeHtml(v.thumbnail_url || '/images/insider_campus.jpg')}" style="width:50px; height:32px; border-radius:4px; object-fit:cover;" onerror="this.src='/images/insider_campus.jpg'">
+              <div>
+                <a href="${escapeHtml(v.video_url)}" target="_blank" style="color:#F4C27A; font-weight:600; text-decoration:none;">${escapeHtml(v.title)}</a>
+                <div style="font-size:0.75rem; color:var(--text-muted);">${v.duration || '08:00'}</div>
+              </div>
+            </div>
+          </td>
+          <td>${escapeHtml(v.college_name)}</td>
+          <td><strong>${escapeHtml(v.senior_name)}</strong><br><span style="font-size:0.75rem; color:var(--text-muted);">${escapeHtml(v.senior_email || '')}</span></td>
+          <td><span style="font-size:0.75rem; padding:3px 8px; border-radius:12px; background:rgba(244,194,122,0.15); color:#F4C27A;">${escapeHtml(v.category)}</span></td>
+          <td>${v.views || 0}</td>
+          <td>
+            <span style="font-size:0.75rem; padding:3px 8px; border-radius:6px; font-weight:700; background:${v.status === 'approved' ? 'rgba(34,197,94,0.15); color:#4ade80' : v.status === 'rejected' ? 'rgba(239,68,68,0.15); color:#f87171' : 'rgba(245,158,11,0.15); color:#fbbf24'};">
+              ${(v.status || 'approved').toUpperCase()}
+            </span>
+          </td>
+          <td>
+            <div style="display:flex; gap:6px;">
+              ${v.status !== 'approved' ? `<button onclick="approveAdminVideo(${v.id})" class="btn btn-sm" style="background:#22c55e; color:#111 !important; font-weight:700; padding:4px 8px; font-size:0.75rem;">Approve</button>` : ''}
+              ${v.status !== 'rejected' ? `<button onclick="rejectAdminVideo(${v.id})" class="btn btn-sm" style="background:#f59e0b; color:#111 !important; font-weight:700; padding:4px 8px; font-size:0.75rem;">Reject</button>` : ''}
+              <button onclick="deleteAdminVideo(${v.id})" class="btn btn-sm" style="background:#ef4444; color: #F4C27A !important; font-weight:700; padding:4px 8px; font-size:0.75rem;">Delete</button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    } catch (err) {
+      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:24px; color:#ef4444;">Failed to load videos.</td></tr>';
+    }
+  }
+
+  async function approveAdminVideo(id) {
+    if (!confirm('Approve this video for public visibility?')) return;
+    const res = await adminFetch(`/api/admin/videos/${id}/approve`, { method: 'POST' });
+    const data = await res.json();
+    alert(data.message || 'Video approved');
+    loadAdminVideos();
+  }
+
+  async function rejectAdminVideo(id) {
+    const reason = prompt('Reason for rejection:', 'Does not meet community guidelines');
+    if (!reason) return;
+    const res = await adminFetch(`/api/admin/videos/${id}/reject`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ reason })
+    });
+    const data = await res.json();
+    alert(data.message || 'Video rejected');
+    loadAdminVideos();
+  }
+
+  async function deleteAdminVideo(id) {
+    if (!confirm('Are you sure you want to permanently delete this video?')) return;
+    const res = await adminFetch(`/api/admin/videos/${id}`, { method: 'DELETE' });
+    const data = await res.json();
+    alert(data.message || 'Video deleted');
+    loadAdminVideos();
+  }
+
+  // 1. Executive Analytics
+  async function loadAdminAnalytics() {
+    try {
+      const res = await adminFetch('/api/admin/analytics');
+      const data = await res.json();
+      if (data.success && data.analytics) {
+        const a = data.analytics;
+        document.getElementById('adminTotalCutoffs').innerText = (a.totalCutoffs || 0).toLocaleString();
+        document.getElementById('adminTotalSeniors').innerText = a.seniors.total_seniors || 0;
+        document.getElementById('adminVerifiedSeniors').innerText = `${a.seniors.verified_seniors || 0} Verified`;
+        document.getElementById('adminTotalBookings').innerText = a.bookings.total_bookings || 0;
+        document.getElementById('adminRevenue').innerText = `₹${(a.bookings.total_revenue || 0).toLocaleString()} Revenue`;
+        document.getElementById('adminZoomStatus').innerText = a.zoomIntegration.isConfigured ? 'Official API' : 'Integration-Ready';
+      }
+    } catch (err) {
+      console.error('Analytics error:', err);
+    }
+  }
+
+  // 2. Cutoff Database & Coverage
+  async function loadAdminCutoffCoverage() {
+    try {
+      const res = await adminFetch('/api/admin/cutoffs/coverage');
+      const data = await res.json();
+      if (!data.success) return;
+
+      const elTotal = document.getElementById('covTotalCutoffs');
+      if (elTotal) elTotal.textContent = (data.totalRecords || 0).toLocaleString();
+
+      const elExam = document.getElementById('covExamBreakdown');
+      if (elExam) {
+        elExam.innerHTML = (data.byExam || []).map(x => `<span style="display:inline-block; margin-right:8px;"><strong>${x.exam_label}</strong>: ${x.count}</span>`).join('') || 'No exams';
+      }
+
+      const elYear = document.getElementById('covYearBreakdown');
+      if (elYear) {
+        elYear.innerHTML = (data.byYear || []).map(y => `<span style="display:inline-block; margin-right:8px;"><strong>${y.academic_year}</strong>: ${y.count}</span>`).join('') || 'No years';
+      }
+
+      const elHealth = document.getElementById('covQualityHealth');
+      if (elHealth) {
+        const miss = data.missingMetadataCount || 0;
+        const dups = data.duplicateGroupCount || 0;
+        elHealth.style.color = (miss === 0 && dups === 0) ? '#10B981' : '#FBBF24';
+        elHealth.textContent = `Missing Meta: ${miss} | Duplicate Groups: ${dups}`;
+      }
+
+      const logsBody = document.getElementById('adminCutoffImportLogsBody');
+      if (logsBody) {
+        const logs = data.importLogs || [];
+        logsBody.innerHTML = logs.length === 0
+          ? '<tr><td colspan="8" style="text-align:center; padding:16px; color:var(--text-muted);">No cutoff import runs logged yet.</td></tr>'
+          : logs.map(l => `
+            <tr>
+              <td style="font-size:0.78rem;">${l.imported_at ? new Date(l.imported_at).toLocaleString() : '-'}</td>
+              <td style="font-weight:600; color:#E2E8F0;">${l.source_name}</td>
+              <td>${l.examination || '-'}</td>
+              <td>${l.academic_year || '-'}</td>
+              <td style="color:#10B981; font-weight:700;">${l.successful_records}</td>
+              <td style="color:#FBBF24;">${l.duplicate_records}</td>
+              <td style="color:#F87171;">${l.failed_records}</td>
+              <td><span class="badge-pill badge-amber">${l.verification_status || 'verified'}</span></td>
+            </tr>
+          `).join('');
+      }
+    } catch (err) {
+      console.error('Error fetching cutoff coverage:', err);
+    }
+  }
+
+  async function loadAdminCutoffs() {
+    loadAdminCutoffCoverage();
+    const auth = document.getElementById('adminCutoffAuthFilter').value;
+    const exam = document.getElementById('adminCutoffExamFilter')?.value || 'all';
+    const year = document.getElementById('adminCutoffYearFilter')?.value || 'all';
+    const search = document.getElementById('adminCutoffSearch').value;
+    const tbody = document.getElementById('adminCutoffsTableBody');
+
+    try {
+      const res = await adminFetch(`/api/admin/cutoffs?authority=${encodeURIComponent(auth)}&exam=${encodeURIComponent(exam)}&year=${encodeURIComponent(year)}&search=${encodeURIComponent(search)}&limit=50`);
+      const data = await res.json();
+
+      if (!data.cutoffs || data.cutoffs.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="10" style="text-align: center; padding: 24px; color: var(--text-muted);">No cutoff records found matching query.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = data.cutoffs.map(c => `
+        <tr>
+          <td>#${c.id}</td>
+          <td><span class="badge-pill badge-amber">${c.exam_type || c.authority_code}</span><div style="font-size:0.7rem;color:var(--text-muted);margin-top:2px;">${c.authority_code}</div></td>
+          <td>${c.academic_year}</td>
+          <td style="font-weight: 600; color: #F4C27A;">${c.college_name}</td>
+          <td>${c.course_name || c.branch_name} (${c.branch_code})</td>
+          <td><span class="badge-pill badge-blue">${c.category}</span></td>
+          <td>${c.quota}</td>
+          <td>${c.round_name || 'Round ' + c.round_number}</td>
+          <td style="font-weight: 700; color: #10B981;">#${(c.closing_rank || 0).toLocaleString()}${c.closing_score ? `<div style="font-size:0.7rem;color:#38BDF8;">Score: ${c.closing_score}</div>` : ''}</td>
+          <td>
+            <div style="display:flex; gap:8px;">
+              <button onclick="editAdminCutoffRow(${c.id}, ${c.closing_rank || 0})" style="background: transparent; border: none; color: #38BDF8; cursor: pointer; font-size: 0.78rem; text-decoration: underline;">
+                Edit
+              </button>
+              <button onclick="deleteCutoff(${c.id})" style="background: transparent; border: none; color: #EF4444; cursor: pointer; font-size: 0.78rem; text-decoration: underline;">
+                Delete
+              </button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+
+    } catch (err) {
+      console.error('Error fetching cutoffs:', err);
+    }
+  }
+
+  async function editAdminCutoffRow(id, currentRank) {
+    const nextVal = prompt(`Update Closing Rank for Cutoff #${id}:`, String(currentRank));
+    if (nextVal === null) return;
+    const parsed = parseInt(nextVal, 10);
+    if (!Number.isFinite(parsed) || parsed < 0) {
+      alert('Please enter a valid positive closing rank.');
+      return;
+    }
+    try {
+      const res = await adminFetch('/api/admin/cutoffs/' + id, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ closing_rank: parsed, confidence_level: 'Admin Verified' })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Update failed');
+      loadAdminCutoffs();
+    } catch (err) {
+      alert('Error updating record: ' + err.message);
+    }
+  }
+
+  async function triggerCutoffDeduplicate() {
+    try {
+      const res = await adminFetch('/api/admin/cutoffs/deduplicate', { method: 'POST' });
+      const data = await res.json();
+      alert(data.message || 'Deduplication complete.');
+      loadAdminCutoffs();
+    } catch (err) {
+      alert('Deduplicate failed: ' + err.message);
+    }
+  }
+
+  async function triggerCutoffSync() {
+    try {
+      const res = await adminFetch('/api/admin/cutoffs/sync', { method: 'POST' });
+      const data = await res.json();
+      alert(data.message || 'Historical archive synced.');
+      loadAdminCutoffs();
+      loadAdminAnalytics();
+    } catch (err) {
+      alert('Sync failed: ' + err.message);
+    }
+  }
+
+  function debounceCutoffSearch() {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(loadAdminCutoffs, 300);
+  }
+
+  async function deleteCutoff(id) {
+    if (!confirm('Are you sure you want to delete cutoff record #' + id + '?')) return;
+    try {
+      await adminFetch('/api/admin/cutoffs/' + id, { method: 'DELETE' });
+      loadAdminCutoffs();
+      loadAdminAnalytics();
+    } catch (err) {
+      alert('Error: ' + err.message);
+    }
+  }
+
+  // 3. Choice Filling Requests
+  async function loadAdminChoiceRequests() {
+    const tbody = document.getElementById('adminChoiceTableBody');
+    try {
+      const res = await fetch('/api/counselling/choice-filling');
+      const data = await res.json();
+
+      if (!data.requests || data.requests.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 24px; color: var(--text-muted);">No choice requests in queue.</td></tr>';
+        return;
+      }
+
+      document.getElementById('adminTotalChoiceReqs').innerText = data.requests.length;
+
+      tbody.innerHTML = data.requests.map(r => `
+        <tr>
+          <td>#${r.id}</td>
+          <td style="font-weight: 600; color: #F4C27A;">${r.student_name} (${r.student_phone})</td>
+          <td>Rank <strong>${r.rank.toLocaleString()}</strong> (${r.category})</td>
+          <td>${r.exam} &bull; ${r.home_state}</td>
+          <td><span class="badge-pill badge-${r.status === 'finalized' ? 'green' : 'amber'}">${r.status.toUpperCase()}</span></td>
+          <td style="color: var(--primary);">${r.assigned_counsellor || 'Unassigned'}</td>
+          <td>
+            <button onclick="openChoiceModal(${r.id}, '${r.student_name}', '${r.status}', '${r.assigned_counsellor || ''}')" class="btn btn-secondary" style="padding: 4px 10px; font-size: 0.75rem;">
+              Manage / Assign
+            </button>
+          </td>
+        </tr>
+      `).join('');
+
+    } catch (err) {
+      console.error('Error fetching choice requests:', err);
+    }
+  }
+
+  function openChoiceModal(id, studentName, status, counsellor) {
+    document.getElementById('editChoiceId').value = id;
+    document.getElementById('choiceModalTitle').innerText = `Manage Choice Request #${id} (${studentName})`;
+    document.getElementById('editChoiceStatus').value = status || 'requested';
+    document.getElementById('editChoiceCounsellor').value = counsellor || 'Rahul Sharma (IET Lucknow)';
+    document.getElementById('modalChoiceEdit').style.display = 'flex';
+
+    fetch('/api/counselling/choice-filling/' + id).then(r => r.json()).then(d => {
+      if (d.request) {
+        document.getElementById('editChoiceList').value = d.request.final_choice_list || '';
+      }
+    });
+  }
+  function closeChoiceModal() {
+    document.getElementById('modalChoiceEdit').style.display = 'none';
+  }
+  async function handleChoiceStatusSubmit(e) {
+    e.preventDefault();
+    const id = document.getElementById('editChoiceId').value;
+    const status = document.getElementById('editChoiceStatus').value;
+    const counsellor = document.getElementById('editChoiceCounsellor').value;
+    const list = document.getElementById('editChoiceList').value;
+
+    try {
+      await fetch(`/api/counselling/choice-filling/${id}/status`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          status,
+          assigned_counsellor: counsellor,
+          final_choice_list: list
+        })
+      });
+      closeChoiceModal();
+      loadAdminChoiceRequests();
+      alert('Choice request updated successfully.');
+    } catch (err) {
+      alert('Error: ' + err.message);
+    }
+  }
+
+  // 4. Senior Mentors Directory & Verification
+  async function loadAdminSeniors() {
+    const tbody = document.getElementById('adminSeniorsTableBody');
+    try {
+      const res = await adminFetch('/api/admin/seniors');
+      const data = await res.json();
+
+      if (!data.seniors || data.seniors.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; padding: 24px; color: var(--text-muted);">No registered seniors found.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = data.seniors.map(s => `
+        <tr>
+          <td>#${s.id}</td>
+          <td style="font-weight: 600; color: #F4C27A;">${s.name} (${s.email})</td>
+          <td>${s.college_name} &bull; ${s.branch}</td>
+          <td>${s.year_of_study}</td>
+          <td style="color: var(--primary);">₹${s.session_price}</td>
+          <td>⭐ ${s.rating} (${s.review_count})</td>
+          <td><span class="badge-pill badge-${s.status === 'active' ? 'green' : 'amber'}">${s.status}</span></td>
+          <td>
+            ${s.is_verified ? `
+              <button onclick="toggleSeniorVerify(${s.id}, 0)" style="background: rgba(239,68,68,0.2); color: #EF4444; border: 1px solid #EF4444; padding: 4px 10px; border-radius: 4px; font-size: 0.75rem; cursor: pointer;">
+                Revoke Verify
+              </button>
+            ` : `
+              <button onclick="toggleSeniorVerify(${s.id}, 1)" style="background: rgba(16,185,129,0.2); color: #10B981; border: 1px solid #10B981; padding: 4px 10px; border-radius: 4px; font-size: 0.75rem; cursor: pointer;">
+                ✓ Approve &amp; Verify
+              </button>
+            `}
+          </td>
+        </tr>
+      `).join('');
+
+    } catch (err) {
+      console.error('Error fetching seniors:', err);
+    }
+  }
+
+  async function toggleSeniorVerify(id, verifyVal) {
+    try {
+      await adminFetch(`/api/admin/seniors/${id}/verify`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ is_verified: verifyVal, status: verifyVal ? 'active' : 'pending_approval' })
+      });
+      loadAdminSeniors();
+      loadAdminAnalytics();
+    } catch (err) {
+      alert('Error updating senior: ' + err.message);
+    }
+  }
+
+  // 5. Physical Reporting Pairing
+  async function loadAdminReporting() {
+    const tbody = document.getElementById('adminReportingTableBody');
+    try {
+      const res = await fetch('/api/counselling/reporting-assistance');
+      const data = await res.json();
+
+      if (!data.requests || data.requests.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; padding: 24px; color: var(--text-muted);">No reporting requests.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = data.requests.map(r => `
+        <tr>
+          <td>#${r.id}</td>
+          <td style="font-weight: 600; color: #F4C27A;">${r.student_name} (${r.student_phone})</td>
+          <td>${r.allotted_college}</td>
+          <td>${r.allotted_branch}</td>
+          <td>${r.expected_reporting_date}</td>
+          <td style="color: var(--primary);">${r.assigned_senior_name || 'Pending'}</td>
+          <td><span class="badge-pill badge-${r.status === 'assigned' ? 'green' : 'amber'}">${r.status.toUpperCase()}</span></td>
+          <td>
+            <button onclick="promptAssignGuide(${r.id}, '${r.student_name}')" class="btn btn-secondary" style="padding: 4px 10px; font-size: 0.75rem;">
+              Assign Senior
+            </button>
+          </td>
+        </tr>
+      `).join('');
+
+    } catch (err) {
+      console.error('Error fetching reporting requests:', err);
+    }
+  }
+
+  async function promptAssignGuide(id, studentName) {
+    const guideName = prompt(`Enter Campus Senior Guide Name for ${studentName}:`, 'Rahul Sharma (3rd Year CSE)');
+    if (!guideName) return;
+    const guidePhone = prompt('Enter Senior Guide Contact Phone:', '+91 98765 43210');
+
+    try {
+      await fetch(`/api/counselling/reporting-assistance/${id}/assign`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          assigned_senior_name: guideName,
+          assigned_senior_phone: guidePhone || '+91 98765 43210',
+          status: 'assigned'
+        })
+      });
+      loadAdminReporting();
+      alert('Senior paired with student reporting request.');
+    } catch (err) {
+      alert('Error assigning guide: ' + err.message);
+    }
+  }
+
+  // 6. Hackathons & Competitions
+  async function loadAdminHackathons() {
+    const tbody = document.getElementById('adminHackathonsTableBody');
+    try {
+      const res = await fetch('/api/hackathons');
+      const data = await res.json();
+
+      if (!data.hackathons || data.hackathons.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; padding: 24px; color: var(--text-muted);">No hackathons found.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = data.hackathons.map(h => `
+        <tr>
+          <td>#${h.id}</td>
+          <td style="font-weight: 600; color: #F4C27A;">${h.title}</td>
+          <td>${h.organizer}</td>
+          <td><span class="badge-pill badge-blue">${h.domain}</span></td>
+          <td>${h.registration_deadline}</td>
+          <td>${h.prize_money}</td>
+          <td><span class="badge-pill badge-${h.status === 'Open' ? 'green' : 'amber'}">${h.status}</span></td>
+          <td>
+            <button onclick="deleteHackathon(${h.id})" style="background: transparent; border: none; color: #EF4444; cursor: pointer; font-size: 0.8rem; text-decoration: underline;">
+              Delete
+            </button>
+          </td>
+        </tr>
+      `).join('');
+
+    } catch (err) {
+      console.error('Error loading hackathons:', err);
+    }
+  }
+
+  async function syncHackathons() {
+    try {
+      await adminFetch('/api/admin/hackathons/sync', { method: 'POST' });
+      alert('Hackathon deadlines and status tags synchronized successfully.');
+      loadAdminHackathons();
+    } catch (err) {
+      alert('Sync failed: ' + err.message);
+    }
+  }
+
+  async function deleteHackathon(id) {
+    if (!confirm('Are you sure you want to delete hackathon #' + id + '?')) return;
+    try {
+      await adminFetch('/api/admin/hackathons/' + id, { method: 'DELETE' });
+      loadAdminHackathons();
+    } catch (err) {
+      alert('Error: ' + err.message);
+    }
+  }
+
+  // ==========================================================
+  // MODALS LOGIC
+  // ==========================================================
+  function openCutoffUploadModal() {
+    document.getElementById('modalCsvUpload').style.display = 'flex';
+  }
+  function closeCutoffUploadModal() {
+    document.getElementById('modalCsvUpload').style.display = 'none';
+  }
+  async function handleCsvUploadSubmit(e) {
+    e.preventDefault();
+    const auth = document.getElementById('csvAuthCode').value;
+    const year = document.getElementById('csvYear').value;
+    const source = document.getElementById('csvSourceName').value;
+    const text = document.getElementById('csvText').value.trim();
+
+    const lines = text.split('\n').filter(l => l.trim().length > 0);
+    if (lines.length <= 1) {
+      alert('Please provide header and at least one data row.');
+      return;
+    }
+
+    try {
+      const res = await adminFetch('/api/admin/cutoffs/upload', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          authority_code: auth,
+          academic_year: parseInt(year),
+          source_name: source,
+          csv_text: text
+        })
+      });
+      const data = await res.json();
+      if (data.success) {
+        alert(data.message);
+        closeCutoffUploadModal();
+        loadAdminCutoffs();
+        loadAdminAnalytics();
+      } else {
+        alert('Upload failed: ' + data.error);
+      }
+    } catch (err) {
+      alert('Upload error: ' + err.message);
+    }
+  }
+
+  function openCutoffSingleModal() {
+    document.getElementById('modalSingleCutoff').style.display = 'flex';
+  }
+  function closeCutoffSingleModal() {
+    document.getElementById('modalSingleCutoff').style.display = 'none';
+  }
+  async function handleSingleCutoffSubmit(e) {
+    e.preventDefault();
+    const payload = {
+      authority_code: document.getElementById('singleAuth').value,
+      academic_year: parseInt(document.getElementById('singleYear').value),
+      college_name: document.getElementById('singleCollege').value,
+      branch_code: document.getElementById('singleBranchCode').value,
+      branch_name: document.getElementById('singleBranchName').value,
+      category: document.getElementById('singleCategory').value,
+      quota: document.getElementById('singleQuota').value,
+      closing_rank: parseInt(document.getElementById('singleClosingRank').value)
+    };
+
+    try {
+      const res = await adminFetch('/api/admin/cutoffs', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (data.success) {
+        alert('Cutoff saved successfully.');
+        closeCutoffSingleModal();
+        loadAdminCutoffs();
+        loadAdminAnalytics();
+      }
+    } catch (err) {
+      alert('Error saving cutoff: ' + err.message);
+    }
+  }
+
+  function openAddHackathonModal() {
+    document.getElementById('modalAddHackathon').style.display = 'flex';
+  }
+  function closeAddHackathonModal() {
+    document.getElementById('modalAddHackathon').style.display = 'none';
+  }
+  async function handleAddHackathonSubmit(e) {
+    e.preventDefault();
+    const payload = {
+      title: document.getElementById('hackTitle').value,
+      organizer: document.getElementById('hackOrg').value,
+      domain: document.getElementById('hackDomain').value,
+      registration_deadline: document.getElementById('hackDeadline').value,
+      prize_money: document.getElementById('hackPrize').value,
+      registration_url: document.getElementById('hackUrl').value,
+      category: 'National Hackathons',
+      status: 'Open'
+    };
+
+    try {
+      const res = await adminFetch('/api/admin/hackathons', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (data.success) {
+        alert('Hackathon added successfully.');
+        closeAddHackathonModal();
+        loadAdminHackathons();
+      }
+    } catch (err) {
+      alert('Error: ' + err.message);
+    }
+  }
+
+  // ==========================================
+  // DATA INTEGRATION & SYNC MANAGEMENT LOGIC
+  // ==========================================
+  let queueCache = [];
+
+  function loadAdminIntegration() {
+    loadAdminMonitoring();
+    loadAdminSources();
+    loadAdminVerificationQueue();
+    loadAdminSyncLogs();
+  }
+
+  async function loadAdminMonitoring() {
+    try {
+      const [monRes, healthRes, provRes] = await Promise.all([
+        adminFetch('/api/admin/monitoring'),
+        adminFetch('/api/admin/system-health'),
+        adminFetch('/api/admin/sync/providers')
+      ]);
+      const monData = await monRes.json();
+      const healthData = await healthRes.json();
+      const provData = await provRes.json();
+      if (monData.success && monData.monitoring) {
+        const m = monData.monitoring;
+        document.getElementById('monUsers').innerText = m.registeredUsers;
+        document.getElementById('monActiveComp').innerText = m.activeCompetitions;
+        document.getElementById('monExpiredComp').innerText = m.expiredCompetitions;
+        document.getElementById('monSessions').innerText = m.activeSessions;
+        document.getElementById('monAiConvs').innerText = m.aiConversations;
+      }
+      if (healthData.success && healthData.health) {
+        const h = healthData.health;
+        document.getElementById('monSyncInterval').innerText = `Every ${h.syncIntervalHours}h (${h.database})`;
+      }
+      const provGrid = document.getElementById('adminProvidersCacheGrid');
+      if (provGrid && provData.success && Array.isArray(provData.providers)) {
+        provGrid.innerHTML = provData.providers.map(p => {
+          const badgeColor = p.connectionStatus === 'connected' ? '#10B981' : (p.connectionStatus === 'degraded' ? '#F59E0B' : '#94A3B8');
+          const lastSyncFmt = p.lastSuccessfulSyncAt ? new Date(p.lastSuccessfulSyncAt).toLocaleString() : 'Never';
+          const nextSyncFmt = p.nextEligibleSyncAt ? new Date(p.nextEligibleSyncAt).toLocaleString() : 'Due Now';
+          return `
+            <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.1); border-radius:14px; padding:16px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <strong style="color:#F4C27A; font-size:1.05rem;">${p.displayName}</strong>
+                <span class="badge-pill" style="background:rgba(16,185,129,0.12); color:${badgeColor}; border:1px solid ${badgeColor}; text-transform:uppercase; font-size:0.7rem;">
+                  ${p.connectionStatus}
+                </span>
+              </div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:0.78rem; color:#CBD5E1;">
+                <div><span style="color:var(--text-muted);">Last Sync (UTC):</span><br><strong>${lastSyncFmt}</strong></div>
+                <div><span style="color:var(--text-muted);">Next Eligible (+12h):</span><br><strong>${nextSyncFmt}</strong></div>
+                <div><span style="color:var(--text-muted);">Cached Records:</span> <strong>${p.totalCachedRecords}</strong></div>
+                <div><span style="color:var(--text-muted);">API Requests Made:</span> <strong>${p.totalApiRequests}</strong></div>
+                <div><span style="color:var(--text-muted);">Last Import (New/Upd/Exp):</span> <strong>+${p.lastNewCount} / ${p.lastUpdatedCount} / ${p.lastExpiredCount}</strong></div>
+                <div><span style="color:var(--text-muted);">Last Result / Failures:</span> <strong>${p.lastResult} (${p.failedAttempts} fails)</strong></div>
+              </div>
+              ${p.lastError ? `<div style="margin-top:8px; font-size:0.74rem; color:#FCA5A5;">Last Error: ${p.lastError}</div>` : ''}
+            </div>
+          `;
+        }).join('');
+      }
+    } catch (err) {
+      console.error('Monitoring error:', err);
+    }
+  }
+
+  async function triggerManualProviderSync(provider, btn) {
+    const label = provider === 'all' ? 'BOTH Brabble.ai and API.sh' : provider.toUpperCase();
+    if (!confirm(`Confirm Manual Sync for ${label}?\n\nThis will consume live provider API credits and override the 12-hour cache cooldown for ${label}.`)) {
+      return;
+    }
+    const orig = btn ? btn.innerText : '';
+    if (btn) { btn.disabled = true; btn.innerText = 'Syncing...'; }
+    try {
+      const res = await adminFetch(`/api/admin/sync/providers/${encodeURIComponent(provider)}`, { method: 'POST' });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        alert(`Manual sync completed for ${label}.`);
+        loadAdminMonitoring();
+        loadAdminSyncLogs();
+      } else {
+        alert(data.error || 'Manual sync failed.');
+      }
+    } catch (e) {
+      alert('Sync error: ' + e.message);
+    } finally {
+      if (btn) { btn.disabled = false; btn.innerText = orig; }
+    }
+  }
+
+  async function triggerOpportunitySyncAdmin(btn) {
+    if (!confirm('Confirm Manual Live Opportunity Sync across all providers?\n\nNormally automated sync runs once every 12 hours to save API credits.')) {
+      return;
+    }
+    if (btn) { btn.disabled = true; btn.innerText = 'Syncing Live Sources...'; }
+    try {
+      const res = await adminFetch('/api/admin/sync/opportunities', { method: 'POST' });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        const s = data.result?.summary || {};
+        alert(`Live sync completed!\nNew: ${s.total_saved_new || 0}\nUpdated: ${s.total_reconciled_updated || 0}\nExpired Marked: ${s.expired_marked || 0}`);
+        loadAdminMonitoring();
+        loadAdminSyncLogs();
+      } else {
+        alert(data.error || 'Sync failed.');
+      }
+    } catch (e) {
+      alert('Sync error: ' + e.message);
+    } finally {
+      if (btn) { btn.disabled = false; btn.innerText = 'Run Live Opportunity Sync'; }
+    }
+  }
+
+  async function verifySourceUrlNow(id, btn) {
+    if (btn) { btn.disabled = true; btn.innerText = 'Checking...'; }
+    try {
+      const res = await adminFetch(`/api/admin/sources/${id}/verify-url`, { method: 'POST' });
+      const data = await res.json();
+      alert(data.reachable ? `Portal reachable (HTTP ${data.httpStatus})` : `Unreachable: ${data.error || data.httpStatus}`);
+      loadAdminSources();
+    } catch (e) {
+      alert('Check failed: ' + e.message);
+    } finally {
+      if (btn) { btn.disabled = false; btn.innerText = 'Verify URL'; }
+    }
+  }
+
+  async function loadAdminSources() {
+    const tbody = document.getElementById('adminSourcesTableBody');
+    if (!tbody) return;
+    try {
+      const res = await adminFetch('/api/integration/sources');
+      const data = await res.json();
+      if (!data.success || !data.sources || data.sources.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:20px;">No integration sources registered.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = data.sources.map(s => {
+        const healthBadge = s.health_status === 'healthy' 
+          ? '<span class="badge-pill badge-green">Healthy</span>' 
+          : s.health_status === 'degraded'
+          ? '<span class="badge-pill badge-amber">Degraded</span>'
+          : '<span class="badge-pill badge-red">Failing</span>';
+
+        const lastSynced = s.last_synced_at ? new Date(s.last_synced_at).toLocaleString() : 'Never';
+        const freqHours = (s.sync_frequency_minutes / 60).toFixed(1);
+
+        return `
+          <tr>
+            <td>
+              <strong style="color: #F4C27A;">${escapeHtml(s.name)}</strong>
+              <div style="font-size:0.75rem; color:var(--text-muted); font-family:monospace;">${escapeHtml(s.source_key)}</div>
+              <a href="${escapeHtml(s.base_url)}" target="_blank" style="font-size:0.72rem; color:#60A5FA;">${escapeHtml(s.base_url)} ↗</a>
+            </td>
+            <td><span class="badge-pill badge-blue">${escapeHtml(s.module.toUpperCase())}</span></td>
+            <td><span style="font-size:0.8rem; color:var(--text-secondary);">${escapeHtml(s.integration_type)}</span></td>
+            <td>Every ${freqHours}h</td>
+            <td>${healthBadge}</td>
+            <td><strong>${s.total_items_discovered || 0}</strong> discovered<br><span style="font-size:0.75rem; color:var(--text-muted);">${s.total_items_updated || 0} updated</span></td>
+            <td style="font-size:0.8rem;">${lastSynced}</td>
+            <td>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button onclick="syncSourceNow('${s.source_key}', this)" class="btn btn-sm" style="background: linear-gradient(135deg, #F7B519 0%, #F28C0F 100%); color:#082447 !important; font-weight:700; padding:4px 8px; font-size:0.75rem;">
+                  ⚡ Sync Now
+                </button>
+                <button onclick="verifySourceUrlNow(${s.id}, this)" class="btn btn-sm" style="background: rgba(59,130,246,0.2); color:#60A5FA; padding:4px 8px; font-size:0.75rem;">
+                  Verify URL
+                </button>
+                <button onclick="toggleSourceActive(${s.id}, ${s.is_active ? 0 : 1})" class="btn btn-sm" style="background: rgba(255,255,255,0.06); color: #F4C27A; padding:4px 8px; font-size:0.75rem;">
+                  ${s.is_active ? 'Pause' : 'Activate'}
+                </button>
+                <button onclick="deleteSource(${s.id})" class="btn btn-sm" style="background: rgba(239,68,68,0.2); color:#EF4444; padding:4px 8px; font-size:0.75rem;">
+                  Delete
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    } catch (err) {
+      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:20px; color:#ef4444;">Failed to load sources.</td></tr>';
+    }
+  }
+
+  async function syncSourceNow(sourceKey, btn) {
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = '⏳ Syncing...';
+    }
+    try {
+      const res = await adminFetch(`/api/integration/sync/${sourceKey}`, { method: 'POST' });
+      const data = await res.json();
+      if (data.success) {
+        const s = data.result.summary;
+        alert(`Sync completed for ${sourceKey}!\nStatus: ${data.result.status}\nDiscovered: ${s.discovered || 0}\nUpdated: ${s.updated || 0}\nQueued: ${s.queued || 0}\nSkipped: ${s.skipped || 0}\nDuration: ${data.result.duration_ms}ms`);
+      } else {
+        alert('Sync error: ' + (data.error || 'Failed'));
+      }
+    } catch (err) {
+      alert('Network error during sync: ' + err.message);
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = '⚡ Sync Now';
+      }
+      loadAdminSources();
+      loadAdminVerificationQueue();
+      loadAdminSyncLogs();
+    }
+  }
+
+  async function toggleSourceActive(id, newStatus) {
+    try {
+      await adminFetch(`/api/integration/sources/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ is_active: newStatus })
+      });
+      loadAdminSources();
+    } catch (_) {}
+  }
+
+  async function deleteSource(id) {
+    if (!confirm('Are you sure you want to delete this integration source?')) return;
+    try {
+      await adminFetch(`/api/integration/sources/${id}`, { method: 'DELETE' });
+      loadAdminSources();
+    } catch (_) {}
+  }
+
+  function openNewSourceModal() {
+    const m = document.getElementById('modalNewSource');
+    if (m) m.style.display = 'flex';
+  }
+
+  function closeNewSourceModal() {
+    const m = document.getElementById('modalNewSource');
+    if (m) m.style.display = 'none';
+  }
+
+  async function handleNewSourceSubmit(e) {
+    e.preventDefault();
+    const payload = {
+      source_key: document.getElementById('srcKey').value.trim(),
+      name: document.getElementById('srcName').value.trim(),
+      module: document.getElementById('srcModule').value,
+      integration_type: document.getElementById('srcType').value,
+      base_url: document.getElementById('srcBaseUrl').value.trim(),
+      api_endpoint: document.getElementById('srcApiEndpoint').value.trim() || undefined,
+      sync_frequency_minutes: Number(document.getElementById('srcFreq').value) || 360
+    };
+
+    try {
+      const res = await adminFetch('/api/integration/sources', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (data.success) {
+        alert('Source connected successfully.');
+        closeNewSourceModal();
+        loadAdminSources();
+      } else {
+        alert('Error: ' + data.error);
+      }
+    } catch (err) {
+      alert('Error: ' + err.message);
+    }
+  }
+
+  async function loadAdminVerificationQueue() {
+    const tbody = document.getElementById('adminQueueTableBody');
+    const badge = document.getElementById('queueCountBadge');
+    const filterType = document.getElementById('queueFilterType') ? document.getElementById('queueFilterType').value : '';
+
+    if (!tbody) return;
+    try {
+      let url = '/api/integration/verification-queue?status=pending';
+      if (filterType) url += `&entity_type=${filterType}`;
+
+      const res = await fetch(url);
+      const data = await res.json();
+      if (!data.success || !data.items || data.items.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:20px; color:#10B981;">✓ Queue clean! Zero pending items requiring audit.</td></tr>';
+        if (badge) {
+          badge.textContent = '0 Pending';
+          badge.className = 'badge-pill badge-green';
+        }
+        queueCache = [];
+        return;
+      }
+
+      queueCache = data.items;
+      if (badge) {
+        badge.textContent = `${data.items.length} Pending`;
+        badge.className = 'badge-pill badge-amber';
+      }
+
+      tbody.innerHTML = data.items.map(item => {
+        const confPercent = Math.round((item.confidence_score || 0.9) * 100);
+        return `
+          <tr>
+            <td>#${item.id}</td>
+            <td><span class="badge-pill badge-blue">${escapeHtml(item.entity_type)}</span></td>
+            <td><span style="font-family:monospace; font-size:0.75rem;">${escapeHtml(item.source_key)}</span></td>
+            <td><strong style="color:#F4C27A;">${escapeHtml(item.title)}</strong></td>
+            <td>
+              <span class="badge-pill ${confPercent >= 90 ? 'badge-green' : 'badge-amber'}">${confPercent}%</span>
+            </td>
+            <td style="font-size:0.78rem; color:var(--text-secondary); max-width:200px;">${escapeHtml(item.uncertainty_reason || 'Needs audit')}</td>
+            <td style="font-size:0.75rem;">${new Date(item.created_at).toLocaleString()}</td>
+            <td>
+              <button onclick="openQueueModal(${item.id})" class="btn btn-sm" style="background:#F7B519; color:#082447 !important; font-weight:700; padding:4px 8px; font-size:0.75rem;">
+                Audit &amp; Review
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    } catch (err) {
+      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:20px; color:#ef4444;">Failed to load queue.</td></tr>';
+    }
+  }
+
+  function openQueueModal(id) {
+    const item = queueCache.find(q => q.id === id);
+    if (!item) return;
+
+    document.getElementById('queueItemId').value = item.id;
+    document.getElementById('queueSourceUrl').value = item.original_source_url || '';
+    const srcLink = document.getElementById('queueSourceLink');
+    if (srcLink) srcLink.href = item.original_source_url || '#';
+
+    document.getElementById('queueExtractedData').value = JSON.stringify(item.extracted_data, null, 2);
+    document.getElementById('queueAdminNotes').value = item.admin_notes || '';
+    document.getElementById('queueModalSubtitle').textContent = `Auditing item #${item.id} (${item.entity_type}) from source ${item.source_key}`;
+
+    const m = document.getElementById('modalQueueReview');
+    if (m) m.style.display = 'flex';
+  }
+
+  function closeQueueModal() {
+    const m = document.getElementById('modalQueueReview');
+    if (m) m.style.display = 'none';
+  }
+
+  async function handleQueueDirectApprove() {
+    const id = document.getElementById('queueItemId').value;
+    const notes = document.getElementById('queueAdminNotes').value.trim();
+    if (!confirm('Approve and publish this record immediately to the student website?')) return;
+
+    try {
+      const res = await adminFetch(`/api/integration/verification-queue/${id}/approve`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ notes })
+      });
+      const data = await res.json();
+      if (data.success) {
+        alert('Item approved and published!');
+        closeQueueModal();
+        loadAdminVerificationQueue();
+      } else {
+        alert('Approval failed: ' + data.error);
+      }
+    } catch (err) {
+      alert('Error: ' + err.message);
+    }
+  }
+
+  async function handleQueueReject() {
+    const id = document.getElementById('queueItemId').value;
+    const reason = document.getElementById('queueAdminNotes').value.trim() || 'Unverified or rejected by administrator';
+
+    try {
+      const res = await adminFetch(`/api/integration/verification-queue/${id}/reject`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ reason })
+      });
+      const data = await res.json();
+      if (data.success) {
+        alert('Item rejected.');
+        closeQueueModal();
+        loadAdminVerificationQueue();
+      } else {
+        alert('Rejection failed: ' + data.error);
+      }
+    } catch (err) {
+      alert('Error: ' + err.message);
+    }
+  }
+
+  async function handleQueueEditApprove() {
+    const id = document.getElementById('queueItemId').value;
+    const notes = document.getElementById('queueAdminNotes').value.trim();
+    let updated_data;
+
+    try {
+      updated_data = JSON.parse(document.getElementById('queueExtractedData').value);
+    } catch (e) {
+      alert('Invalid JSON in extracted data payload. Please fix syntax.');
+      return;
+    }
+
+    try {
+      const res = await adminFetch(`/api/integration/verification-queue/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ updated_data, notes })
+      });
+      const data = await res.json();
+      if (data.success) {
+        alert('Item edited, approved, and published successfully!');
+        closeQueueModal();
+        loadAdminVerificationQueue();
+      } else {
+        alert('Update failed: ' + data.error);
+      }
+    } catch (err) {
+      alert('Error: ' + err.message);
+    }
+  }
+
+  async function loadAdminSyncLogs() {
+    const tbody = document.getElementById('adminSyncLogsTableBody');
+    if (!tbody) return;
+    try {
+      const res = await adminFetch('/api/integration/sync-logs?limit=25');
+      const data = await res.json();
+      if (!data.success || !data.logs || data.logs.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:18px;">No synchronization logs recorded yet.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = data.logs.map(log => {
+        const statusBadge = log.status === 'success' 
+          ? '<span class="badge-pill badge-green">Success</span>' 
+          : log.status === 'partial'
+          ? '<span class="badge-pill badge-amber">Partial</span>'
+          : '<span class="badge-pill badge-red">Failed</span>';
+
+        return `
+          <tr>
+            <td style="font-size:0.75rem;">${new Date(log.created_at).toLocaleString()}</td>
+            <td><code style="color:#F4C27A;">${escapeHtml(log.source_key)}</code></td>
+            <td style="font-size:0.8rem;">${escapeHtml(log.sync_type)}</td>
+            <td>${statusBadge}</td>
+            <td><strong style="color:#10B981;">+${log.items_discovered || 0}</strong></td>
+            <td><strong style="color:#60A5FA;">${log.items_updated || 0}</strong></td>
+            <td><strong style="color:#F59E0B;">${log.items_queued_verification || 0}</strong></td>
+            <td style="font-size:0.75rem;">${log.duration_ms || 0}ms</td>
+            <td style="font-size:0.75rem; color:var(--text-muted);">${escapeHtml(log.triggered_by || 'system')}</td>
+          </tr>
+        `;
+      }).join('');
+    } catch (err) {
+      tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:18px; color:#ef4444;">Failed to load sync logs.</td></tr>';
+    }
+  }
+
+  // ==========================================
+  // USERS, MENTOR APPROVALS & LOGIN LOGS PANEL
+  // ==========================================
+  async function loadAdminUsersPanel() {
+    const roleFilter = document.getElementById('userRoleFilter')?.value || 'all';
+    const allBody = document.getElementById('adminAllUsersBody');
+    const mentorBody = document.getElementById('adminMentorsApprovalBody');
+    if (!allBody || !mentorBody) return;
+
+    try {
+      const [allRes, mentorRes] = await Promise.all([
+        adminFetch(`/api/admin/users?role=${encodeURIComponent(roleFilter)}`),
+        adminFetch('/api/admin/users?role=senior')
+      ]);
+      const allData = await allRes.json();
+      const mentorData = await mentorRes.json();
+
+      const mentors = mentorData.users || [];
+      if (!mentors.length) {
+        mentorBody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:18px;">No mentor accounts registered yet.</td></tr>';
+      } else {
+        mentorBody.innerHTML = mentors.map(m => {
+          const apStatus = m.mentor_approval_status || m.approval_status || 'pending';
+          const apBadge = apStatus === 'approved'
+            ? '<span class="badge-pill badge-green">Approved</span>'
+            : apStatus === 'rejected'
+            ? '<span class="badge-pill badge-red">Rejected</span>'
+            : '<span class="badge-pill badge-amber">Pending Approval</span>';
+          const verBadge = m.email_verified ? '<span style="color:#10B981;font-weight:700;">Verified</span>' : '<span style="color:#F59E0B;">Unverified</span>';
+          const stBadge = m.status === 'active'
+            ? '<span class="badge-pill badge-green">Active</span>'
+            : `<span class="badge-pill badge-red">${escapeHtml(m.status)}</span>`;
+
+          return `
+            <tr>
+              <td>
+                <strong style="color:#F4C27A;">${escapeHtml(m.name)}</strong><br>
+                <span style="font-size:0.75rem;color:var(--text-muted);">${escapeHtml(m.email || '')}</span><br>
+                <code style="font-size:0.72rem;color:#60A5FA;">ID: ${escapeHtml(m.employee_mentor_id || m.mentor_id || 'N/A')}</code>
+              </td>
+              <td>
+                <div>${escapeHtml(m.organization_name || 'N/A')} (${escapeHtml(m.mentor_department || '')})</div>
+                <div style="font-size:0.75rem;color:var(--text-muted);">${escapeHtml(m.area_of_expertise || 'Mentorship')} &bull; ${m.years_of_experience || 0} yrs &bull; ${escapeHtml(m.qualification || '')}</div>
+              </td>
+              <td>${verBadge}</td>
+              <td>${apBadge}</td>
+              <td>${stBadge}</td>
+              <td style="font-size:0.75rem;">${m.created_at ? new Date(m.created_at).toLocaleDateString() : '-'}</td>
+              <td>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  ${apStatus !== 'approved' ? `<button onclick="approveMentorAccount(${m.id})" class="btn btn-sm" style="background:#22c55e;color:#111 !important;font-weight:700;padding:4px 8px;font-size:0.74rem;">Approve</button>` : ''}
+                  ${apStatus !== 'rejected' ? `<button onclick="rejectMentorAccount(${m.id})" class="btn btn-sm" style="background:rgba(239,68,68,0.2);color:#EF4444;padding:4px 8px;font-size:0.74rem;">Reject</button>` : ''}
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      const users = allData.users || [];
+      const approvedMentors = mentors.filter(m => (m.mentor_approval_status || m.approval_status) === 'approved' && m.status === 'active');
+      if (!users.length) {
+        allBody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:18px;">No matching registered users found.</td></tr>';
+      } else {
+        allBody.innerHTML = users.map(u => {
+          const stBadge = u.status === 'active'
+            ? '<span class="badge-pill badge-green">Active</span>'
+            : `<span class="badge-pill badge-red">${escapeHtml(u.status)}</span>`;
+          const verStr = u.email_verified ? '<span style="color:#10B981;">Verified</span>' : '<span style="color:#F59E0B;">Pending</span>';
+          const profMeta = u.role === 'student'
+            ? `${escapeHtml(u.student_id || 'N/A')} &bull; 🎯 ${escapeHtml(u.target_college || u.dream_college || u.college_university || 'No Dream College')}<br><span style="color:#60A5FA;">Mentor: ${escapeHtml(u.assigned_mentor_name ? `${u.assigned_mentor_name} (${u.assigned_mentor_code || ''})` : 'Unassigned')}</span>`
+            : u.role === 'senior'
+            ? `${escapeHtml(u.employee_mentor_id || u.mentor_id || 'Mentor')} &bull; ${escapeHtml(u.organization_name || '')}`
+            : `${escapeHtml(u.username || 'Admin')}`;
+
+          const assignSelect = u.role === 'student'
+            ? `<select onchange="assignMentorToStudent(${u.id}, this.value)" class="form-control" style="font-size:0.72rem; padding:3px 6px; margin-top:4px;">
+                 <option value="">-- Assign Mentor --</option>
+                 ${approvedMentors.map(m => `<option value="${m.id}" ${Number(u.assigned_mentor_id) === Number(m.id) ? 'selected' : ''}>${escapeHtml(m.name)} (${escapeHtml(m.mentor_id || m.employee_mentor_id || '')})</option>`).join('')}
+               </select>`
+            : '';
+
+          return `
+            <tr>
+              <td>
+                <strong style="color:#F4C27A;">${escapeHtml(u.name)}</strong><br>
+                <span style="font-size:0.75rem;color:var(--text-muted);">${escapeHtml(u.email || u.phone || '')}</span>
+              </td>
+              <td style="font-size:0.78rem;">${profMeta}${assignSelect}</td>
+              <td>
+                <select onchange="changeUserRole(${u.id}, this.value)" class="form-control" style="font-size:0.75rem; padding:3px 6px;">
+                  ${['student', 'senior', 'counsellor', 'admin', 'super_admin'].map(r => `<option value="${r}" ${u.role === r ? 'selected' : ''}>${r}</option>`).join('')}
+                </select>
+              </td>
+              <td>${verStr}</td>
+              <td>${stBadge}</td>
+              <td style="font-size:0.75rem;">${u.created_at ? new Date(u.created_at).toLocaleDateString() : '-'}</td>
+              <td>
+                <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                  ${u.status !== 'active' ? `<button onclick="setUserAccountStatus(${u.id}, 'active')" class="btn btn-sm" style="background:#22c55e;color:#111 !important;font-weight:700;padding:3px 7px;font-size:0.72rem;">Activate</button>` : `<button onclick="setUserAccountStatus(${u.id}, 'suspended')" class="btn btn-sm" style="background:rgba(245,158,11,0.2);color:#F59E0B;padding:3px 7px;font-size:0.72rem;">Suspend</button><button onclick="setUserAccountStatus(${u.id}, 'deactivated')" class="btn btn-sm" style="background:rgba(239,68,68,0.2);color:#EF4444;padding:3px 7px;font-size:0.72rem;">Deactivate</button>`}
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+    } catch (err) {
+      allBody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:18px; color:#ef4444;">Failed to load users.</td></tr>';
+    }
+  }
+
+  async function approveMentorAccount(userId) {
+    const res = await adminFetch(`/api/admin/mentors/${userId}/approve`, { method: 'POST' });
+    const data = await res.json();
+    alert(data.message || data.error);
+    loadAdminUsersPanel();
+    loadAdminLoginLogs();
+  }
+
+  async function assignMentorToStudent(studentUserId, mentorUserId) {
+    const res = await adminFetch(`/api/admin/students/${studentUserId}/assign-mentor`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mentorUserId: mentorUserId ? Number(mentorUserId) : null })
+    });
+    const data = await res.json();
+    alert(data.message || data.error);
+    loadAdminUsersPanel();
+  }
+
+  async function rejectMentorAccount(userId) {
+    const reason = prompt('Reason for rejecting mentor application:', 'Unable to verify institutional ID');
+    if (reason === null) return;
+    const res = await adminFetch(`/api/admin/mentors/${userId}/reject`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ reason })
+    });
+    const data = await res.json();
+    alert(data.message || data.error);
+    loadAdminUsersPanel();
+    loadAdminLoginLogs();
+  }
+
+  async function setUserAccountStatus(userId, status) {
+    const res = await adminFetch(`/api/admin/users/${userId}/status`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status })
+    });
+    const data = await res.json();
+    alert(data.message || data.error);
+    loadAdminUsersPanel();
+    loadAdminLoginLogs();
+  }
+
+  async function changeUserRole(userId, newRole) {
+    const res = await adminFetch(`/api/admin/users/${userId}/role`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ role: newRole })
+    });
+    const data = await res.json();
+    if (!res.ok) alert(data.error || 'Failed to update role');
+    loadAdminUsersPanel();
+  }
+
+  async function loadAdminLoginLogs() {
+    const tbody = document.getElementById('adminLoginLogsBody');
+    if (!tbody) return;
+    try {
+      const res = await adminFetch('/api/admin/login-logs?limit=50');
+      const data = await res.json();
+      const logs = data.logs || [];
+      if (!logs.length) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:18px;">No security/login activity recorded yet.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = logs.map(l => {
+        const badge = l.status === 'success'
+          ? '<span class="badge-pill badge-green">Success</span>'
+          : l.status === 'blocked'
+          ? '<span class="badge-pill badge-red">Blocked</span>'
+          : '<span class="badge-pill badge-amber">Failure</span>';
+        return `
+          <tr>
+            <td style="font-size:0.75rem;">${new Date(l.created_at).toLocaleString()}</td>
+            <td style="font-size:0.8rem; color:#F4C27A;">${escapeHtml(l.identifier || '-')}</td>
+            <td><span class="badge-pill badge-blue">${escapeHtml(l.role || '-')}</span></td>
+            <td style="font-size:0.78rem;"><code>${escapeHtml(l.event_type)}</code></td>
+            <td>${badge}</td>
+            <td style="font-size:0.78rem; color:var(--text-muted);">${escapeHtml(l.reason || '-')}</td>
+            <td style="font-size:0.75rem;">${escapeHtml(l.ip_address || '-')}</td>
+          </tr>
+        `;
+      }).join('');
+    } catch (err) {
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:18px; color:#ef4444;">Failed to load login logs.</td></tr>';
+    }
+  }
+</script>
+<!-- ========== COMPREHENSIVE FOOTER ========== -->
+<footer class="footer" style="margin-top: 60px;">
+  <div class="container">
+    
+    <!-- Top Proof Points Bar -->
+    <div class="footer-top-proof">
+      <div class="footer-proof-item">
+        <span class="footer-proof-icon">🏛️</span>
+        <div>500+ Verified Colleges &amp; Cutoffs</div>
+      </div>
+      <div class="footer-proof-item">
+        <span class="footer-proof-icon">📹</span>
+        <div>1000+ Ground Reality Videos</div>
+      </div>
+      <div class="footer-proof-item">
+        <span class="footer-proof-icon">🤝</span>
+        <div>1-on-1 Zoom Senior Mentorship</div>
+      </div>
+      <div class="footer-proof-item">
+        <span class="footer-proof-icon">🍯</span>
+        <div>Guide Students for Lifetime Success</div>
+      </div>
+    </div>
+
+    <!-- 5-Column Navigation Grid -->
+    <div class="footer-grid">
+      <!-- Brand Column -->
+      <div class="footer-brand">
+        <div class="footer-logo-wrap">
+          <img src="/images/logo.png" alt="MyCollegio Logo" class="footer-logo-img">
+          <span class="footer-brand-title"><span class="brand-my">My</span><span class="brand-collegio" style="color: #FFF9EB !important;">Collegio</span></span>
+        </div>
+        <div class="footer-tagline-text">Right College &bull; Real Guidance &bull; Brighter Future</div>
+        <p>Administrative Control Center. Multi-authority cutoff management, document verification, session scheduling, and security audit logs.</p>
+        <div class="badge-honey" style="display:inline-block; margin-top:4px; font-size:0.8rem; width:fit-content;">#MyCollegio &bull; Guide Students for Lifetime Success</div>
+      </div>
+
+      <!-- Column 1: Guidance Hub -->
+      <div class="footer-col">
+        <h4>Guidance Hub</h4>
+        <ul>
+          <li><a href="/predictor.html">College Cutoff Predictor</a></li>
+          <li><a href="/senior-connect.html">1-on-1 Senior Mentorship</a></li>
+          <li><a href="/counselling.html">Counselling Roadmap &amp; Plans</a></li>
+          <li><a href="/dashboard.html">Choice Filling Preferences</a></li>
+          <li><a href="/dashboard.html">Document Reporting Vault</a></li>
+        </ul>
+      </div>
+
+      <!-- Column 2: Exams & Cutoffs -->
+      <div class="footer-col">
+        <h4>Exams &amp; Cutoffs</h4>
+        <ul>
+          <li><a href="/predictor.html">JoSAA Cutoffs (IIT, NIT, IIIT)</a></li>
+          <li><a href="/predictor.html">CSAB Special Round Trends</a></li>
+          <li><a href="/predictor.html">UPTAC / AKTU Engineering</a></li>
+          <li><a href="/predictor.html">JAC Delhi (DTU, NSUT, IIIT-D)</a></li>
+          <li><a href="/predictor.html">NEET UG Medical &amp; CUET Central</a></li>
+        </ul>
+      </div>
+
+      <!-- Column 3: Student Community -->
+      <div class="footer-col">
+        <h4>Student Network</h4>
+        <ul>
+          <li><a href="/hackathons.html">Smart India Hackathon (SIH 2026)</a></li>
+          <li><a href="/hackathons.html">Coding Contests &amp; Internships</a></li>
+          <li><a href="/senior-connect.html">Become a Senior Mentor</a></li>
+          <li><a href="/home.html#testimonials">Student Success Stories</a></li>
+          <li><a href="/home.html#faq">Admissions FAQ &amp; Doubts</a></li>
+        </ul>
+      </div>
+
+      <!-- Column 4: Platform & Support -->
+      <div class="footer-col">
+        <h4>Support &amp; Trust</h4>
+        <ul>
+          <li><a href="/dashboard.html">Student &amp; Senior Dashboard</a></li>
+          <li><a href="/admin.html">Admin Control Center</a></li>
+          <li><a href="/index.html">Centralized Portal Login</a></li>
+          <li><a href="/counselling.html">Counsellor Live Chat</a></li>
+          <li><a href="mailto:support@mycollegio.in">support@mycollegio.in</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Bottom Copyright & Credit Bar -->
+    <div class="footer-bottom">
+      <div>&copy; 2026 MyCollegio. All rights reserved. Right College &bull; Real Guidance &bull; Brighter Future.</div>
+      <div class="footer-bottom-links">
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Service</a>
+        <a href="#">Fair Guidance Policy</a>
+      </div>
+    </div>
+    <div class="footer-dev-credit">Developed by TechnoCat Arya</div>
+  </div>
+</footer>
+<script src="/js/platform.js"></script>
+</body>
+</html>

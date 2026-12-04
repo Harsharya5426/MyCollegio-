@@ -1,0 +1,2132 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+  <script>
+    (function(){
+      var isAuth = sessionStorage.getItem('mc_session_authenticated') === 'true' && localStorage.getItem('mc_token');
+      if (!isAuth) {
+        sessionStorage.setItem('mc_redirect_after_login', window.location.pathname + window.location.search);
+        window.location.replace('/index.html');
+      }
+    })();
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Dashboard &bull; MyCollegio</title>
+  <link rel="icon" type="image/png" href="/images/logo.png">
+  <link rel="shortcut icon" type="image/png" href="/images/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800;900&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    body {
+      background: #F9F8F3 !important;
+      color: #082447 !important;
+      min-height: 100vh;
+    }
+
+    .dash-hero {
+      padding: 120px 0 35px;
+      background: radial-gradient(circle at 50% 10%, rgba(247, 181, 25, 0.12) 0%, #F9F8F3 70%);
+      border-bottom: 1px solid rgba(13, 59, 112, 0.12);
+    }
+
+    .role-toggle-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-top: 24px;
+      background: var(--pale-honey-light, #FFF9EB);
+      padding: 12px 20px;
+      border-radius: var(--radius-lg);
+      border: 1.5px solid var(--pale-honey-border, #FCE6A4);
+      box-shadow: 0 4px 14px var(--pale-honey-glow);
+    }
+
+    .role-pill-group {
+      display: flex;
+      gap: 8px;
+    }
+
+    .role-pill {
+      padding: 8px 18px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-subtle);
+      background: transparent;
+      color: var(--text-secondary);
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.25s;
+    }
+
+    .role-pill.active {
+      background: var(--gradient-primary);
+      color: #06132A;
+      border-color: var(--primary);
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);
+    }
+
+    .user-badge-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    .user-avatar-mini {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 2px solid var(--primary);
+      object-fit: cover;
+    }
+
+    .dash-nav-tabs {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 28px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .dash-tab-btn {
+      padding: 12px 20px;
+      border-radius: var(--radius-md);
+      background: var(--pale-honey-light, #FFF9EB);
+      border: 1px solid var(--pale-honey-border, #FCE6A4);
+      color: var(--text-secondary);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dash-tab-btn:hover {
+      background: var(--pale-honey, #FFF3D1);
+      color: #082447;
+      border-color: #F7B519;
+    }
+
+    .dash-tab-btn.active {
+      background: var(--pale-honey, #FFF3D1);
+      border-color: var(--primary, #F7B519);
+      color: #082447;
+      font-weight: 700;
+      box-shadow: 0 4px 14px var(--pale-honey-glow);
+    }
+
+    .badge-count {
+      background: var(--pale-honey, #FFF3D1);
+      color: #082447;
+      border: 1px solid var(--pale-honey-border, #FCE6A4);
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 10px;
+      font-weight: 800;
+    }
+
+    .dash-grid-card {
+      background: var(--pale-honey-light, #FFF9EB);
+      border: 1.5px solid var(--pale-honey-border, #FCE6A4);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 8px 24px rgba(8, 36, 71, 0.05), 0 0 16px var(--pale-honey-glow);
+    }
+
+    .stat-counter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .stat-card-box {
+      background: var(--pale-honey-light, #FFF9EB);
+      border: 1.5px solid var(--pale-honey-border, #FCE6A4);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      transition: all 0.25s ease;
+    }
+
+    .stat-card-box:hover {
+      background: var(--pale-honey, #FFF3D1);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px var(--pale-honey-glow, rgba(247, 181, 25, 0.22));
+    }
+
+    .stat-card-icon {
+      font-size: 2.2rem;
+      line-height: 1;
+    }
+
+    .stat-card-val {
+      font-size: 1.5rem;
+      font-weight: 800;
+      font-family: var(--font-heading);
+      color: #082447;
+    }
+
+    .stat-card-label {
+      font-size: 0.8rem;
+      color: #0D3B70;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-weight: 600;
+    }
+
+    .session-item-card {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 20px;
+      align-items: center;
+      background: var(--pale-honey-light, #FFF9EB);
+      border: 1px solid var(--pale-honey-border, #FCE6A4);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      margin-bottom: 16px;
+      transition: all 0.2s;
+    }
+
+    .session-item-card:hover {
+      background: var(--pale-honey, #FFF3D1);
+      border-color: #F7B519;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px var(--pale-honey-glow);
+    }
+
+    .session-mentor-img {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      border: 2px solid var(--primary);
+      object-fit: cover;
+    }
+
+    .zoom-link-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #2D8CFF;
+      color: #F4C27A;
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+
+    .zoom-link-pill:hover {
+      background: #1A73E8;
+      box-shadow: 0 4px 14px rgba(45, 140, 255, 0.4);
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .status-confirmed {
+      background: rgba(16, 185, 129, 0.15);
+      color: #10B981;
+      border: 1px solid #10B981;
+    }
+
+    .status-reviewing {
+      background: rgba(245, 158, 11, 0.15);
+      color: #F59E0B;
+      border: 1px solid #F59E0B;
+    }
+
+    .status-finalized {
+      background: rgba(59, 130, 246, 0.15);
+      color: #3B82F6;
+      border: 1px solid #3B82F6;
+    }
+
+    .status-cancelled {
+      background: rgba(239, 68, 68, 0.15);
+      color: #EF4444;
+      border: 1px solid #EF4444;
+    }
+
+    /* Live Chat Box in Dashboard */
+    .counselling-chat-window {
+      background: rgba(6, 19, 42, 0.7);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      display: flex;
+      flex-direction: column;
+      height: 380px;
+    }
+
+    .chat-msg-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .chat-bubble-row {
+      max-width: 80%;
+      padding: 10px 16px;
+      border-radius: 14px;
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+
+    .chat-bubble-row.counsellor {
+      background: var(--navy-card);
+      border: 1px solid var(--border-subtle);
+      color: #082447;
+      align-self: flex-start;
+      border-bottom-left-radius: 4px;
+    }
+
+    .chat-bubble-row.student {
+      background: var(--gradient-primary);
+      color: #06132A;
+      font-weight: 600;
+      align-self: flex-end;
+      border-bottom-right-radius: 4px;
+    }
+
+    .chat-input-bar {
+      display: flex;
+      gap: 10px;
+      padding: 12px;
+      border-top: 1px solid var(--border-subtle);
+      background: rgba(13, 34, 61, 0.8);
+    }
+
+    @media (max-width: 768px) {
+      .session-item-card {
+        grid-template-columns: 1fr;
+        text-align: left;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ========== NAVBAR ========== -->
+  <nav class="navbar" id="navbar">
+    <div class="container">
+      <a href="/home.html" class="nav-logo">
+        <img src="/images/logo.png" alt="MyCollegio Logo" class="nav-logo-img">
+        <div class="brand-text-col">
+          <span class="brand-text"><span class="brand-my">My</span><span class="brand-collegio">Collegio</span></span>
+        </div>
+      </a>
+      <div class="nav-links">
+        <a href="/home.html">Home</a>
+        <a href="/counselling.html">Counselling</a>
+        <a href="/hackathons.html">Hackathons</a>
+        <a href="/mycollegio-ai" style="color: #F28C0F; font-weight: 800;">MyCollegio AI</a>
+        <a href="/senior-connect.html">Senior Connect</a>
+        <a href="/predictor.html">Predictor</a>
+      </div>
+      <div class="nav-cta" style="display: flex; gap: 10px;"></div>
+      <button class="hamburger" id="hamburger" aria-label="Toggle navigation">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Mobile Navigation Menu -->
+  <div class="mobile-nav" id="mobileNav">
+    <a href="/home.html">Home</a>
+    <a href="/counselling.html">Counselling Hub</a>
+    <a href="/hackathons.html">Hackathons & Competitions</a>
+    <a href="/mycollegio-ai" style="color: #F28C0F; font-weight: 800;">MyCollegio AI</a>
+    <a href="/senior-connect.html">Senior Connect (Zoom)</a>
+    <a href="/predictor.html">College Predictor</a>
+    <a href="/dashboard.html" style="color: var(--primary); font-weight: 700;">Student Dashboard</a>
+  </div>
+
+  <!-- ========== DASHBOARD HEADER ========== -->
+  <header class="dash-hero">
+    <div class="container">
+      <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
+        <div>
+          <div class="hero-badge" style="display: inline-flex; align-items: center; gap: 8px; margin-bottom: 10px;">
+            <span class="pulse-dot"></span> Active Guidance Account
+          </div>
+          <h1 class="section-title" style="margin: 0; font-size: 2.2rem; text-align: left;">
+            MyCollegio <span class="g">Dashboard</span>
+          </h1>
+          <p style="color: var(--text-secondary); margin-top: 6px; font-size: 0.95rem;">
+            Track your choice-filling preferences, senior Zoom consultations, physical reporting, and saved
+            competitions.
+          </p>
+        </div>
+
+        <!-- Quick Profile Indicator -->
+        <div class="user-badge-meta"
+          style="background: var(--pale-honey, #FFF3D1); padding: 8px 18px; border-radius: var(--radius-pill); border: 1.5px solid var(--pale-honey-border, #FCE6A4); box-shadow: 0 4px 14px var(--pale-honey-glow);">
+          <img src="/images/guided_boy.jpg" alt="Student Profile" class="user-avatar-mini" id="dashUserAvatar">
+          <div>
+            <div style="font-weight: 700; color: #082447;" id="dashUserName">Student Account</div>
+            <div style="font-size: 0.78rem; color: #0D3B70; font-weight: 600;" id="dashUserEmail">Active Student Session</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Student Dashboard Portal Banner -->
+      <div class="role-toggle-bar" style="justify-content:space-between;">
+        <div class="role-pill-group">
+          <span class="role-pill active" id="activeRoleBadge">👨‍🎓 Student Dashboard</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+          <span style="font-size: 0.85rem; color: var(--text-muted);" id="activeRoleDesc">Verified Student Portal</span>
+          <button type="button" onclick="window.MyCollegioAuth && window.MyCollegioAuth.logout()" class="btn btn-secondary" style="padding:6px 14px; font-size:0.8rem;">Logout</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========== DASHBOARD CONTENT ========== -->
+  <main class="container" style="padding: 35px 20px 80px;">
+
+    <!-- ========================================== -->
+    <!-- 1. STUDENT VIEW                            -->
+    <!-- ========================================== -->
+    <div id="viewStudent">
+      <!-- Student Identity, Enrollment ID, Assigned Mentor & Dream College Bar -->
+      <div class="dash-grid-card" id="studentIdentityCard" style="background: linear-gradient(135deg, #FFFFFF 0%, #FFF9EB 100%); border: 1.5px solid #FCE6A4;">
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap:16px; align-items:center;">
+          <div>
+            <div style="font-size:0.74rem; text-transform:uppercase; font-weight:700; color:#64748B; letter-spacing:0.6px;">Student Name</div>
+            <div id="stuIdentityName" style="font-size:1.15rem; font-weight:800; color:#082447; margin-top:2px;">Student Account</div>
+          </div>
+          <div>
+            <div style="font-size:0.74rem; text-transform:uppercase; font-weight:700; color:#64748B; letter-spacing:0.6px;">Student Enrollment ID</div>
+            <div id="stuIdentityCode" style="font-size:1.05rem; font-weight:800; color:#0A74DA; font-family:monospace; margin-top:2px;">Loading ID...</div>
+          </div>
+          <div>
+            <div style="font-size:0.74rem; text-transform:uppercase; font-weight:700; color:#64748B; letter-spacing:0.6px;">Assigned Mentor</div>
+            <div id="stuAssignedMentorName" style="font-size:1.05rem; font-weight:700; color:#082447; margin-top:2px;">Not Assigned Yet</div>
+            <div id="stuAssignedMentorId" style="font-size:0.8rem; font-weight:700; color:#92400E; font-family:monospace;">—</div>
+          </div>
+          <div>
+            <label for="dashDreamCollegeInput" style="display:block; font-size:0.74rem; text-transform:uppercase; font-weight:700; color:#64748B; letter-spacing:0.6px;">Dream College / University</label>
+            <div style="display:flex; gap:8px; margin-top:4px;">
+              <input type="text" id="dashDreamCollegeInput" class="form-control" placeholder="e.g. IIT Delhi, DU, AIIMS Delhi" style="flex:1; padding:7px 10px; font-size:0.86rem; background:#FFFFFF; color:#082447; border:1px solid #CBD5E1; border-radius:8px;">
+              <button type="button" onclick="saveDreamCollegeFromDashboard()" class="btn btn-primary" style="padding:7px 14px; font-size:0.82rem; white-space:nowrap;">Save</button>
+            </div>
+            <small id="dashDreamCollegeStatus" style="display:block; font-size:0.74rem; color:#0D3B70; margin-top:3px;"></small>
+          </div>
+        </div>
+      </div>
+
+      <!-- Personalized Dream College Recommendations Section -->
+      <div class="dash-grid-card" id="dreamCollegeRecommendationsSection" style="background: #FFFFFF; border: 1.5px solid #E2E8F0;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+          <div>
+            <div style="display:inline-flex; align-items:center; gap:6px; background:#EFF6FF; color:#1D4ED8; border:1px solid #BFDBFE; padding:4px 10px; border-radius:999px; font-size:0.74rem; font-weight:700; margin-bottom:6px;">
+              🎯 Personalized Guidance
+            </div>
+            <h3 style="font-size:1.35rem; color:#082447; margin:0; font-family:var(--font-heading);">
+              Recommended for Your Dream College <span id="dreamRecCollegeBadge" style="color:#B45309;"></span>
+            </h3>
+            <p id="dreamRecSummary" style="color:#475569; font-size:0.88rem; margin:4px 0 0 0;">
+              Loading tailored videos, reviews, and admission guidance for your target institute...
+            </p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <a href="/senior-videos.html" class="btn btn-secondary" style="font-size:0.8rem; padding:6px 12px;">All Campus Videos</a>
+            <a href="/counselling.html#tabContent-reviews" class="btn btn-secondary" style="font-size:0.8rem; padding:6px 12px;">All Reviews</a>
+          </div>
+        </div>
+        <div id="dreamRecGrid" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:14px;">
+          <div style="color:#64748B; font-size:0.88rem;">Loading personalized recommendations...</div>
+        </div>
+      </div>
+
+      <!-- Stat Counter Summary -->
+      <div class="stat-counter-grid">
+        <div class="stat-card-box">
+          <div class="stat-card-icon">📝</div>
+          <div>
+            <div class="stat-card-val" id="statChoiceCount">1</div>
+            <div class="stat-card-label">Choice Filling Request</div>
+          </div>
+        </div>
+        <div class="stat-card-box">
+          <div class="stat-card-icon">🎥</div>
+          <div>
+            <div class="stat-card-val" id="statZoomCount">1</div>
+            <div class="stat-card-label">Senior Zoom Call</div>
+          </div>
+        </div>
+        <div class="stat-card-box">
+          <div class="stat-card-icon">🏛️</div>
+          <div>
+            <div class="stat-card-val" id="statReportingCount">1</div>
+            <div class="stat-card-label">Physical Reporting Task</div>
+          </div>
+        </div>
+        <div class="stat-card-box">
+          <div class="stat-card-icon">🏆</div>
+          <div>
+            <div class="stat-card-val" id="statSavedHackCount">2</div>
+            <div class="stat-card-label">Saved Hackathons</div>
+          </div>
+        </div>
+        <div class="stat-card-box" style="cursor: pointer; border-color: rgba(247, 181, 25, 0.4);" onclick="document.getElementById('tabBtnOpportunities').click();">
+          <div class="stat-card-icon">🚀</div>
+          <div>
+            <div class="stat-card-val" id="statOpportunitiesCount" style="color: #F7B519;">...</div>
+            <div class="stat-card-label">Live Opportunities</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Student Navigation Tabs -->
+      <div class="dash-nav-tabs">
+        <button class="dash-tab-btn" onclick="switchStudentTab('opportunities', this)" id="tabBtnOpportunities">
+          🚀 Opportunity Discovery <span class="badge-count" id="badgeOppCount">...</span>
+        </button>
+        <button class="dash-tab-btn active" onclick="switchStudentTab('choiceFilling', this)">
+          📝 Choice Filling & Chat <span class="badge-count" id="badgeChoice">1</span>
+        </button>
+        <button class="dash-tab-btn" onclick="switchStudentTab('seniorSessions', this)">
+          🎥 My Senior Zoom Sessions <span class="badge-count" id="badgeZoom">1</span>
+        </button>
+        <button class="dash-tab-btn" onclick="switchStudentTab('reportingGuide', this)">
+          🤝 Physical Admission Escort <span class="badge-count" id="badgeReport">1</span>
+        </button>
+        <button class="dash-tab-btn" onclick="switchStudentTab('savedHacks', this)">
+          📌 Saved Hackathons <span class="badge-count" id="badgeHack">2</span>
+        </button>
+        <button class="dash-tab-btn" onclick="switchStudentTab('membership', this)">
+          ⭐ Membership & Plans
+        </button>
+      </div>
+
+      <!-- TAB 1: CHOICE FILLING & COUNSELLOR CHAT -->
+      <div id="tabChoiceFilling" class="dash-tab-content">
+        <div class="dash-grid-card">
+          <div
+            style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 20px;">
+            <div>
+              <h3 style="font-size: 1.4rem; color: #082447; font-family: var(--font-heading);">
+                Personalized Choice Filling Order & Counsellor Desk
+              </h3>
+              <p style="color: var(--text-secondary); font-size: 0.9rem;">
+                Our senior counselling team analyzes your rank, quota, and career goals to construct your optimal choice
+                sequence.
+              </p>
+            </div>
+            <a href="/counselling.html#choiceFillingSection" class="btn btn-primary"
+              style="padding: 8px 18px; font-size: 0.85rem;">
+              + New Request
+            </a>
+          </div>
+
+          <div id="choiceRequestsContainer">
+            <!-- Dynamically populated -->
+            <div style="text-align: center; padding: 30px; color: var(--text-muted);">
+              Loading choice filling details...
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: MY SENIOR ZOOM SESSIONS -->
+      <div id="tabSeniorSessions" class="dash-tab-content" style="display: none;">
+        <div class="dash-grid-card">
+          <div
+            style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 20px;">
+            <div>
+              <h3 style="font-size: 1.4rem; color: #082447; font-family: var(--font-heading);">
+                Booked 1-on-1 Senior Consultations
+              </h3>
+              <p style="color: var(--text-secondary); font-size: 0.9rem;">
+                Direct Zoom meeting links, timings, senior contacts, and post-session feedback.
+              </p>
+            </div>
+            <a href="/senior-connect.html" class="btn btn-primary" style="padding: 8px 18px; font-size: 0.85rem;">
+              + Book Another Senior
+            </a>
+          </div>
+
+          <div id="studentBookingsContainer">
+            <!-- Dynamically populated via /api/bookings/student -->
+            <div style="text-align: center; padding: 30px; color: var(--text-muted);">
+              Loading your booked sessions...
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: PHYSICAL REPORTING ASSISTANCE -->
+      <div id="tabReportingGuide" class="dash-tab-content" style="display: none;">
+        <div class="dash-grid-card">
+          <div
+            style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 20px;">
+            <div>
+              <h3 style="font-size: 1.4rem; color: #082447; font-family: var(--font-heading);">
+                On-Campus Physical Reporting Assistance
+              </h3>
+              <p style="color: var(--text-secondary); font-size: 0.9rem;">
+                Your assigned campus senior escorts you through document verification counters, bank fee desks, and
+                hostel allotment.
+              </p>
+            </div>
+            <a href="/counselling.html#reportingSection" class="btn btn-secondary"
+              style="padding: 8px 18px; font-size: 0.85rem;">
+              Request Campus Escort
+            </a>
+          </div>
+
+          <div id="reportingRequestsContainer">
+            <!-- Dynamically populated -->
+          </div>
+
+          <!-- Document Checklist Quick Reference -->
+          <div
+            style="margin-top: 30px; background: rgba(6, 19, 42, 0.7); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 20px;">
+            <h4
+              style="color: var(--primary); font-size: 1.1rem; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+              📋 Mandatory Document Checklist for Verification Counter
+            </h4>
+            <div
+              style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; font-size: 0.88rem; color: #E2E8F0;">
+              <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+                <input type="checkbox" checked style="accent-color: var(--primary); width: 16px; height: 16px;">
+                <span>Class 10th Certificate & Marksheet (DoB Proof)</span>
+              </label>
+              <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+                <input type="checkbox" checked style="accent-color: var(--primary); width: 16px; height: 16px;">
+                <span>Class 12th Certificate & Marksheet</span>
+              </label>
+              <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+                <input type="checkbox" checked style="accent-color: var(--primary); width: 16px; height: 16px;">
+                <span>Category Certificate (OBC-NCL / EWS issued post April 1st)</span>
+              </label>
+              <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+                <input type="checkbox" style="accent-color: var(--primary); width: 16px; height: 16px;">
+                <span>State Domicile Certificate</span>
+              </label>
+              <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+                <input type="checkbox" style="accent-color: var(--primary); width: 16px; height: 16px;">
+                <span>Medical Fitness Certificate (CMO / Authorized Doctor)</span>
+              </label>
+              <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+                <input type="checkbox" style="accent-color: var(--primary); width: 16px; height: 16px;">
+                <span>Provisional Seat Allotment Letter + Fee Receipt</span>
+              </label>
+              <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+                <input type="checkbox" style="accent-color: var(--primary); width: 16px; height: 16px;">
+                <span>Anti-Ragging Affidavits (Student & Parent)</span>
+              </label>
+              <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+                <input type="checkbox" style="accent-color: var(--primary); width: 16px; height: 16px;">
+                <span>8 Passport Sized Color Photographs</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: SAVED HACKATHONS -->
+      <div id="tabSavedHacks" class="dash-tab-content" style="display: none;">
+        <div class="dash-grid-card">
+          <div
+            style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 20px;">
+            <div>
+              <h3 style="font-size: 1.4rem; color: #082447; font-family: var(--font-heading);">
+                Bookmarked Competitions & Hackathons
+              </h3>
+              <p style="color: var(--text-secondary); font-size: 0.9rem;">
+                Track registration deadlines and team formation for national hackathons and coding contests.
+              </p>
+            </div>
+            <a href="/hackathons.html" class="btn btn-secondary" style="padding: 8px 18px; font-size: 0.85rem;">
+              Discover More Competitions
+            </a>
+          </div>
+
+          <div id="savedHackathonsContainer">
+            <!-- Dynamically populated via /api/hackathons/saved -->
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 5: MEMBERSHIP & PLANS -->
+      <div id="tabMembership" class="dash-tab-content" style="display: none;">
+        <div class="dash-grid-card">
+          <div style="max-width: 640px; margin: 0 auto; text-align: center; padding: 20px 0;">
+            <span class="status-badge status-confirmed" style="font-size: 0.85rem; margin-bottom: 14px;">Active
+              Plan</span>
+            <h2 style="font-size: 2rem; color: #082447; font-family: var(--font-heading); margin-bottom: 10px;">
+              Senior Insider Pass (Full Access)
+            </h2>
+            <p style="color: var(--text-secondary); font-size: 0.95rem; line-height: 1.6; margin-bottom: 24px;">
+              Enjoy unlimited access to all 11-category college video reviews, discounted 1-on-1 senior consultation
+              bookings, and on-campus reporting assistance coordination.
+            </p>
+
+            <div
+              style="background: rgba(6,19,42,0.8); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 24px; text-align: left; margin-bottom: 24px;">
+              <div
+                style="display: flex; justify-content: space-between; margin-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 10px;">
+                <span style="color: var(--text-muted);">Account Email:</span>
+                <span style="font-weight: 700; color: #082447;">student@mycollegio.in</span>
+                <span id="dashPassEmail" style="font-weight: 700; color: #082447;">--</span>
+              </div>
+              <div
+                style="display: flex; justify-content: space-between; margin-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 10px;">
+                <span style="color: var(--text-muted);">Validity:</span>
+                <span style="font-weight: 700; color: #10B981;">Valid through 2026 Admissions</span>
+              </div>
+              <div style="display: flex; justify-content: space-between;">
+                <span style="color: var(--text-muted);">Support Line:</span>
+                <span style="font-weight: 700; color: var(--primary);">support@mycollegio.in</span>
+              </div>
+            </div>
+
+            <a href="/counselling.html#reviewsSection" class="btn btn-primary" style="padding: 12px 30px;">
+              Watch Senior Video Library →
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 6: MULTI-PLATFORM OPPORTUNITY DISCOVERY -->
+      <div id="tabOpportunities" class="dash-tab-content" style="display: none;">
+        <!-- 1. DASHBOARD OVERVIEW METRICS STRIP -->
+        <div class="dash-grid-card" style="margin-bottom: 24px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; margin-bottom: 18px;">
+            <div>
+              <div class="hero-badge" style="display: inline-flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+                <span class="pulse-dot"></span> Multi-Platform Discovery Engine
+              </div>
+              <h3 style="font-size: 1.5rem; color: #082447; font-family: var(--font-heading); margin: 0;">
+                Live College Opportunity Intelligence
+              </h3>
+              <p style="color: var(--text-secondary); font-size: 0.9rem; margin-top: 4px;">
+                Aggregating hackathons, coding contests, and student challenges across <strong>Unstop</strong>, <strong>Devfolio</strong>, <strong>Internshala</strong>, and verified partner portals.
+              </p>
+            </div>
+            <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+              <span id="oppSyncStatusBadge" class="badge-pill badge-green" style="font-size: 0.78rem;">● Synced</span>
+              <button onclick="refreshOpportunitiesData(this)" class="btn btn-primary" style="padding: 8px 16px; font-size: 0.85rem; background: linear-gradient(135deg, #F7B519 0%, #F28C0F 100%); color: #082447 !important; font-weight: 700;">
+                ⚡ Refresh Listings
+              </button>
+            </div>
+          </div>
+
+          <!-- Overview KPI Counters -->
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin-bottom: 18px;">
+            <div style="background: rgba(255,255,255,0.7); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 12px; text-align: center;">
+              <div style="font-size: 1.4rem; font-weight: 800; color: #082447;" id="oppStatTotal">0</div>
+              <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase;">Total Active</div>
+            </div>
+            <div style="background: rgba(255,255,255,0.7); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 12px; text-align: center;">
+              <div style="font-size: 1.4rem; font-weight: 800; color: #2563EB;" id="oppStatHackathons">0</div>
+              <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase;">Hackathons</div>
+            </div>
+            <div style="background: rgba(255,255,255,0.7); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 12px; text-align: center;">
+              <div style="font-size: 1.4rem; font-weight: 800; color: #059669;" id="oppStatCompetitions">0</div>
+              <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase;">Competitions</div>
+            </div>
+            <div style="background: rgba(255,255,255,0.7); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 12px; text-align: center;">
+              <div style="font-size: 1.4rem; font-weight: 800; color: #D97706;" id="oppStatClosingSoon">0</div>
+              <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase;">Closing Soon</div>
+            </div>
+            <div style="background: rgba(255,255,255,0.7); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 12px; text-align: center;">
+              <div style="font-size: 1.4rem; font-weight: 800; color: #7C3AED;" id="oppStatOnline">0</div>
+              <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase;">Online / Virtual</div>
+            </div>
+            <div style="background: rgba(255,255,255,0.7); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 12px; text-align: center;">
+              <div style="font-size: 1.4rem; font-weight: 800; color: #10B981;" id="oppStatFree">0</div>
+              <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase;">Free Entry</div>
+            </div>
+          </div>
+
+          <!-- Platform Breakdown Strip -->
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 0.8rem; color: var(--text-secondary); background: rgba(0,0,0,0.03); padding: 10px 16px; border-radius: 8px;">
+            <div id="oppPlatformsList" style="display: flex; gap: 12px; flex-wrap: wrap;">
+              <span><strong>Sources:</strong> Unstop, Devfolio, Internshala &amp; Partner Feeds</span>
+            </div>
+            <div id="oppLastSyncTime" style="font-size: 0.75rem; color: var(--text-muted);">
+              Last Synchronized: Checking...
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. PERSONALIZED RECOMMENDATIONS (Matching Student Profile) -->
+        <div class="dash-grid-card" style="margin-bottom: 24px; border-color: rgba(247, 181, 25, 0.4); background: linear-gradient(180deg, rgba(255, 249, 235, 0.95) 0%, rgba(255, 253, 245, 0.95) 100%);">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+            <div>
+              <h3 style="font-size: 1.3rem; color: #082447; font-family: var(--font-heading); margin: 0;">
+                🎯 Recommended for You
+              </h3>
+              <p style="color: var(--text-secondary); font-size: 0.85rem; margin-top: 2px;" id="oppPersonalizedSubtitle">
+                Curated based on your engineering discipline, technical skills, and state preferences.
+              </p>
+            </div>
+            <span class="badge-pill badge-green" style="font-size: 0.75rem;">AI Match Active</span>
+          </div>
+
+          <div id="oppRecommendedGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px;">
+            <div style="text-align: center; padding: 20px; color: var(--text-muted); grid-column: 1/-1;">Loading personalized recommendations...</div>
+          </div>
+        </div>
+
+        <!-- 3. SEARCH & MULTI-FILTER BAR -->
+        <div class="dash-grid-card" style="margin-bottom: 24px;">
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 14px;">
+            <div class="mc-span-2-desktop">
+              <label style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 4px;">Search Keyword</label>
+              <input type="text" id="oppSearch" class="form-control" placeholder="Search hackathon, AI/ML, Unstop, Devfolio..." oninput="debounceOppSearch()" style="width: 100%;">
+            </div>
+
+            <div>
+              <label style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 4px;">Source Platform</label>
+              <select id="oppFilterPlatform" class="form-control" onchange="loadOpportunitiesList(1)" style="width: 100%;">
+                <option value="all">All Platforms</option>
+                <option value="Brabble">Verified Partner Feeds</option>
+                <option value="Unstop">Unstop</option>
+                <option value="Devfolio">Devfolio</option>
+                <option value="Internshala">Internshala</option>
+              </select>
+            </div>
+
+            <div>
+              <label style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 4px;">Opportunity Type</label>
+              <select id="oppFilterType" class="form-control" onchange="loadOpportunitiesList(1)" style="width: 100%;">
+                <option value="all">All Opportunity Types</option>
+                <option value="Hackathon">Hackathons</option>
+                <option value="Coding Competition">Coding Competitions</option>
+                <option value="Case Competition">Case Competitions</option>
+                <option value="Student Challenge">Student Challenges</option>
+                <option value="Innovation Challenge">Innovation Challenges</option>
+              </select>
+            </div>
+
+            <div>
+              <label style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 4px;">Mode</label>
+              <select id="oppFilterMode" class="form-control" onchange="loadOpportunitiesList(1)" style="width: 100%;">
+                <option value="all">All Modes (Online &amp; Campus)</option>
+                <option value="Online">Online / Virtual</option>
+                <option value="Offline">Offline / Campus</option>
+                <option value="Hybrid">Hybrid</option>
+              </select>
+            </div>
+
+            <div>
+              <label style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 4px;">Participation Fee</label>
+              <select id="oppFilterFee" class="form-control" onchange="loadOpportunitiesList(1)" style="width: 100%;">
+                <option value="all">All Participation Fees</option>
+                <option value="1">Free Entry Only</option>
+                <option value="0">Paid Entry</option>
+              </select>
+            </div>
+
+            <div>
+              <label style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 4px;">Registration Status</label>
+              <select id="oppFilterStatus" class="form-control" onchange="loadOpportunitiesList(1)" style="width: 100%;">
+                <option value="all">All Active &amp; Upcoming</option>
+                <option value="Open">Registrations Open</option>
+                <option value="Closing Soon">Closing Soon (&lt; 7 Days)</option>
+              </select>
+            </div>
+
+            <div>
+              <label style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 4px;">Sort By</label>
+              <select id="oppSort" class="form-control" onchange="loadOpportunitiesList(1)" style="width: 100%;">
+                <option value="deadline">Soonest Deadline</option>
+                <option value="newest">Newest Added</option>
+                <option value="popular">Most Popular</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. OPPORTUNITIES CARDS GRID -->
+        <div id="opportunitiesGrid" class="mc-grid-cards" style="gap: 18px; margin-bottom: 24px;">
+          <div style="text-align: center; padding: 40px; color: var(--text-muted); grid-column: 1/-1;">Loading multi-platform opportunities...</div>
+        </div>
+
+        <!-- 5. PAGINATION STRIP -->
+        <div id="oppPaginationWrap" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; background: rgba(255,255,255,0.7); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 12px 20px;">
+          <span style="font-size: 0.85rem; color: var(--text-secondary);" id="oppPageIndicator">Showing opportunities...</span>
+          <div style="display: flex; gap: 8px;">
+            <button id="btnOppPrev" class="btn btn-secondary" onclick="changeOppPage(-1)" style="font-size: 0.82rem; padding: 6px 14px;">← Previous</button>
+            <button id="btnOppNext" class="btn btn-secondary" onclick="changeOppPage(1)" style="font-size: 0.82rem; padding: 6px 14px;">Next →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ========== FEEDBACK MODAL ========== -->
+  <div id="feedbackModal"
+    style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 9999; align-items: center; justify-content: center; padding: 20px;">
+    <div
+      style="background: var(--navy-card); border: 1px solid var(--border-glow); border-radius: var(--radius-lg); max-width: 480px; width: 100%; padding: 28px; box-shadow: 0 15px 40px rgba(0,0,0,0.6);">
+      <h3 style="color: #082447; font-family: var(--font-heading); margin-bottom: 8px;">Rate Your Senior Session</h3>
+      <p style="color: var(--text-secondary); font-size: 0.88rem; margin-bottom: 20px;">
+        How was your guidance call? Your honest review helps juniors discover top mentors.
+      </p>
+
+      <form id="feedbackForm" onsubmit="submitFeedback(event)">
+        <input type="hidden" id="feedbackBookingId">
+        <div style="margin-bottom: 16px;">
+          <label style="display: block; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 6px;">Star
+            Rating</label>
+          <select id="feedbackRating" class="form-control" style="width: 100%;" required>
+            <option value="5">★★★★★ (5 Stars - Extremely Helpful)</option>
+            <option value="4">★★★★☆ (4 Stars - Good Guidance)</option>
+            <option value="3">★★★☆☆ (3 Stars - Average)</option>
+            <option value="2">★★☆☆☆ (2 Stars - Below Expectations)</option>
+            <option value="1">★☆☆☆☆ (1 Star - Poor)</option>
+          </select>
+        </div>
+
+        <div style="margin-bottom: 20px;">
+          <label style="display: block; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 6px;">Your Comments
+            & Advice</label>
+          <textarea id="feedbackText" class="form-control" rows="4"
+            placeholder="Rahul bhaiya answered all my branch sliding and hostel queries patiently..." required
+            style="width: 100%;"></textarea>
+        </div>
+
+        <div style="display: flex; gap: 10px; justify-content: flex-end;">
+          <button type="button" class="btn btn-secondary" onclick="closeFeedbackModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btnSubmitFeedback">Submit Review</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========== MODAL: OPPORTUNITY DETAILS & REGISTRATION ========== -->
+  <div id="modalOpportunityDetails" style="display: none; position: fixed; inset: 0; background: rgba(8, 36, 71, 0.88); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); z-index: 99999; align-items: center; justify-content: center; padding: 20px;">
+    <div style="background: #FFFDF5; border: 2px solid #FCE6A4; border-radius: 24px; max-width: 680px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 28px 32px; box-shadow: 0 24px 60px rgba(0,0,0,0.5); position: relative; color: #082447;">
+      <button onclick="closeOpportunityModal()" style="position: absolute; top: 18px; right: 20px; background: rgba(0,0,0,0.06); border: 1px solid rgba(0,0,0,0.1); color: #082447; width: 34px; height: 34px; border-radius: 50%; font-size: 1.1rem; cursor: pointer; display: flex; align-items: center; justify-content: center;">✕</button>
+
+      <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 8px;" id="oppModalBadges">
+        <span class="badge-pill badge-blue" id="oppModalPlatform">Partner Portal</span>
+        <span class="badge-pill badge-green" id="oppModalType">Hackathon</span>
+        <span class="badge-pill badge-amber" id="oppModalStatus">Open</span>
+      </div>
+
+      <h2 style="font-family: var(--font-heading); font-size: 1.5rem; color: #082447; margin: 0 0 6px;" id="oppModalTitle">
+        Opportunity Title
+      </h2>
+      <div style="font-size: 0.88rem; color: #2563EB; font-weight: 700; margin-bottom: 16px;" id="oppModalOrganiser">
+        Organiser
+      </div>
+
+      <div style="background: var(--pale-honey, #FFF3D1); border: 1px solid #FCE6A4; border-radius: 12px; padding: 14px 18px; margin-bottom: 18px; display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; font-size: 0.82rem;">
+        <div>
+          <span style="color: var(--text-muted); display: block; font-size: 0.72rem; text-transform: uppercase;">Mode &amp; City</span>
+          <strong id="oppModalMode">Online / Remote</strong>
+        </div>
+        <div>
+          <span style="color: var(--text-muted); display: block; font-size: 0.72rem; text-transform: uppercase;">Registration Fee</span>
+          <strong id="oppModalFee" style="color: #059669;">Free Entry</strong>
+        </div>
+        <div>
+          <span style="color: var(--text-muted); display: block; font-size: 0.72rem; text-transform: uppercase;">Team Size</span>
+          <strong id="oppModalTeam">1 - 4 Members</strong>
+        </div>
+        <div>
+          <span style="color: var(--text-muted); display: block; font-size: 0.72rem; text-transform: uppercase;">Registration Deadline</span>
+          <strong id="oppModalDeadline" style="color: #D97706;">15 Dec 2026</strong>
+        </div>
+      </div>
+
+      <div style="margin-bottom: 16px;">
+        <h4 style="font-size: 0.92rem; color: #082447; margin: 0 0 6px;">Description &amp; Problem Scope</h4>
+        <p style="font-size: 0.86rem; color: var(--text-secondary); line-height: 1.55; margin: 0;" id="oppModalDescription">
+          Full opportunity description...
+        </p>
+      </div>
+
+      <div style="margin-bottom: 16px;">
+        <h4 style="font-size: 0.92rem; color: #082447; margin: 0 0 6px;">Prizes &amp; Rewards</h4>
+        <div style="font-size: 0.86rem; color: #059669; font-weight: 700; background: rgba(16, 185, 129, 0.1); padding: 8px 12px; border-radius: 8px;" id="oppModalPrizes">
+          Cash Prizes + Swag
+        </div>
+      </div>
+
+      <div style="margin-bottom: 16px;">
+        <h4 style="font-size: 0.92rem; color: #082447; margin: 0 0 6px;">Eligibility &amp; Target Candidates</h4>
+        <p style="font-size: 0.85rem; color: var(--text-secondary); margin: 0;" id="oppModalEligibility">
+          Open to all college students.
+        </p>
+      </div>
+
+      <div style="margin-bottom: 22px;">
+        <h4 style="font-size: 0.92rem; color: #082447; margin: 0 0 6px;">Relevant Skills &amp; Domains</h4>
+        <div id="oppModalSkills" style="display: flex; gap: 6px; flex-wrap: wrap;">
+          <span class="expertise-chip">AI/ML</span>
+        </div>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(0,0,0,0.08); padding-top: 16px; flex-wrap: wrap; gap: 12px;">
+        <button type="button" class="btn btn-secondary" onclick="closeOpportunityModal()">Close</button>
+        <div style="display: flex; gap: 10px;">
+          <button id="btnModalSaveOpp" class="btn btn-secondary" onclick="saveOpportunityFromModal()">⭐ Bookmark</button>
+          <a id="oppModalRegisterLink" href="#" target="_blank" rel="noopener" class="btn btn-primary" style="background: linear-gradient(135deg, #F7B519 0%, #F28C0F 100%); color: #082447 !important; font-weight: 800; padding: 10px 22px;">
+            Apply on Official Portal ↗
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== COMPREHENSIVE FOOTER ========== -->
+  <footer class="footer">
+    <div class="container">
+      
+      <!-- Top Proof Points Bar -->
+      <div class="footer-top-proof">
+        <div class="footer-proof-item">
+          <span class="footer-proof-icon">🏛️</span>
+          <div>500+ Verified Colleges &amp; Cutoffs</div>
+        </div>
+        <div class="footer-proof-item">
+          <span class="footer-proof-icon">📹</span>
+          <div>1000+ Ground Reality Videos</div>
+        </div>
+        <div class="footer-proof-item">
+          <span class="footer-proof-icon">🤝</span>
+          <div>1-on-1 Zoom Senior Mentorship</div>
+        </div>
+        <div class="footer-proof-item">
+          <span class="footer-proof-icon">🍯</span>
+          <div>Guide Students for Lifetime Success</div>
+        </div>
+      </div>
+
+      <!-- 5-Column Navigation Grid -->
+      <div class="footer-grid">
+        <!-- Brand Column -->
+        <div class="footer-brand">
+          <div class="footer-logo-wrap">
+            <img src="/images/logo.png" alt="MyCollegio Logo" class="footer-logo-img">
+            <span class="footer-brand-title"><span class="brand-my">My</span><span class="brand-collegio" style="color: #FFF9EB !important;">Collegio</span></span>
+          </div>
+          <div class="footer-tagline-text">Right College &bull; Real Guidance &bull; Brighter Future</div>
+          <p>Centralized student admission workspace. Manage your JoSAA/UPTAC choices, senior video consultations, and official reporting documents.</p>
+          <div class="badge-honey" style="display:inline-block; margin-top:4px; font-size:0.8rem; width:fit-content;">#MyCollegio &bull; Guide Students for Lifetime Success</div>
+        </div>
+
+        <!-- Column 1: Guidance Hub -->
+        <div class="footer-col">
+          <h4>Guidance Hub</h4>
+          <ul>
+            <li><a href="/predictor.html">College Cutoff Predictor</a></li>
+            <li><a href="/senior-connect.html">1-on-1 Senior Mentorship</a></li>
+            <li><a href="/counselling.html">Counselling Roadmap &amp; Plans</a></li>
+            <li><a href="/dashboard.html">Choice Filling Preferences</a></li>
+            <li><a href="/dashboard.html">Document Reporting Vault</a></li>
+          </ul>
+        </div>
+
+        <!-- Column 2: Exams & Cutoffs -->
+        <div class="footer-col">
+          <h4>Exams &amp; Cutoffs</h4>
+          <ul>
+            <li><a href="/predictor.html">JoSAA Cutoffs (IIT, NIT, IIIT)</a></li>
+            <li><a href="/predictor.html">CSAB Special Round Trends</a></li>
+            <li><a href="/predictor.html">UPTAC / AKTU Engineering</a></li>
+            <li><a href="/predictor.html">JAC Delhi (DTU, NSUT, IIIT-D)</a></li>
+            <li><a href="/predictor.html">NEET UG Medical &amp; CUET Central</a></li>
+          </ul>
+        </div>
+
+        <!-- Column 3: Student Community -->
+        <div class="footer-col">
+          <h4>Student Network</h4>
+          <ul>
+            <li><a href="/hackathons.html">Smart India Hackathon (SIH 2026)</a></li>
+            <li><a href="/hackathons.html">Coding Contests &amp; Internships</a></li>
+            <li><a href="/senior-connect.html">Become a Senior Mentor</a></li>
+            <li><a href="/home.html#testimonials">Student Success Stories</a></li>
+            <li><a href="/home.html#faq">Admissions FAQ &amp; Doubts</a></li>
+          </ul>
+        </div>
+
+        <!-- Column 4: Platform & Support -->
+        <div class="footer-col">
+          <h4>Support &amp; Trust</h4>
+          <ul>
+            <li><a href="/student-dashboard">Student Dashboard</a></li>
+            <li><a href="/admin.html">Admin Control Center</a></li>
+            <li><a href="/index.html">Centralized Portal Login</a></li>
+            <li><a href="/counselling.html">Counsellor Live Chat</a></li>
+            <li><a href="mailto:support@mycollegio.in">support@mycollegio.in</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Bottom Copyright & Credit Bar -->
+      <div class="footer-bottom">
+        <div>&copy; 2026 MyCollegio. All rights reserved. Right College &bull; Real Guidance &bull; Brighter Future.</div>
+        <div class="footer-bottom-links">
+          <a href="#">Privacy Policy</a>
+          <a href="#">Terms of Service</a>
+          <a href="#">Fair Guidance Policy</a>
+        </div>
+      </div>
+      <div class="footer-dev-credit">Developed by TechnoCat Arya</div>
+    </div>
+  </footer>
+
+  <script>
+    function getStoredAuthUser() {
+      if (typeof window.MyCollegioAuth !== 'undefined' && window.MyCollegioAuth.getUser) {
+        const u = window.MyCollegioAuth.getUser();
+        if (u) return u;
+      }
+      try {
+        return JSON.parse(localStorage.getItem('mc_user') || 'null');
+      } catch {
+        return null;
+      }
+    }
+    const activeUser = getStoredAuthUser();
+    const studentEmail = activeUser?.email || (activeUser?.role === 'student' ? activeUser?.phone : '') || '';
+    const studentName = activeUser?.name || 'Student';
+
+    let liveDashboardIdentity = null;
+
+    function getCookieValue(name) {
+      const m = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
+      return m ? decodeURIComponent(m[1]) : '';
+    }
+
+    function getDashAuthHeaders(withJson = false) {
+      const headers = {};
+      const tok = localStorage.getItem('mc_token');
+      if (tok) headers['Authorization'] = `Bearer ${tok}`;
+      const csrf = getCookieValue('mc_csrf');
+      if (csrf) headers['X-CSRF-Token'] = csrf;
+      if (withJson) headers['Content-Type'] = 'application/json';
+      return headers;
+    }
+
+    async function loadDashboardIdentityAndRecommendations() {
+      try {
+        const res = await fetch('/api/auth/me', {
+          credentials: 'include',
+          headers: getDashAuthHeaders()
+        });
+        if (res.status === 401) {
+          window.location.replace('/index.html?authRequired=1');
+          return;
+        }
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data.success || !data.user) return;
+
+        localStorage.setItem('mc_user', JSON.stringify(data.user));
+        liveDashboardIdentity = data.identity || null;
+
+        if (data.user.role === 'admin' || data.user.role === 'super_admin') {
+          window.location.replace('/admin-dashboard');
+          return;
+        }
+        if (data.user.role === 'senior') {
+          window.location.replace(data.user.approval_status && data.user.approval_status !== 'approved' ? '/mentor-pending.html' : '/mentor-dashboard');
+          return;
+        }
+
+        if (data.user.role === 'student' && liveDashboardIdentity) {
+          const nameEl = document.getElementById('stuIdentityName');
+          const idEl = document.getElementById('stuIdentityCode');
+          const mNameEl = document.getElementById('stuAssignedMentorName');
+          const mIdEl = document.getElementById('stuAssignedMentorId');
+          const dreamInput = document.getElementById('dashDreamCollegeInput');
+
+          if (nameEl) nameEl.textContent = liveDashboardIdentity.studentName || data.user.name || 'Student';
+          if (idEl) idEl.textContent = liveDashboardIdentity.studentId || data.user.student_id || 'Generating...';
+          if (liveDashboardIdentity.assignedMentor) {
+            if (mNameEl) mNameEl.textContent = liveDashboardIdentity.assignedMentor.name;
+            if (mIdEl) mIdEl.textContent = `Mentor ID: ${liveDashboardIdentity.assignedMentor.mentorId || 'Verified'}`;
+          } else {
+            if (mNameEl) mNameEl.innerHTML = 'Not Assigned Yet <a href="/senior-connect.html" style="font-size:0.76rem; color:#0A74DA; margin-left:6px; text-decoration:underline;">Connect</a>';
+            if (mIdEl) mIdEl.textContent = 'Mentor ID: —';
+          }
+          const dreamCol = liveDashboardIdentity.dreamCollege || data.user.target_college || '';
+          if (dreamInput && !dreamInput.value) dreamInput.value = dreamCol;
+          await loadDreamCollegeRecommendations(dreamCol);
+        }
+      } catch (err) {
+        console.warn('Could not refresh live dashboard identity:', err);
+      }
+    }
+
+    async function saveDreamCollegeFromDashboard() {
+      const input = document.getElementById('dashDreamCollegeInput');
+      const statusEl = document.getElementById('dashDreamCollegeStatus');
+      const dreamCollege = (input?.value || '').trim();
+      if (!dreamCollege || dreamCollege.length < 2) {
+        if (statusEl) { statusEl.textContent = 'Enter a valid college or university name.'; statusEl.style.color = '#DC2626'; }
+        return;
+      }
+      try {
+        const res = await fetch('/api/auth/dream-college', {
+          method: 'PUT',
+          credentials: 'include',
+          headers: getDashAuthHeaders(true),
+          body: JSON.stringify({ dreamCollege })
+        });
+        const data = await res.json();
+        if (res.ok && data.success) {
+          if (data.user) localStorage.setItem('mc_user', JSON.stringify(data.user));
+          if (statusEl) { statusEl.textContent = 'Saved! Updating personalized feed...'; statusEl.style.color = '#16A34A'; }
+          await loadDreamCollegeRecommendations(dreamCollege);
+        } else {
+          if (statusEl) { statusEl.textContent = data.error || 'Could not save Dream College.'; statusEl.style.color = '#DC2626'; }
+        }
+      } catch (err) {
+        if (statusEl) { statusEl.textContent = 'Network error updating Dream College.'; statusEl.style.color = '#DC2626'; }
+      }
+    }
+
+    async function loadDreamCollegeRecommendations(dreamCollege) {
+      const grid = document.getElementById('dreamRecGrid');
+      const badge = document.getElementById('dreamRecCollegeBadge');
+      const summaryEl = document.getElementById('dreamRecSummary');
+      if (!grid) return;
+
+      if (badge) badge.textContent = dreamCollege ? `(${dreamCollege})` : '';
+      try {
+        const q = dreamCollege ? `?college=${encodeURIComponent(dreamCollege)}` : '';
+        const res = await fetch(`/api/recommendations/dream-college${q}`, {
+          credentials: 'include',
+          headers: getDashAuthHeaders()
+        });
+        const data = await res.json();
+        if (!data.success) {
+          grid.innerHTML = '<div style="color:#64748B;">Could not load recommendations right now.</div>';
+          return;
+        }
+        if (summaryEl) summaryEl.textContent = data.summary || '';
+
+        const cards = [];
+        (data.recommendedVideos || []).slice(0, 2).forEach(v => {
+          cards.push(`
+            <div style="background:#FFF9EB; border:1px solid #FCE6A4; border-radius:12px; padding:14px; display:flex; flex-direction:column; justify-content:space-between; gap:8px;">
+              <div>
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
+                  <span style="font-size:0.72rem; font-weight:800; color:#92400E; text-transform:uppercase;">🎥 Senior Video</span>
+                  ${v.exact_dream_match ? '<span style="background:#DCFCE7; color:#166534; padding:2px 8px; border-radius:999px; font-size:0.68rem; font-weight:700;">Exact Match</span>' : '<span style="background:#F1F5F9; color:#475569; padding:2px 8px; border-radius:999px; font-size:0.68rem; font-weight:700;">Recommended</span>'}
+                </div>
+                <div style="font-weight:700; color:#082447; font-size:0.95rem;">${escapeHtml(v.title)}</div>
+                <div style="font-size:0.8rem; color:#475569; margin-top:3px;">${escapeHtml(v.college_name)} • ${escapeHtml(v.senior_name || 'Verified Senior')}</div>
+              </div>
+              <a href="/senior-videos.html?search=${encodeURIComponent(v.college_name || v.title)}" style="font-size:0.8rem; font-weight:700; color:#0A74DA; text-decoration:none;">Watch Walkthrough →</a>
+            </div>
+          `);
+        });
+
+        (data.recommendedReviews || []).slice(0, 2).forEach(r => {
+          cards.push(`
+            <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:12px; padding:14px; display:flex; flex-direction:column; justify-content:space-between; gap:8px;">
+              <div>
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
+                  <span style="font-size:0.72rem; font-weight:800; color:#1D4ED8; text-transform:uppercase;">⭐ Campus Review</span>
+                  ${r.exact_dream_match ? '<span style="background:#DCFCE7; color:#166534; padding:2px 8px; border-radius:999px; font-size:0.68rem; font-weight:700;">Exact Match</span>' : '<span style="background:#EFF6FF; color:#1D4ED8; padding:2px 8px; border-radius:999px; font-size:0.68rem; font-weight:700;">Peer Insight</span>'}
+                </div>
+                <div style="font-weight:700; color:#082447; font-size:0.95rem;">${escapeHtml(r.title)}</div>
+                <div style="font-size:0.8rem; color:#475569; margin-top:3px;">${escapeHtml(r.college_name)} • Rating ${r.rating || '4.9'}</div>
+              </div>
+              <a href="/counselling.html#tabContent-reviews" style="font-size:0.8rem; font-weight:700; color:#0A74DA; text-decoration:none;">View College Review →</a>
+            </div>
+          `);
+        });
+
+        (data.admissionGuidance || []).slice(0, 2).forEach(g => {
+          cards.push(`
+            <div style="background:#F0FDF4; border:1px solid #BBF7D0; border-radius:12px; padding:14px; display:flex; flex-direction:column; justify-content:space-between; gap:8px;">
+              <div>
+                <div style="font-size:0.72rem; font-weight:800; color:#166534; text-transform:uppercase; margin-bottom:6px;">🏛️ ${escapeHtml(g.type)}</div>
+                <div style="font-weight:700; color:#082447; font-size:0.95rem;">${escapeHtml(g.title)}</div>
+                <div style="font-size:0.8rem; color:#475569; margin-top:3px;">${escapeHtml(g.subtitle || '')}</div>
+              </div>
+              <a href="${escapeHtml(g.url || '/counselling.html')}" ${g.external ? 'target="_blank" rel="noopener noreferrer"' : ''} style="font-size:0.8rem; font-weight:700; color:#15803D; text-decoration:none;">Explore Guidance →</a>
+            </div>
+          `);
+        });
+
+        grid.innerHTML = cards.length ? cards.join('') : '<div style="color:#64748B;">Set your Dream College above to see personalized resources.</div>';
+      } catch (err) {
+        grid.innerHTML = '<div style="color:#64748B;">Unable to load personalized recommendations right now.</div>';
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      // Enforce strict student-only dashboard access
+      if (!activeUser) {
+        window.location.replace('/index.html?authRequired=1');
+        return;
+      }
+      const role = activeUser.role || 'student';
+      if (role === 'admin' || role === 'super_admin') {
+        window.location.replace('/admin-dashboard');
+        return;
+      }
+      if (role === 'senior') {
+        window.location.replace(activeUser.approval_status && activeUser.approval_status !== 'approved' ? '/mentor-pending.html' : '/mentor-dashboard');
+        return;
+      }
+
+      // Sync active student header
+      if (activeUser) {
+        document.getElementById('dashUserName').innerText = activeUser.name || 'Student Account';
+        document.getElementById('dashUserEmail').innerText = activeUser.email || activeUser.phone || 'Active Student Session';
+        document.getElementById('dashUserAvatar').src = activeUser.avatar_url || '/images/guided_boy.jpg';
+        const nameEl = document.getElementById('stuIdentityName');
+        const idEl = document.getElementById('stuIdentityCode');
+        const dreamInput = document.getElementById('dashDreamCollegeInput');
+        if (nameEl) nameEl.textContent = activeUser.name || 'Student Account';
+        if (idEl && activeUser.student_id) idEl.textContent = activeUser.student_id;
+        if (dreamInput && activeUser.target_college) dreamInput.value = activeUser.target_college;
+      }
+
+      loadDashboardIdentityAndRecommendations();
+
+      const passEmailEl = document.getElementById('dashPassEmail');
+      if (passEmailEl) {
+        passEmailEl.textContent = studentEmail || 'Student Account';
+      }
+
+      if (studentEmail || role === 'student') {
+        loadStudentData();
+      }
+    });
+
+    // Student Sub-tabs
+    function switchStudentTab(tabId, btn) {
+      document.querySelectorAll('#viewStudent .dash-tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('#viewStudent .dash-tab-content').forEach(c => c.style.display = 'none');
+
+      btn.classList.add('active');
+      const target = document.getElementById('tab' + tabId.charAt(0).toUpperCase() + tabId.slice(1));
+      if (target) target.style.display = 'block';
+    }
+
+    // ==========================================================
+    // STUDENT DATA LOADERS
+    // ==========================================================
+    async function loadStudentData() {
+      loadStudentChoiceFilling();
+      loadStudentZoomBookings();
+      loadStudentReporting();
+      loadStudentSavedHackathons();
+      loadOpportunitiesStats();
+      loadPersonalizedRecommendations();
+      loadOpportunitiesList(1);
+    }
+
+    // 1. Choice Filling Requests & Chat
+    async function loadStudentChoiceFilling() {
+      try {
+        const res = await fetch(`/api/counselling/choice-filling?email=${encodeURIComponent(studentEmail)}`);
+        const data = await res.json();
+        const container = document.getElementById('choiceRequestsContainer');
+
+        if (!data.requests || data.requests.length === 0) {
+          container.innerHTML = `
+          <div style="text-align: center; padding: 30px; color: var(--text-muted);">
+            You have not requested a personalized choice-filling order yet.
+            <div style="margin-top: 14px;">
+              <a href="/counselling.html#choiceFillingSection" class="btn btn-primary" style="font-size: 0.85rem;">Request Choice Order</a>
+            </div>
+          </div>
+        `;
+          document.getElementById('statChoiceCount').innerText = '0';
+          document.getElementById('badgeChoice').innerText = '0';
+          return;
+        }
+
+        document.getElementById('statChoiceCount').innerText = data.requests.length;
+        document.getElementById('badgeChoice').innerText = data.requests.length;
+
+        const req = data.requests[0]; // Active request
+        // Fetch full details and chat
+        const detailRes = await fetch(`/api/counselling/choice-filling/${req.id}`);
+        const detailData = await detailRes.json();
+        const messages = detailData.messages || [];
+
+        container.innerHTML = `
+        <div style="background: rgba(6,19,42,0.6); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 20px; margin-bottom: 20px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 14px;">
+            <div>
+              <span class="status-badge status-${req.status}">${req.status.toUpperCase()}</span>
+              <span style="color: var(--text-muted); font-size: 0.82rem; margin-left: 10px;">Request #${req.id} • ${req.exam} (Rank ${req.rank.toLocaleString()})</span>
+            </div>
+            <div style="font-size: 0.85rem; color: #FBBF24;">
+              Assigned Counsellor: <strong>${req.assigned_counsellor || 'Senior Guidance Team'}</strong>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; font-size: 0.88rem; color: #CBD5E1; margin-bottom: 16px; background: rgba(0,0,0,0.25); padding: 12px; border-radius: 8px;">
+            <div><strong>Category:</strong> ${req.category}</div>
+            <div><strong>Home State:</strong> ${req.home_state}</div>
+            <div><strong>Preferred Branches:</strong> ${req.preferred_branches || 'Tech Branches'}</div>
+            <div><strong>Target Cities:</strong> ${req.preferred_cities || 'Any'}</div>
+          </div>
+
+          <!-- Final Choice List Preview -->
+          <div style="margin-bottom: 20px;">
+            <h4 style="color: var(--primary); font-size: 1rem; margin-bottom: 8px;">Recommended Choice Order List</h4>
+            <div style="background: #040D1B; border: 1px solid rgba(245,158,11,0.2); border-radius: 8px; padding: 14px; font-family: monospace; font-size: 0.85rem; color: #A7F3D0; white-space: pre-wrap;">${req.final_choice_list || 'Your personalized choice order is currently being verified by campus seniors. Check back in a few hours or chat with your counsellor below.'}</div>
+          </div>
+
+          <!-- Live Chat Box with Counsellor -->
+          <h4 style="color: #082447; font-size: 1rem; margin-bottom: 8px;">Direct Chat with Counsellor</h4>
+          <div class="counselling-chat-window">
+            <div class="chat-msg-area" id="chatMsgArea">
+              ${messages.map(m => `
+                <div class="chat-bubble-row ${m.sender_role === 'student' ? 'student' : 'counsellor'}">
+                  <div style="font-size: 0.72rem; opacity: 0.8; margin-bottom: 2px;">${m.sender_name}</div>
+                  <div>${escapeHtml(m.message)}</div>
+                </div>
+              `).join('')}
+            </div>
+            <form class="chat-input-bar" onsubmit="sendCounsellorMessage(event, ${req.id})">
+              <input type="text" id="chatInputMessage" class="form-control" placeholder="Ask your counsellor about colleges, branch sequences, or cutoff safety..." required style="flex: 1;">
+              <button type="submit" class="btn btn-primary" style="padding: 0 20px;">Send</button>
+            </form>
+          </div>
+        </div>
+      `;
+
+        // Auto-scroll chat
+        const chatArea = document.getElementById('chatMsgArea');
+        if (chatArea) chatArea.scrollTop = chatArea.scrollHeight;
+
+      } catch (err) {
+        console.error('Error loading choice filling:', err);
+      }
+    }
+
+    async function sendCounsellorMessage(e, reqId) {
+      e.preventDefault();
+      const input = document.getElementById('chatInputMessage');
+      const msg = input.value.trim();
+      if (!msg) return;
+
+      try {
+        await fetch(`/api/counselling/choice-filling/${reqId}/message`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            sender_role: 'student',
+            sender_name: studentName,
+            message: msg
+          })
+        });
+        input.value = '';
+        loadStudentChoiceFilling();
+      } catch (err) {
+        console.error('Failed to send message:', err);
+      }
+    }
+
+    // 2. Zoom Consultations
+    async function loadStudentZoomBookings() {
+      try {
+        const res = await fetch(`/api/bookings/student?email=${encodeURIComponent(studentEmail)}`);
+        const data = await res.json();
+        const container = document.getElementById('studentBookingsContainer');
+
+        if (!data.bookings || data.bookings.length === 0) {
+          container.innerHTML = `
+          <div style="text-align: center; padding: 30px; color: var(--text-muted);">
+            You have no booked guidance calls right now.
+            <div style="margin-top: 14px;">
+              <a href="/senior-connect.html" class="btn btn-primary" style="font-size: 0.85rem;">Browse Verified Seniors</a>
+            </div>
+          </div>
+        `;
+          document.getElementById('statZoomCount').innerText = '0';
+          document.getElementById('badgeZoom').innerText = '0';
+          return;
+        }
+
+        document.getElementById('statZoomCount').innerText = data.bookings.length;
+        document.getElementById('badgeZoom').innerText = data.bookings.length;
+
+        container.innerHTML = data.bookings.map(b => `
+        <div class="session-item-card">
+          <img src="${b.avatar_url || '/images/mentor_hero.jpg'}" alt="${b.senior_name}" class="session-mentor-img">
+          <div>
+            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 4px;">
+              <h4 style="font-size: 1.15rem; color: #082447; margin: 0;">${b.senior_name}</h4>
+              <span class="status-badge status-${b.status}">${b.status.toUpperCase()}</span>
+            </div>
+            <div style="color: var(--primary); font-size: 0.88rem; font-weight: 600;">
+              ${b.college_name} (${b.senior_branch})
+            </div>
+            <div style="color: var(--text-secondary); font-size: 0.84rem; margin-top: 4px;">
+              📅 <strong>${b.session_date}</strong> at <strong>${b.session_time} IST</strong> (${b.duration_minutes} Mins)
+            </div>
+            <div style="color: var(--text-muted); font-size: 0.82rem; margin-top: 4px;">
+              Topic: <em>"${escapeHtml(b.topics_to_discuss)}"</em>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 8px; align-items: flex-end;">
+            ${b.status !== 'cancelled' ? `
+              <a href="${b.zoom_join_url || '#'}" target="_blank" class="zoom-link-pill">
+                📹 Join Zoom Call
+              </a>
+              <div style="font-size: 0.75rem; color: var(--text-muted);">
+                Passcode: <strong>${b.zoom_passcode || 'MC2026'}</strong>
+              </div>
+              <button onclick="cancelSession(${b.id})" style="background: transparent; border: none; color: #EF4444; font-size: 0.78rem; cursor: pointer; text-decoration: underline;">
+                Cancel / Reschedule
+              </button>
+            ` : `
+              <span style="color: #EF4444; font-size: 0.85rem;">Session Cancelled</span>
+            `}
+            <button onclick="openFeedbackModal(${b.id})" class="btn btn-secondary" style="padding: 4px 12px; font-size: 0.75rem; margin-top: 4px;">
+              ⭐ Leave Review
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      } catch (err) {
+        console.error('Error loading bookings:', err);
+      }
+    }
+
+    async function cancelSession(bookingId) {
+      if (!confirm('Are you sure you want to cancel this consultation? This will release the senior time slot.')) return;
+      try {
+        await fetch(`/api/bookings/${bookingId}/status`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: 'cancelled' })
+        });
+        loadStudentZoomBookings();
+      } catch (err) {
+        alert('Failed to cancel session: ' + err.message);
+      }
+    }
+
+    // 3. Physical Reporting
+    async function loadStudentReporting() {
+      try {
+        const res = await fetch(`/api/counselling/reporting-assistance?email=${encodeURIComponent(studentEmail)}`);
+        const data = await res.json();
+        const container = document.getElementById('reportingRequestsContainer');
+
+        if (!data.requests || data.requests.length === 0) {
+          container.innerHTML = `
+          <div style="text-align: center; padding: 24px; color: var(--text-muted);">
+            No campus reporting escort requested yet.
+          </div>
+        `;
+          document.getElementById('statReportingCount').innerText = '0';
+          document.getElementById('badgeReport').innerText = '0';
+          return;
+        }
+
+        document.getElementById('statReportingCount').innerText = data.requests.length;
+        document.getElementById('badgeReport').innerText = data.requests.length;
+
+        container.innerHTML = data.requests.map(r => `
+        <div style="background: rgba(6,19,42,0.6); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 20px; margin-bottom: 16px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 12px;">
+            <div>
+              <span class="status-badge status-${r.status}">${r.status.toUpperCase()}</span>
+              <span style="color: #082447; font-weight: 700; font-size: 1.1rem; margin-left: 10px;">${r.allotted_college}</span>
+            </div>
+            <div style="color: var(--primary); font-weight: 600; font-size: 0.9rem;">
+              Reporting Date: ${r.expected_reporting_date}
+            </div>
+          </div>
+          <div style="font-size: 0.88rem; color: #CBD5E1; margin-bottom: 12px;">
+            Branch: <strong>${r.allotted_branch}</strong> &bull; Round: <strong>${r.counselling_round}</strong>
+          </div>
+          <div style="background: rgba(245,158,11,0.08); border: 1px dashed rgba(245,158,11,0.3); border-radius: 8px; padding: 12px; font-size: 0.85rem; color: #FDE68A;">
+            🤝 Assigned Senior Guide: <strong>${r.assigned_senior_name || 'Senior Coordinator'}</strong> (Phone: <strong>${r.assigned_senior_phone || '+91 98765 43210'}</strong>)
+            <div style="margin-top: 4px; color: #CBD5E1;">${r.notes || 'Your guide will meet you outside the Academic Verification Hall at 9:30 AM.'}</div>
+          </div>
+        </div>
+      `).join('');
+
+      } catch (err) {
+        console.error('Error loading reporting:', err);
+      }
+    }
+
+    // 4. Saved Hackathons
+    async function loadStudentSavedHackathons() {
+      try {
+        const res = await fetch(`/api/hackathons/saved?email=${encodeURIComponent(studentEmail)}`);
+        const data = await res.json();
+        const container = document.getElementById('savedHackathonsContainer');
+
+        if (!data.saved || data.saved.length === 0) {
+          container.innerHTML = `
+          <div style="text-align: center; padding: 24px; color: var(--text-muted);">
+            No competitions saved yet.
+            <div style="margin-top: 10px;">
+              <a href="/hackathons.html" class="btn btn-secondary" style="font-size: 0.85rem;">Browse Open Hackathons</a>
+            </div>
+          </div>
+        `;
+          document.getElementById('statSavedHackCount').innerText = '0';
+          document.getElementById('badgeHack').innerText = '0';
+          return;
+        }
+
+        document.getElementById('statSavedHackCount').innerText = data.saved.length;
+        document.getElementById('badgeHack').innerText = data.saved.length;
+
+        container.innerHTML = data.saved.map(h => `
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; background: rgba(6,19,42,0.6); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 18px; margin-bottom: 12px;">
+          <div>
+            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 4px;">
+              <h4 style="color: #082447; font-size: 1.1rem; margin: 0;">${h.title}</h4>
+              <span class="status-badge status-confirmed">${h.status}</span>
+            </div>
+            <div style="color: #60A5FA; font-size: 0.85rem; font-weight: 600;">
+              ${h.organizer} &bull; Domain: ${h.domain} &bull; Mode: ${h.mode}
+            </div>
+            <div style="color: var(--text-muted); font-size: 0.82rem; margin-top: 4px;">
+              Registration Deadline: <strong>${h.registration_deadline}</strong> &bull; Prize: ${h.prize_money}
+            </div>
+          </div>
+          <div>
+            <a href="${h.registration_url}" target="_blank" class="btn btn-primary" style="padding: 8px 18px; font-size: 0.85rem;">
+              Apply on Portal ↗
+            </a>
+          </div>
+        </div>
+      `).join('');
+
+      } catch (err) {
+        console.error('Error loading saved hackathons:', err);
+      }
+    }
+
+    // ==========================================================
+    // SENIOR MENTOR DATA LOADERS
+    // ==========================================================
+    // FEEDBACK MODAL LOGIC
+    // ==========================================================
+    function openFeedbackModal(bookingId) {
+      document.getElementById('feedbackBookingId').value = bookingId;
+      document.getElementById('feedbackModal').style.display = 'flex';
+    }
+    function closeFeedbackModal() {
+      document.getElementById('feedbackModal').style.display = 'none';
+    }
+    async function submitFeedback(e) {
+      e.preventDefault();
+      const bId = document.getElementById('feedbackBookingId').value;
+      const rating = document.getElementById('feedbackRating').value;
+      const text = document.getElementById('feedbackText').value;
+
+      try {
+        const res = await fetch(`/api/bookings/${bId}/feedback`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            rating: parseInt(rating),
+            feedback_text: text,
+            student_name: studentName
+          })
+        });
+        const data = await res.json();
+        if (data.success) {
+          alert('Thank you! Your feedback has been recorded.');
+          closeFeedbackModal();
+          loadStudentZoomBookings();
+        }
+      } catch (err) {
+        alert('Failed to submit feedback: ' + err.message);
+      }
+    }
+
+    // ==========================================================
+    // OPPORTUNITY DISCOVERY JAVASCRIPT LOGIC
+    // ==========================================================
+    let currentOppPage = 1;
+    let totalOppPages = 1;
+    let oppSearchTimeout = null;
+    let currentSelectedOpp = null;
+
+    async function loadOpportunitiesStats() {
+      try {
+        const res = await fetch('/api/opportunities/stats');
+        const data = await res.json();
+        if (data.success && data.stats) {
+          const s = data.stats;
+          const elTotal = document.getElementById('oppStatTotal');
+          const elHacks = document.getElementById('oppStatHackathons');
+          const elComps = document.getElementById('oppStatCompetitions');
+          const elClosing = document.getElementById('oppStatClosingSoon');
+          const elOnline = document.getElementById('oppStatOnline');
+          const elFree = document.getElementById('oppStatFree');
+          const elBadge = document.getElementById('badgeOpportunities');
+          const elPlatforms = document.getElementById('oppPlatformsList');
+          const elLastSync = document.getElementById('oppLastSyncTime');
+
+          const totalVal = s.totalOpportunities ?? s.total_opportunities ?? 0;
+          if (elTotal) elTotal.textContent = totalVal;
+          if (elHacks) elHacks.textContent = s.totalHackathons ?? s.hackathons ?? 0;
+          if (elComps) elComps.textContent = s.totalCompetitions ?? s.competitions ?? 0;
+          if (elClosing) elClosing.textContent = s.closingSoon ?? s.closing_soon ?? 0;
+          if (elOnline) elOnline.textContent = s.onlineOpportunities ?? s.online ?? 0;
+          if (elFree) elFree.textContent = s.freeOpportunities ?? s.free ?? 0;
+          if (elBadge) elBadge.textContent = totalVal;
+
+          if (elPlatforms && s.platforms) {
+            const platList = Array.isArray(s.platforms)
+              ? s.platforms
+              : Object.entries(s.platforms).map(([platform, count]) => ({ source_platform: platform, count }));
+            elPlatforms.innerHTML = platList.map(p => `
+              <span style="display: inline-flex; align-items: center; gap: 6px; background: rgba(244,194,122,0.12); border: 1px solid rgba(244,194,122,0.3); border-radius: 9999px; padding: 4px 12px; font-size: 0.78rem; color: var(--primary);">
+                <strong>${escapeHtml(p.source_platform)}</strong>: ${p.count}
+              </span>
+            `).join('');
+          }
+
+          const syncTime = s.latestSyncTime || s.last_synced_at;
+          if (elLastSync && syncTime) {
+            elLastSync.textContent = new Date(syncTime).toLocaleString();
+          } else if (elLastSync) {
+            elLastSync.textContent = 'Automated (every 6h)';
+          }
+        }
+      } catch (err) {
+        console.error('Failed to load opportunities stats:', err);
+      }
+    }
+
+    async function loadPersonalizedRecommendations() {
+      const container = document.getElementById('oppRecommendedGrid');
+      if (!container) return;
+
+      try {
+        const res = await fetch('/api/opportunities/recommended?limit=4');
+        const data = await res.json();
+        const recs = data.recommended || data.recommendations || [];
+
+        if (data.success && recs.length > 0) {
+          container.innerHTML = recs.map(opp => renderRecommendationCard(opp)).join('');
+        } else {
+          container.innerHTML = `
+            <div style="grid-column: 1 / -1; text-align: center; padding: 24px; color: var(--text-muted); font-size: 0.9rem;">
+              No personalized recommendations at this moment. Explore all opportunities below!
+            </div>
+          `;
+        }
+      } catch (err) {
+        console.error('Failed to load recommendations:', err);
+        container.innerHTML = `
+          <div style="grid-column: 1 / -1; text-align: center; padding: 20px; color: var(--text-muted); font-size: 0.88rem;">
+            Explore the latest opportunities below.
+          </div>
+        `;
+      }
+    }
+
+    function renderRecommendationCard(opp) {
+      const matchReason = opp.matchReason || 'Matches your active tech stack and academic interest';
+      const modeBadge = opp.mode === 'online' ? '🌐 Online' : (opp.mode === 'offline' ? `📍 ${opp.city || 'In-Person'}` : '🔀 Hybrid');
+      const typeBadge = opp.opportunityType === 'hackathon' ? '⚡ Hackathon' : '🏆 Competition';
+      const deadlineText = opp.registrationDeadline ? new Date(opp.registrationDeadline).toLocaleDateString() : 'Rolling/Open';
+      const prizeText = opp.prizeDetails ? escapeHtml(opp.prizeDetails) : 'Certificates & Recognition';
+
+      return `
+        <div style="background: rgba(10, 31, 68, 0.7); border: 1px solid rgba(244,194,122,0.3); border-radius: var(--radius-md); padding: 18px; display: flex; flex-direction: column; justify-content: space-between; transition: transform 0.2s, border-color 0.2s;" onmouseenter="this.style.borderColor='var(--primary)'; this.style.transform='translateY(-2px)';" onmouseleave="this.style.borderColor='rgba(244,194,122,0.3)'; this.style.transform='none';">
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px;">
+              <span style="background: rgba(244,194,122,0.2); color: var(--primary); font-size: 0.72rem; font-weight: 700; padding: 3px 8px; border-radius: 9999px; text-transform: uppercase;">
+                ${escapeHtml(opp.sourcePlatform)}
+              </span>
+              <span style="font-size: 0.75rem; color: #10B981; font-weight: 600; display: inline-flex; align-items: center; gap: 4px;">
+                ★ ${escapeHtml(matchReason)}
+              </span>
+            </div>
+            <h4 style="color: #082447; font-size: 1.05rem; margin: 0 0 6px 0; font-family: var(--font-heading); line-height: 1.3;">
+              ${escapeHtml(opp.title)}
+            </h4>
+            <p style="color: var(--primary); font-size: 0.82rem; margin: 0 0 10px 0; font-weight: 600;">
+              ${escapeHtml(opp.organiser || 'Academic Partner')}
+            </p>
+            <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; font-size: 0.76rem; color: #CBD5E1;">
+              <span style="background: rgba(255,255,255,0.06); padding: 2px 8px; border-radius: 4px;">${typeBadge}</span>
+              <span style="background: rgba(255,255,255,0.06); padding: 2px 8px; border-radius: 4px;">${modeBadge}</span>
+              <span style="background: rgba(255,255,255,0.06); padding: 2px 8px; border-radius: 4px;">🎁 ${prizeText}</span>
+            </div>
+          </div>
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 0.78rem; color: var(--text-secondary);">
+              <span>⏳ Deadline: <strong>${deadlineText}</strong></span>
+              <span style="color: #10B981; font-weight: 600;">${opp.participationFee === 'free' ? 'FREE' : 'Paid'}</span>
+            </div>
+            <div style="display: flex; gap: 8px;">
+              <button onclick="openOpportunityModal('${opp.id}')" class="btn btn-secondary" style="flex: 1; padding: 6px 12px; font-size: 0.78rem;">
+                View Details
+              </button>
+              <a href="${escapeHtml(opp.originalRegistrationUrl || '#')}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="flex: 1; padding: 6px 12px; font-size: 0.78rem; text-align: center; text-decoration: none;">
+                Apply ↗
+              </a>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    async function loadOpportunitiesList(page = 1) {
+      currentOppPage = page;
+      const grid = document.getElementById('opportunitiesGrid');
+      if (!grid) return;
+
+      grid.innerHTML = `
+        <div style="grid-column: 1 / -1; text-align: center; padding: 40px; color: var(--text-muted);">
+          <div style="display: inline-block; width: 32px; height: 32px; border: 3px solid rgba(244,194,122,0.2); border-top-color: var(--primary); border-radius: 50%; animation: spin 0.8s linear infinite; margin-bottom: 12px;"></div>
+          <div>Fetching verified opportunities across Unstop, Devfolio & partner platforms...</div>
+        </div>
+      `;
+
+      const search = document.getElementById('oppSearchInput')?.value.trim() || '';
+      const type = document.getElementById('oppFilterType')?.value || '';
+      const mode = document.getElementById('oppFilterMode')?.value || '';
+      const source = document.getElementById('oppFilterSource')?.value || '';
+      const fee = document.getElementById('oppFilterFee')?.value || '';
+      const status = document.getElementById('oppFilterStatus')?.value || '';
+      const sortBy = document.getElementById('oppSortBy')?.value || 'deadline_asc';
+
+      const params = new URLSearchParams({
+        page: currentOppPage,
+        limit: 12,
+        sortBy: sortBy
+      });
+      if (search) params.append('search', search);
+      if (type) params.append('opportunityType', type);
+      if (mode) params.append('mode', mode);
+      if (source) params.append('sourcePlatform', source);
+      if (fee) params.append('participationFee', fee);
+      if (status) params.append('registrationStatus', status);
+
+      try {
+        const res = await fetch(`/api/opportunities?${params.toString()}`);
+        const data = await res.json();
+
+        if (data.success && data.opportunities && data.opportunities.length > 0) {
+          grid.innerHTML = data.opportunities.map(opp => renderOpportunityCard(opp)).join('');
+          totalOppPages = data.page_count || data.totalPages || data.pagination?.totalPages || 1;
+          updateOppPagination({
+            page: data.page || currentOppPage,
+            totalPages: totalOppPages,
+            total: data.total ?? data.count ?? data.opportunities.length
+          });
+        } else {
+          grid.innerHTML = `
+            <div style="grid-column: 1 / -1; text-align: center; padding: 50px 20px; color: var(--text-muted);">
+              <div style="font-size: 2.2rem; margin-bottom: 10px;">🔍</div>
+              <h4 style="color: #082447; margin-bottom: 6px;">No opportunities matched your criteria</h4>
+              <p style="font-size: 0.88rem; color: var(--text-secondary); max-width: 460px; margin: 0 auto 16px;">
+                Try clearing filters or search keywords, or trigger a live data refresh from partner platforms.
+              </p>
+              <button onclick="clearOppFilters()" class="btn btn-secondary" style="padding: 6px 16px; font-size: 0.82rem;">
+                Reset Filters
+              </button>
+            </div>
+          `;
+          updateOppPagination({ page: 1, totalPages: 1, total: 0 });
+        }
+      } catch (err) {
+        console.error('Failed to load opportunities:', err);
+        grid.innerHTML = `
+          <div style="grid-column: 1 / -1; text-align: center; padding: 40px; color: #EF4444;">
+            Failed to load opportunities. Please try again.
+          </div>
+        `;
+      }
+    }
+
+    function renderOpportunityCard(opp) {
+      const modeBadge = opp.mode === 'online' ? '🌐 Online' : (opp.mode === 'offline' ? `📍 ${escapeHtml(opp.city || 'In-Person')}` : '🔀 Hybrid');
+      const typeBadge = opp.opportunityType === 'hackathon' ? '⚡ Hackathon' : (opp.opportunityType === 'competition' ? '🏆 Competition' : '🎯 Challenge');
+      const deadlineText = opp.registrationDeadline ? new Date(opp.registrationDeadline).toLocaleDateString() : 'Open / Rolling';
+      const prizeText = opp.prizeDetails ? escapeHtml(opp.prizeDetails) : 'Exciting Prizes & Certificates';
+      const skillsList = Array.isArray(opp.skills) ? opp.skills.slice(0, 3) : [];
+
+      return `
+        <div class="dash-grid-card" style="margin-bottom: 0; padding: 20px; display: flex; flex-direction: column; justify-content: space-between; border-color: rgba(244,194,122,0.2); transition: transform 0.2s, box-shadow 0.2s;" onmouseenter="this.style.transform='translateY(-3px)'; this.style.boxShadow='0 12px 24px rgba(0,0,0,0.3)';" onmouseleave="this.style.transform='none'; this.style.boxShadow='none';">
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+              <span style="background: rgba(244,194,122,0.15); color: var(--primary); font-size: 0.72rem; font-weight: 700; padding: 3px 10px; border-radius: 9999px; text-transform: uppercase; border: 1px solid rgba(244,194,122,0.3);">
+                ${escapeHtml(opp.sourcePlatform)}
+              </span>
+              <span style="font-size: 0.75rem; color: ${opp.registrationStatus === 'open' ? '#10B981' : '#F59E0B'}; font-weight: 600; text-transform: uppercase;">
+                ● ${escapeHtml(opp.registrationStatus || 'open')}
+              </span>
+            </div>
+
+            <h4 style="color: #082447; font-size: 1.15rem; margin: 0 0 6px 0; font-family: var(--font-heading); line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+              ${escapeHtml(opp.title)}
+            </h4>
+
+            <div style="color: var(--primary); font-size: 0.85rem; font-weight: 600; margin-bottom: 10px;">
+              ${escapeHtml(opp.organiser || 'Academic Partner')}
+            </div>
+
+            <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 14px; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+              ${escapeHtml(opp.description || 'Join this competitive event to showcase your technical skills and collaborate.')}
+            </p>
+
+            <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; font-size: 0.76rem; color: #CBD5E1;">
+              <span style="background: rgba(255,255,255,0.06); padding: 3px 8px; border-radius: 4px;">${typeBadge}</span>
+              <span style="background: rgba(255,255,255,0.06); padding: 3px 8px; border-radius: 4px;">${modeBadge}</span>
+              <span style="background: rgba(255,255,255,0.06); padding: 3px 8px; border-radius: 4px;">👥 Team: ${escapeHtml(opp.teamSize || '1-4')}</span>
+            </div>
+
+            ${skillsList.length > 0 ? `
+              <div style="display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 14px;">
+                ${skillsList.map(s => `<span style="background: rgba(96,165,250,0.15); color: #93C5FD; font-size: 0.72rem; padding: 2px 7px; border-radius: 4px;">#${escapeHtml(s)}</span>`).join('')}
+              </div>
+            ` : ''}
+          </div>
+
+          <div>
+            <div style="background: rgba(6,19,42,0.5); border-radius: var(--radius-sm); padding: 10px 12px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem;">
+              <div>
+                <div style="color: var(--text-muted); font-size: 0.72rem;">PRIZE POOL</div>
+                <div style="color: var(--primary); font-weight: 700;">${prizeText}</div>
+              </div>
+              <div style="text-align: right;">
+                <div style="color: var(--text-muted); font-size: 0.72rem;">DEADLINE</div>
+                <div style="color: #CBD5E1; font-weight: 600;">${deadlineText}</div>
+              </div>
+            </div>
+
+            <div style="display: flex; gap: 8px;">
+              <button onclick="openOpportunityModal('${opp.id}')" class="btn btn-secondary" style="flex: 1; padding: 8px 12px; font-size: 0.82rem;">
+                Details
+              </button>
+              <button onclick="saveOpportunity('${opp.id}')" class="btn btn-secondary" style="padding: 8px 12px; font-size: 0.82rem;" title="Save Opportunity">
+                🔖
+              </button>
+              <a href="${escapeHtml(opp.originalRegistrationUrl || '#')}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="flex: 1.2; padding: 8px 12px; font-size: 0.82rem; text-align: center; text-decoration: none;">
+                Register ↗
+              </a>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateOppPagination(pagination) {
+      const info = document.getElementById('oppPaginationInfo');
+      const btnPrev = document.getElementById('oppBtnPrev');
+      const btnNext = document.getElementById('oppBtnNext');
+
+      if (info) {
+        info.textContent = `Page ${pagination.page || 1} of ${pagination.totalPages || 1} (${pagination.total || 0} opportunities)`;
+      }
+      if (btnPrev) {
+        btnPrev.disabled = (pagination.page || 1) <= 1;
+        btnPrev.style.opacity = btnPrev.disabled ? '0.5' : '1';
+        btnPrev.style.cursor = btnPrev.disabled ? 'not-allowed' : 'pointer';
+      }
+      if (btnNext) {
+        btnNext.disabled = (pagination.page || 1) >= (pagination.totalPages || 1);
+        btnNext.style.opacity = btnNext.disabled ? '0.5' : '1';
+        btnNext.style.cursor = btnNext.disabled ? 'not-allowed' : 'pointer';
+      }
+    }
+
+    function changeOppPage(delta) {
+      const newPage = currentOppPage + delta;
+      if (newPage >= 1 && newPage <= totalOppPages) {
+        loadOpportunitiesList(newPage);
+      }
+    }
+
+    function debounceOppSearch() {
+      clearTimeout(oppSearchTimeout);
+      oppSearchTimeout = setTimeout(() => {
+        loadOpportunitiesList(1);
+      }, 350);
+    }
+
+    function clearOppFilters() {
+      const search = document.getElementById('oppSearchInput');
+      const type = document.getElementById('oppFilterType');
+      const mode = document.getElementById('oppFilterMode');
+      const source = document.getElementById('oppFilterSource');
+      const fee = document.getElementById('oppFilterFee');
+      const status = document.getElementById('oppFilterStatus');
+      const sortBy = document.getElementById('oppSortBy');
+
+      if (search) search.value = '';
+      if (type) type.value = '';
+      if (mode) mode.value = '';
+      if (source) source.value = '';
+      if (fee) fee.value = '';
+      if (status) status.value = '';
+      if (sortBy) sortBy.value = 'deadline_asc';
+
+      loadOpportunitiesList(1);
+    }
+
+    async function openOpportunityModal(id) {
+      const modal = document.getElementById('modalOpportunityDetails');
+      if (!modal) return;
+      modal.style.display = 'flex';
+
+      document.getElementById('modalOppTitle').textContent = 'Loading opportunity details...';
+      document.getElementById('modalOppOrganiser').textContent = '';
+      document.getElementById('modalOppDescription').textContent = '';
+
+      try {
+        const res = await fetch(`/api/opportunities/${id}`);
+        const data = await res.json();
+        if (data.success && data.opportunity) {
+          const opp = data.opportunity;
+          currentSelectedOpp = opp;
+
+          document.getElementById('modalOppTitle').textContent = opp.title;
+          document.getElementById('modalOppOrganiser').innerHTML = `${escapeHtml(opp.organiser || 'Official Organizer')} &bull; <span style="color: var(--primary); text-transform: uppercase;">${escapeHtml(opp.sourcePlatform)}</span>`;
+          document.getElementById('modalOppDescription').textContent = opp.description || 'No extended description provided.';
+          
+          const deadlineStr = opp.registrationDeadline ? new Date(opp.registrationDeadline).toLocaleString() : 'Open / Rolling';
+          document.getElementById('modalOppDeadline').textContent = deadlineStr;
+
+          let datesStr = 'Check official portal';
+          if (opp.eventStartDate) {
+            datesStr = new Date(opp.eventStartDate).toLocaleDateString();
+            if (opp.eventEndDate) datesStr += ` - ${new Date(opp.eventEndDate).toLocaleDateString()}`;
+          }
+          document.getElementById('modalOppDates').textContent = datesStr;
+
+          document.getElementById('modalOppMode').textContent = `${(opp.mode || 'online').toUpperCase()}${opp.city ? ' (' + opp.city + ')' : ''}`;
+          document.getElementById('modalOppPrizes').textContent = opp.prizeDetails || 'Certificates & Recognition';
+          document.getElementById('modalOppEligibility').textContent = opp.eligibility || 'College Students & Early Developers';
+          document.getElementById('modalOppTeam').textContent = opp.teamSize || '1-4 Members';
+
+          const skillsEl = document.getElementById('modalOppSkills');
+          if (skillsEl) {
+            if (Array.isArray(opp.skills) && opp.skills.length > 0) {
+              skillsEl.innerHTML = opp.skills.map(s => `<span style="background: rgba(244,194,122,0.15); color: var(--primary); font-size: 0.78rem; padding: 3px 8px; border-radius: 4px;">#${escapeHtml(s)}</span>`).join('');
+            } else {
+              skillsEl.innerHTML = '<span style="color: var(--text-muted); font-size: 0.82rem;">General Engineering / Hackathon</span>';
+            }
+          }
+
+          const attrEl = document.getElementById('modalOppAttribution');
+          if (attrEl) {
+            attrEl.textContent = `Discovered via ${opp.sourcePlatform.toUpperCase()} • Synced by myCollegio Multi-Platform Engine`;
+          }
+
+          const regBtn = document.getElementById('modalOppRegisterBtn');
+          if (regBtn) {
+            regBtn.href = opp.originalRegistrationUrl || '#';
+          }
+        }
+      } catch (err) {
+        console.error('Failed to load opportunity detail modal:', err);
+      }
+    }
+
+    function closeOpportunityModal() {
+      const modal = document.getElementById('modalOpportunityDetails');
+      if (modal) modal.style.display = 'none';
+      currentSelectedOpp = null;
+    }
+
+    async function saveOpportunity(id) {
+      try {
+        const res = await fetch(`/api/opportunities/${id}/save`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: studentEmail || 'student@mycollegio.in' })
+        });
+        const data = await res.json();
+        if (data.success) {
+          alert('Opportunity bookmarked to your dashboard vault! 🔖');
+          loadStudentSavedHackathons();
+        } else {
+          alert(data.message || 'Already saved or unable to bookmark.');
+        }
+      } catch (err) {
+        alert('Error saving opportunity: ' + err.message);
+      }
+    }
+
+    async function saveOpportunityFromModal() {
+      if (currentSelectedOpp) {
+        await saveOpportunity(currentSelectedOpp.id);
+      }
+    }
+
+    async function refreshOpportunitiesData(btn) {
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '🔄 Syncing...';
+      }
+      try {
+        const res = await fetch('/api/opportunities/refresh', { method: 'POST' });
+        const data = await res.json();
+        if (data.success) {
+          alert('Opportunity feed synchronized with the latest verified listings.');
+          loadOpportunitiesStats();
+          loadPersonalizedRecommendations();
+          loadOpportunitiesList(1);
+        } else {
+          alert(data.message || 'Sync encountered an error.');
+        }
+      } catch (err) {
+        alert('Failed to refresh opportunities: ' + err.message);
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = '🔄 Refresh Data';
+        }
+      }
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+  </script>
+  <script src="/js/platform.js"></script>
+</body>
+
+</html>

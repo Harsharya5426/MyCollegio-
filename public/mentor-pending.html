@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <script>
+    (function(){
+      var isAuth = sessionStorage.getItem('mc_session_authenticated') === 'true' && localStorage.getItem('mc_token');
+      if (!isAuth) {
+        window.location.replace('/index.html');
+      }
+    })();
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mentor Approval Status | MyCollegio</title>
+  <link rel="icon" type="image/png" href="/images/logo.png">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body style="background: #F9F8F3; color: #082447; min-height: 100vh; display:flex; align-items:center; justify-content:center; padding: 24px;">
+  <main style="max-width: 540px; width: 100%; background: #FFFDF5; border: 2px solid #FCE6A4; border-radius: 24px; padding: 36px 28px; text-align: center; box-shadow: 0 20px 50px rgba(8, 36, 71, 0.12);">
+    <div style="font-size: 3.4rem; margin-bottom: 12px;">⏳</div>
+    <h1 style="font-family: var(--font-heading); font-size: 1.7rem; color: #082447; margin-bottom: 8px;" id="pendingTitle">Mentor Account Awaiting Approval</h1>
+    <p style="font-size: 0.95rem; color: #334155; line-height: 1.6; margin-bottom: 20px;" id="pendingDesc">
+      Thank you for registering as a MyCollegio Mentor. An authorized platform administrator is reviewing your institutional credentials and qualification details before granting mentor dashboard privileges.
+    </p>
+    <div style="background: #FEF3C7; border: 1px solid #FDE68A; border-radius: 12px; padding: 12px 16px; margin-bottom: 22px; font-size: 0.85rem; color: #92400E; font-weight: 600;" id="pendingStatusPill">
+      Status: Pending Administrator Review
+    </div>
+    <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+      <button type="button" onclick="recheckStatus()" class="btn btn-primary">Refresh Approval Status</button>
+      <button type="button" onclick="window.MyCollegioAuth ? window.MyCollegioAuth.logout() : window.location.replace('/index.html')" class="btn btn-secondary">Sign Out</button>
+    </div>
+  </main>
+  <footer style="padding: 18px 20px; text-align: center;">
+    <div class="footer-dev-credit">Developed by TechnoCat Arya</div>
+  </footer>
+  <script src="/js/platform.js"></script>
+  <script>
+    async function recheckStatus() {
+      try {
+        const res = await window.MyCollegioAuth.authFetch('/api/auth/me');
+        const data = await res.json();
+        if (data.success && data.user) {
+          localStorage.setItem('mc_user', JSON.stringify(data.user));
+          if (data.user.role === 'senior' && data.user.approval_status === 'approved') {
+            window.location.replace('/dashboard.html#mentor');
+          } else if (data.user.approval_status === 'rejected') {
+            document.getElementById('pendingTitle').textContent = 'Mentor Application Not Approved';
+            document.getElementById('pendingStatusPill').textContent = 'Status: Rejected';
+          }
+        }
+      } catch (_) {}
+    }
+    document.addEventListener('DOMContentLoaded', recheckStatus);
+  </script>
+</body>
+</html>
