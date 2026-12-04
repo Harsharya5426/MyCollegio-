@@ -71,15 +71,33 @@ module.exports = {
 module.exports.validateEnv = function validateEnv() {
     const warnings = [];
     const nodeEnv = module.exports.nodeEnv;
-    if (module.exports.appSecret === 'mycollegio-dev-secret-do-not-use-in-prod') {
-        if (nodeEnv === 'production') {
-            throw new Error('FATAL: APP_SECRET must be set to a cryptographically strong secret in production.');
+    const isProd = nodeEnv === 'production';
+
+    if (module.exports.appSecret === 'mycollegio-dev-secret-do-not-use-in-prod' || String(module.exports.appSecret).length < 32) {
+        if (isProd) {
+            throw new Error('FATAL: APP_SECRET/SESSION_SECRET must be set to a cryptographically strong secret (>= 32 chars) in production.');
         }
-        warnings.push('APP_SECRET is using the fallback dev secret.');
+        warnings.push('APP_SECRET is using the fallback dev secret or is shorter than 32 chars.');
     }
-    if (nodeEnv === 'production' && module.exports.corsOrigins.length === 0) {
-        warnings.push('CORS_ORIGINS is empty; cross-origin browser requests will follow strict default policy.');
+
+    if (isProd && module.exports.corsOrigins.length === 0) {
+        throw new Error('FATAL: ALLOWED_ORIGINS or CORS_ORIGINS must be configured in production.');
     }
+
+    if (isProd) {
+        if (module.exports.payment.provider === 'mock' && process.env.ALLOW_MOCK_PAYMENT_IN_PROD !== 'true') {
+            throw new Error('FATAL: PAYMENT_PROVIDER=mock is not allowed in production without ALLOW_MOCK_PAYMENT_IN_PROD=true.');
+        }
+        if (module.exports.payment.provider !== 'mock') {
+            if (!module.exports.payment.keyId || !module.exports.payment.keySecret) {
+                throw new Error('FATAL: PAYMENT_KEY_ID and PAYMENT_KEY_SECRET must be configured for live payments in production.');
+            }
+            if (module.exports.payment.webhookSecret === 'dev-webhook-secret') {
+                throw new Error('FATAL: PAYMENT_WEBHOOK_SECRET must not use the dev fallback in production.');
+            }
+        }
+    }
+
     if (!module.exports.ai.geminiApiKey) {
         warnings.push('GEMINI_API_KEY not configured; AI Assistant uses local database-grounded synthesizer.');
     }

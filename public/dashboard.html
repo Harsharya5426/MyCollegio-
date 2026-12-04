@@ -4,7 +4,7 @@
 <head>
   <script>
     (function(){
-      var isAuth = sessionStorage.getItem('mc_session_authenticated') === 'true' && localStorage.getItem('mc_token');
+      var isAuth = sessionStorage.getItem('mc_session_authenticated') === 'true' && localStorage.getItem('mc_user');
       if (!isAuth) {
         sessionStorage.setItem('mc_redirect_after_login', window.location.pathname + window.location.search);
         window.location.replace('/index.html');
@@ -1129,8 +1129,6 @@
 
     function getDashAuthHeaders(withJson = false) {
       const headers = {};
-      const tok = localStorage.getItem('mc_token');
-      if (tok) headers['Authorization'] = `Bearer ${tok}`;
       const csrf = getCookieValue('mc_csrf');
       if (csrf) headers['X-CSRF-Token'] = csrf;
       if (withJson) headers['Content-Type'] = 'application/json';

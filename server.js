@@ -109,7 +109,8 @@ function createApp() {
     // Modular PRD API Routes
     app.use('/api/auth', authRoutes);
     app.use('/api/ai', aiRoutes);
-    app.post('/api/chat', aiRoutes.aiRateLimit, aiRoutes.handleChatPost);
+    const { requireAuth } = require('./src/middleware/auth');
+    app.post('/api/chat', requireAuth, aiRoutes.aiRateLimit, aiRoutes.handleChatPost);
     app.use('/api/documents', documentsRoutes);
     app.use('/api', paymentsRoutes);
     app.use('/api/notifications', notificationsRoutes);

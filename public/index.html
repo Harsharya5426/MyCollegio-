@@ -1818,7 +1818,7 @@
 
     function saveAuthAndRedirect(data) {
       sessionStorage.setItem('mc_session_authenticated', 'true');
-      if (data.token) localStorage.setItem('mc_token', data.token);
+      localStorage.removeItem('mc_token');
       if (data.user) localStorage.setItem('mc_user', JSON.stringify(data.user));
 
       const role = data.user?.role || currentSelectedRole;

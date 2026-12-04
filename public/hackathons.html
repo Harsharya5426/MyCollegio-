@@ -3,7 +3,7 @@
 <head>
   <script>
     (function(){
-      var isAuth = sessionStorage.getItem('mc_session_authenticated') === 'true' && localStorage.getItem('mc_token');
+      var isAuth = sessionStorage.getItem('mc_session_authenticated') === 'true' && localStorage.getItem('mc_user');
       if (!isAuth) {
         sessionStorage.setItem('mc_redirect_after_login', window.location.pathname + window.location.search);
         window.location.replace('/index.html');
@@ -524,10 +524,7 @@
     .replace(/'/g, '&#39;');
 
   const getActiveEmail = () => (window.MyCollegioAuth ? (window.MyCollegioAuth.getUser()?.email || '') : '');
-  const getAuthHeader = () => {
-    const t = window.MyCollegioAuth?.getToken?.() || localStorage.getItem('mc_token') || '';
-    return t ? { 'Authorization': 'Bearer ' + t } : {};
-  };
+  const getAuthHeader = () => ({});
 
   document.addEventListener('DOMContentLoaded', () => {
     const nextMonth = new Date();
@@ -881,8 +878,10 @@
     btn.style.pointerEvents = 'none';
 
     try {
-      const res = await fetch('/api/ai/hackathon', {
+      const authFetch = window.MyCollegioAuth?.authFetch?.bind(window.MyCollegioAuth) || fetch;
+      const res = await authFetch('/api/ai/hackathon', {
         method: 'POST',
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ prompt })
       });

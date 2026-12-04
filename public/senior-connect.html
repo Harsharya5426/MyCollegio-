@@ -3,7 +3,7 @@
 <head>
   <script>
     (function(){
-      var isAuth = sessionStorage.getItem('mc_session_authenticated') === 'true' && localStorage.getItem('mc_token');
+      var isAuth = sessionStorage.getItem('mc_session_authenticated') === 'true' && localStorage.getItem('mc_user');
       if (!isAuth) {
         sessionStorage.setItem('mc_redirect_after_login', window.location.pathname + window.location.search);
         window.location.replace('/index.html');
@@ -1152,14 +1152,14 @@
     const know = parseInt(document.getElementById('ratingKnow').value) || 5;
     const help = parseInt(document.getElementById('ratingHelp').value) || 5;
     const review_text = document.getElementById('feedbackText').value.trim();
-    const token = localStorage.getItem('mc_token');
 
     try {
-      const res = await fetch('/api/mentor-reviews', {
+      const authFetch = window.MyCollegioAuth?.authFetch?.bind(window.MyCollegioAuth) || fetch;
+      const res = await authFetch('/api/mentor-reviews', {
         method: 'POST',
+        credentials: 'include',
         headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
+          'Content-Type': 'application/json'
         },
         body: JSON.stringify({
           session_id: bookingId,
@@ -1393,13 +1393,14 @@
       }
 
       // Upgrade session role on-page
-      if (localStorage.getItem('mc_token')) {
+      if (window.MyCollegioAuth?.getUser?.()) {
         try {
-          const upRes = await fetch('/api/auth/role-upgrade', {
+          const authFetch = window.MyCollegioAuth?.authFetch?.bind(window.MyCollegioAuth) || fetch;
+          const upRes = await authFetch('/api/auth/role-upgrade', {
             method: 'POST',
+            credentials: 'include',
             headers: {
-              'Content-Type': 'application/json',
-              'Authorization': 'Bearer ' + localStorage.getItem('mc_token')
+              'Content-Type': 'application/json'
             },
             body: JSON.stringify({
               role: 'senior',
@@ -1408,7 +1409,6 @@
           });
           const upData = await upRes.json();
           if (upData.success) {
-            if (upData.token) localStorage.setItem('mc_token', upData.token);
             if (upData.user) localStorage.setItem('mc_user', JSON.stringify(upData.user));
           }
         } catch(e){}

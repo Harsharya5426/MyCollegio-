@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const { all, get, run } = require('../db/sqlite');
+const { requireAuth } = require('../middleware/auth');
 
 const AUTHORITY_SOURCES = {
     JoSAA: 'https://josaa.nic.in',
@@ -420,38 +421,39 @@ router.get('/branches/list', async (req, res) => {
     res.json({ success: true, branches: rows });
 });
 
-router.get('/colleges/saved', async (req, res) => {
-    const targetEmail = req.user && !['admin', 'super_admin'].includes(req.user.role)
+router.get('/colleges/saved', requireAuth, async (req, res) => {
+    const targetEmail = !['admin', 'super_admin'].includes(req.user.role)
         ? req.user.email
-        : req.query.email;
+        : (req.query.email || req.user.email);
     if (!targetEmail) return res.status(400).json({ error: 'Email is required.' });
     const rows = await all('SELECT * FROM saved_colleges WHERE student_email = ? ORDER BY id DESC', [targetEmail]);
     res.json({ success: true, saved: rows });
 });
 
-router.post('/colleges/saved', async (req, res) => {
+router.post('/colleges/saved', requireAuth, async (req, res) => {
     const { student_email, college_name, branch_name, chance_level, notes } = req.body;
-    const ownerEmail = req.user?.email || student_email;
+    const ownerEmail = req.user.email;
     if (!ownerEmail || !college_name || !branch_name) {
         return res.status(400).json({ error: 'Email, College, and Branch are required.' });
     }
-    if (req.user && student_email && student_email !== req.user.email && !['admin', 'super_admin'].includes(req.user.role)) {
+    if (student_email && student_email !== req.user.email && !['admin', 'super_admin'].includes(req.user.role)) {
         return res.status(403).json({ error: 'Forbidden: Cannot modify another user shortlist.' });
     }
+    const targetOwner = (['admin', 'super_admin'].includes(req.user.role) && student_email) ? student_email : ownerEmail;
     const result = await run(
         'INSERT INTO saved_colleges (student_email, college_name, branch_name, chance_level, notes) VALUES (?, ?, ?, ?, ?)',
-        [ownerEmail, college_name, branch_name, chance_level || 'high', notes || '']
+        [targetOwner, college_name, branch_name, chance_level || 'high', notes || '']
     );
     res.json({ success: true, id: result.lastID, message: 'Saved to shortlist!' });
 });
 
-router.delete('/colleges/saved/:id', async (req, res) => {
-    const { get } = require('../db/sqlite');
-    if (req.user && !['admin', 'super_admin'].includes(req.user.role)) {
-        const existing = await get('SELECT student_email FROM saved_colleges WHERE id = ?', [req.params.id]);
-        if (existing && existing.student_email !== req.user.email) {
-            return res.status(403).json({ error: 'Forbidden: Cannot delete another user shortlist item.' });
-        }
+router.delete('/colleges/saved/:id', requireAuth, async (req, res) => {
+    const existing = await get('SELECT student_email FROM saved_colleges WHERE id = ?', [req.params.id]);
+    if (!existing) {
+        return res.status(404).json({ error: 'Saved college entry not found.' });
+    }
+    if (!['admin', 'super_admin'].includes(req.user.role) && existing.student_email !== req.user.email) {
+        return res.status(403).json({ error: 'Forbidden: Cannot delete another user shortlist item.' });
     }
     await run('DELETE FROM saved_colleges WHERE id = ?', [req.params.id]);
     res.json({ success: true, message: 'Removed from shortlist.' });

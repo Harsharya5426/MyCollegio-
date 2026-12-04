@@ -952,7 +952,10 @@
       }
 
       function escapeHtml(str) {
-        return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+      function safeUrl(u) {
+        return window.MyCollegioSecurity ? window.MyCollegioSecurity.safeUrl(u, '#') : (/^https?:\/\//i.test(String(u || '').trim()) ? u : '#');
       }
 
       function formatAiMarkdown(raw) {
@@ -1108,15 +1111,13 @@
 
       async function loadAuthorizedStudentContext() {
         const box = document.getElementById('aiPersonalContent');
-        const token = localStorage.getItem('mc_token');
         const pred = getPredictorSessionContext();
 
         let html = '';
-        if (token) {
-          try {
-            const res = await fetch('/api/auth/me', { headers: { Authorization: `Bearer ${token}` } });
-            if (res.ok) {
-              const data = await res.json();
+        try {
+          const res = await fetch('/api/auth/me', { credentials: 'include' });
+          if (res.ok) {
+            const data = await res.json();
               if (data.success && data.user) {
                 authorizedStudent = data.user;
                 const dream = data.user.target_college || data.user.dream_college || null;
@@ -1133,10 +1134,9 @@
                     </div>
                   `;
                 }
-              }
             }
-          } catch (_) {}
-        }
+          }
+        } catch (_) {}
 
         if (pred && (pred.rank || pred.score)) {
           html += `
@@ -1161,9 +1161,9 @@
 
       async function loadConversationsSidebar() {
         const listEl = document.getElementById('aiHistoryList');
-        const token = localStorage.getItem('mc_token');
+        const activeUser = window.MyCollegioAuth?.getUser?.();
         if (!listEl) return;
-        if (!token) {
+        if (!activeUser) {
           listEl.innerHTML = '<div style="font-size:0.76rem;color:#64748B;">Sign in to sync multi-device conversation history.</div>';
           return;
         }
@@ -1262,7 +1262,7 @@
               <div style="font-weight:700;color:#082447;line-height:1.3;">${escapeHtml(a.title)}</div>
               <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;font-size:0.7rem;color:#64748B;">
                 <span>${escapeHtml(a.authority_code)}</span>
-                <a href="${escapeHtml(a.official_source_url)}" target="_blank" rel="noopener noreferrer" style="color:#0369A1;font-weight:700;">Official Link ↗</a>
+                <a href="${escapeHtml(safeUrl(a.official_source_url))}" target="_blank" rel="noopener noreferrer" style="color:#0369A1;font-weight:700;">Official Link ↗</a>
               </div>
             </div>
           `).join('');

@@ -4,7 +4,7 @@
 <head>
   <script>
     (function(){
-      var isAuth = sessionStorage.getItem('mc_session_authenticated') === 'true' && localStorage.getItem('mc_token');
+      var isAuth = sessionStorage.getItem('mc_session_authenticated') === 'true' && localStorage.getItem('mc_user');
       if (!isAuth) {
         sessionStorage.setItem('mc_redirect_after_login', window.location.pathname + window.location.search);
         window.location.replace('/index.html');
@@ -1151,7 +1151,8 @@
           return;
         }
         try {
-          const res = await fetch(`/api/colleges/saved?email=${encodeURIComponent(email)}`);
+          const fetchFn = window.MyCollegioAuth?.authFetch?.bind(window.MyCollegioAuth) || fetch;
+          const res = await fetchFn('/api/colleges/saved', { credentials: 'include' });
           const data = await res.json();
           savedColleges = data.saved || [];
 

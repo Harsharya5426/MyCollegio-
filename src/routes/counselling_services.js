@@ -4,6 +4,8 @@ const crypto = require('crypto');
 const { run, get, all } = require('../db/sqlite');
 const { requireAuth, optionalAuth, requireRole } = require('../middleware/auth');
 const { requireModule } = require('../middleware/rbac');
+const config = require('../config/env');
+const { verifyGatewaySignature } = require('../services/payment_service');
 
 const VALID_ORDER_STATUSES = [
     'Pending Payment',
@@ -225,7 +227,7 @@ router.post('/purchase/initiate', optionalAuth, async (req, res) => {
                 currency: 'INR'
             },
             gatewayConfig: {
-                key: 'rzp_test_mycollegio',
+                key: config.payment.keyId || (config.payment.provider === 'mock' ? 'rzp_test_mycollegio' : ''),
                 currency: 'INR',
                 orderId
             }
@@ -240,7 +242,7 @@ router.post('/purchase/initiate', optionalAuth, async (req, res) => {
  * 4. POST /api/counselling-services/purchase/verify
  * Server-side payment verification (Secures against fake frontend responses)
  */
-router.post('/purchase/verify', optionalAuth, async (req, res) => {
+router.post('/purchase/verify', requireAuth, async (req, res) => {
     try {
         const orderId = req.body.order_id || req.body.purchase_id;
 
@@ -253,13 +255,20 @@ router.post('/purchase/verify', optionalAuth, async (req, res) => {
             return res.status(404).json({ success: false, error: 'Purchase record not found' });
         }
 
-        // Verify that the logged in student is authorized for this purchase if authenticated
-        if (req.user && purchase.student_email !== req.user.email && req.user.role !== 'admin' && req.user.role !== 'super_admin') {
+        if (purchase.student_email !== req.user.email && !['admin', 'super_admin'].includes(req.user.role)) {
             return res.status(403).json({ success: false, error: 'Unauthorized to verify this order' });
         }
 
+        const gatewayPaymentId = req.body.razorpay_payment_id || req.body.gateway_payment_id || '';
+        const signature = req.body.razorpay_signature || req.body.signature || '';
+        const gatewayOrderId = req.body.razorpay_order_id || purchase.order_id;
+
+        if (!verifyGatewaySignature({ orderId: gatewayOrderId, gatewayPaymentId, signature })) {
+            return res.status(400).json({ success: false, error: 'Invalid payment signature verification.' });
+        }
+
         // Update purchase record
-        const paymentRef = req.body.razorpay_payment_id || req.body.gateway_payment_id || `pay_${Date.now()}`;
+        const paymentRef = gatewayPaymentId || `pay_${Date.now()}`;
         await run(`
             UPDATE service_purchases
             SET payment_status = 'Payment Successful',

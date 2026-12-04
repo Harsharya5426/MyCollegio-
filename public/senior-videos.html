@@ -1500,7 +1500,6 @@
     const category = document.getElementById('upCategory').value;
     const description = document.getElementById('upDescription').value.trim();
     const videoSource = document.querySelector('input[name="videoSource"]:checked').value;
-    const token = localStorage.getItem('mc_token');
 
     const statusMsg = document.getElementById('upStatusMsg');
     const progressBar = document.getElementById('upProgressBar');
@@ -1558,11 +1557,12 @@
       progressFill.style.width = '75%';
       statusMsg.textContent = 'Uploading to MYCOLLEGIO server...';
 
-      const res = await fetch('/api/senior-videos/upload', {
+      const authFetch = window.MyCollegioAuth?.authFetch?.bind(window.MyCollegioAuth) || fetch;
+      const res = await authFetch('/api/senior-videos/upload', {
         method: 'POST',
+        credentials: 'include',
         headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
+          'Content-Type': 'application/json'
         },
         body: JSON.stringify(payload)
       });
@@ -1611,14 +1611,14 @@
     document.getElementById('tabMyVideos').classList.toggle('active', tab === 'my');
 
     if (tab === 'my') {
-      const token = localStorage.getItem('mc_token');
-      if (!token) {
+      const user = window.MyCollegioAuth?.getUser?.();
+      if (!user) {
         alert('Please log in to view your uploaded videos.');
         return;
       }
       try {
         const res = await fetch('/api/senior-videos/senior/my-uploads', {
-          headers: { 'Authorization': `Bearer ${token}` }
+          credentials: 'include'
         });
         const data = await res.json();
         if (data.success) {

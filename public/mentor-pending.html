@@ -3,7 +3,7 @@
 <head>
   <script>
     (function(){
-      var isAuth = sessionStorage.getItem('mc_session_authenticated') === 'true' && localStorage.getItem('mc_token');
+      var isAuth = sessionStorage.getItem('mc_session_authenticated') === 'true' && localStorage.getItem('mc_user');
       if (!isAuth) {
         window.location.replace('/index.html');
       }

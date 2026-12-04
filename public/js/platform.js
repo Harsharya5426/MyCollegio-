@@ -57,7 +57,7 @@
         _authInitPromise = (async () => {
             const path = window.location.pathname.toLowerCase();
             const isAuthPage = isAuthGatewayPath(path);
-            const token = localStorage.getItem(TOKEN_KEY);
+            localStorage.removeItem(TOKEN_KEY); // Scrub legacy localStorage token; HttpOnly cookie is authoritative
             let cachedUser = null;
             try {
                 cachedUser = JSON.parse(localStorage.getItem(USER_KEY) || 'null');
@@ -66,12 +66,9 @@
             }
 
             try {
-                const headers = {};
-                if (token) headers['Authorization'] = `Bearer ${token}`;
                 const res = await fetch('/api/auth/me', {
                     method: 'GET',
-                    credentials: 'include',
-                    headers
+                    credentials: 'include'
                 });
 
                 if (res.ok) {
@@ -82,7 +79,7 @@
                         authState.error = null;
                         sessionStorage.setItem('mc_session_authenticated', 'true');
                         localStorage.setItem(USER_KEY, JSON.stringify(data.user));
-                        window.dispatchEvent(new CustomEvent('mc_auth_change', { detail: { user: data.user, token: token || '' } }));
+                        window.dispatchEvent(new CustomEvent('mc_auth_change', { detail: { user: data.user } }));
                         if (window.MyCollegioAuth && typeof window.MyCollegioAuth.syncNavAuth === 'function') {
                             window.MyCollegioAuth.syncNavAuth();
                         }
@@ -113,7 +110,7 @@
                 // Non-401 server error (5xx)
                 authState.status = 'error';
                 authState.error = `Auth check failed (${res.status})`;
-                if (cachedUser && token) {
+                if (cachedUser) {
                     authState.user = cachedUser;
                 }
                 return authState;
@@ -121,7 +118,7 @@
                 // Network error: do not falsely log out an active session
                 authState.status = 'error';
                 authState.error = err.message || 'Network error';
-                if (cachedUser && token) {
+                if (cachedUser) {
                     authState.user = cachedUser;
                 }
                 return authState;
@@ -634,11 +631,63 @@
     }
 
     // -------------------------------------------------------------------
+    // 2.5 XSS & URL Sanitization Helpers (window.MyCollegioSecurity)
+    // -------------------------------------------------------------------
+    function escapeHtml(str) {
+        return String(str ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function safeUrl(rawUrl, fallback = '#') {
+        const s = String(rawUrl || '').trim();
+        if (!s) return fallback;
+        if (s.startsWith('/') && !s.startsWith('//')) return s;
+        try {
+            const parsed = new URL(s, window.location.origin);
+            if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+                return parsed.href;
+            }
+        } catch (_) { }
+        return fallback;
+    }
+
+    function sanitizeHtml(dirtyHtml) {
+        if (!dirtyHtml) return '';
+        try {
+            const doc = new DOMParser().parseFromString(String(dirtyHtml), 'text/html');
+            const blockedTags = doc.querySelectorAll('script, style, iframe, object, embed, link, meta, base, form');
+            blockedTags.forEach(el => el.remove());
+            const allEls = doc.body.querySelectorAll('*');
+            allEls.forEach(el => {
+                for (const attr of Array.from(el.attributes)) {
+                    const name = attr.name.toLowerCase();
+                    const val = attr.value.trim().toLowerCase();
+                    if (name.startsWith('on') || name === 'srcdoc') {
+                        el.removeAttribute(attr.name);
+                    } else if ((name === 'href' || name === 'src' || name === 'xlink:href') &&
+                               (val.startsWith('javascript:') || val.startsWith('vbscript:') || val.startsWith('data:text/html'))) {
+                        el.removeAttribute(attr.name);
+                    }
+                }
+            });
+            return doc.body.innerHTML;
+        } catch (_) {
+            return escapeHtml(dirtyHtml);
+        }
+    }
+
+    window.MyCollegioSecurity = { escapeHtml, safeUrl, sanitizeHtml };
+
+    // -------------------------------------------------------------------
     // 3. User Authentication Session Management Helper & Universal Modal
     // -------------------------------------------------------------------
     window.MyCollegioAuth = {
         getToken() {
-            return localStorage.getItem(TOKEN_KEY) || '';
+            return '';
         },
         getUser() {
             try {
@@ -649,15 +698,13 @@
         },
         setSession(token, user) {
             sessionStorage.setItem('mc_session_authenticated', 'true');
-            if (token) localStorage.setItem(TOKEN_KEY, token);
+            localStorage.removeItem(TOKEN_KEY);
             if (user) localStorage.setItem(USER_KEY, JSON.stringify(user));
             this.syncNavAuth();
-            window.dispatchEvent(new CustomEvent('mc_auth_change', { detail: { user, token } }));
+            window.dispatchEvent(new CustomEvent('mc_auth_change', { detail: { user } }));
         },
         async logout() {
-            const token = this.getToken();
             const headers = {};
-            if (token) headers['Authorization'] = `Bearer ${token}`;
             const csrfMatch = document.cookie.match(/(?:^|;\s*)mc_csrf=([^;]+)/);
             if (csrfMatch && csrfMatch[1]) {
                 headers['X-CSRF-Token'] = decodeURIComponent(csrfMatch[1]);
@@ -674,13 +721,12 @@
             localStorage.removeItem(USER_KEY);
             sessionStorage.removeItem('mc_redirect_after_login');
             this.syncNavAuth();
-            window.dispatchEvent(new CustomEvent('mc_auth_change', { detail: { user: null, token: '' } }));
+            window.dispatchEvent(new CustomEvent('mc_auth_change', { detail: { user: null } }));
             window.location.replace('/index.html');
         },
         async authFetch(url, options = {}) {
             const method = String(options.method || 'GET').toUpperCase();
             const isMutation = ['POST', 'PUT', 'PATCH', 'DELETE'].includes(method);
-            const token = this.getToken();
 
             const readCsrfCookie = () => {
                 const m = document.cookie.match(/(?:^|;\s*)mc_csrf=([^;]+)/);
@@ -700,7 +746,6 @@
 
             const buildHeaders = (csrfVal) => {
                 const h = Object.assign({}, options.headers || {});
-                if (token) h['Authorization'] = `Bearer ${token}`;
                 if (csrfVal) h['X-CSRF-Token'] = csrfVal;
                 return h;
             };

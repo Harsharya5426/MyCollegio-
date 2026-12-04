@@ -105,7 +105,7 @@
 <script>
     var isUserAdmin = false;
     (function(){
-      var isAuth = sessionStorage.getItem('mc_session_authenticated') === 'true' && localStorage.getItem('mc_token');
+      var isAuth = sessionStorage.getItem('mc_session_authenticated') === 'true' && localStorage.getItem('mc_user');
       if (!isAuth) {
         sessionStorage.setItem('mc_redirect_after_login', window.location.pathname + window.location.search);
         window.location.replace('/index.html');
@@ -1320,9 +1320,10 @@ Kamla Nehru Institute of Technology Sultanpur,IT,Information Technology,OBC-NCL,
   let searchTimer;
 
   function adminFetch(url, options = {}) {
-    const token = localStorage.getItem('mc_token') || '';
+    if (window.MyCollegioAuth && typeof window.MyCollegioAuth.authFetch === 'function') {
+      return window.MyCollegioAuth.authFetch(url, options);
+    }
     const headers = Object.assign({}, options.headers || {});
-    if (token) headers['Authorization'] = `Bearer ${token}`;
     const csrfMatch = document.cookie.match(/(?:^|;\s*)mc_csrf=([^;]+)/);
     if (csrfMatch && csrfMatch[1]) {
       headers['X-CSRF-Token'] = decodeURIComponent(csrfMatch[1]);
@@ -1355,11 +1356,10 @@ Kamla Nehru Institute of Technology Sultanpur,IT,Information Technology,OBC-NCL,
     errEl.textContent = '';
 
     try {
-      const res = await fetch('/api/auth/role-upgrade', {
+      const res = await adminFetch('/api/auth/role-upgrade', {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer ' + localStorage.getItem('mc_token')
+          'Content-Type': 'application/json'
         },
         body: JSON.stringify({
           role: 'admin',
@@ -1369,7 +1369,6 @@ Kamla Nehru Institute of Technology Sultanpur,IT,Information Technology,OBC-NCL,
       });
       const data = await res.json();
       if (data.success) {
-        if (data.token) localStorage.setItem('mc_token', data.token);
         if (data.user) localStorage.setItem('mc_user', JSON.stringify(data.user));
         isUserAdmin = true;
         const gate = document.getElementById('adminAuthGate');

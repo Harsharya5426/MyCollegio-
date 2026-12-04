@@ -9,17 +9,15 @@ const {
     deleteConversation
 } = require('../services/ai_service');
 const { rateLimit } = require('../middleware/security');
+const { requireAuth } = require('../middleware/auth');
 
 const aiRateLimit = rateLimit({ windowMs: 60_000, max: 30, keyPrefix: 'ai' });
 
 // GET /api/ai/conversations (List persistent conversations for user)
-router.get('/conversations', async (req, res) => {
+router.get('/conversations', requireAuth, async (req, res) => {
     try {
-        const userId = req.user?.id || null;
-        const userEmail = req.user?.email || null;
-        if (!userId && !userEmail) {
-            return res.json({ success: true, conversations: [] });
-        }
+        const userId = req.user.id || null;
+        const userEmail = req.user.email || null;
         const conversations = await getUserConversations({ userId, userEmail });
         res.json({ success: true, conversations });
     } catch (err) {
@@ -28,11 +26,11 @@ router.get('/conversations', async (req, res) => {
 });
 
 // POST /api/ai/conversations (Create new chat session)
-router.post('/conversations', async (req, res) => {
+router.post('/conversations', requireAuth, async (req, res) => {
     try {
         const conv = await createOrGetConversation({
-            userId: req.user?.id || null,
-            userEmail: req.user?.email || null,
+            userId: req.user.id || null,
+            userEmail: req.user.email || null,
             title: req.body?.title || 'New Conversation',
             domainHint: req.body?.domainHint || 'general'
         });
@@ -43,12 +41,12 @@ router.post('/conversations', async (req, res) => {
 });
 
 // GET /api/ai/conversations/:id (Fetch conversation thread messages)
-router.get('/conversations/:id', async (req, res) => {
+router.get('/conversations/:id', requireAuth, async (req, res) => {
     try {
         const data = await getConversationWithMessages({
             conversationId: req.params.id,
-            userId: req.user?.id || null,
-            userEmail: req.user?.email || null
+            userId: req.user.id || null,
+            userEmail: req.user.email || null
         });
         if (!data) {
             return res.status(404).json({ success: false, error: 'Conversation not found.' });
@@ -60,7 +58,7 @@ router.get('/conversations/:id', async (req, res) => {
 });
 
 // DELETE /api/ai/conversations/:id
-router.delete('/conversations/:id', async (req, res) => {
+router.delete('/conversations/:id', requireAuth, async (req, res) => {
     try {
         const result = await deleteConversation({
             conversationId: req.params.id,
@@ -131,10 +129,10 @@ async function handleChatPost(req, res) {
     }
 }
 
-router.post('/chat', aiRateLimit, handleChatPost);
+router.post('/chat', requireAuth, aiRateLimit, handleChatPost);
 
 // POST /api/ai/feedback (PRD §11 Quality/safety feedback & reporting)
-router.post('/feedback', async (req, res) => {
+router.post('/feedback', requireAuth, async (req, res) => {
     try {
         const { interactionId, rating, comment } = req.body;
         if (!interactionId) {
@@ -148,7 +146,7 @@ router.post('/feedback', async (req, res) => {
 });
 
 // Legacy wrappers preserved for backwards compatibility
-router.post('/counselling', aiRateLimit, async (req, res) => {
+router.post('/counselling', requireAuth, aiRateLimit, async (req, res) => {
     try {
         const { prompt, studentRank, category, homeState } = req.body;
         const result = await askUnifiedAssistant({
@@ -163,7 +161,7 @@ router.post('/counselling', aiRateLimit, async (req, res) => {
     }
 });
 
-router.post('/hackathon', aiRateLimit, async (req, res) => {
+router.post('/hackathon', requireAuth, aiRateLimit, async (req, res) => {
     try {
         const { prompt } = req.body;
         const result = await askUnifiedAssistant({

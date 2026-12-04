@@ -78,6 +78,26 @@ async function createOrder({ studentEmail, itemType, itemRefId, amount, couponCo
     return { order, idempotent: false };
 }
 
+function verifyGatewaySignature({ orderId, gatewayPaymentId, signature }) {
+    if (config.payment.provider === 'mock') {
+        return true;
+    }
+    if (!config.payment.keySecret) {
+        throw new Error('Payment gateway keySecret is not configured.');
+    }
+    if (!signature || !gatewayPaymentId) {
+        return false;
+    }
+    const expected = crypto
+        .createHmac('sha256', config.payment.keySecret)
+        .update(`${orderId}|${gatewayPaymentId}`)
+        .digest('hex');
+    const sigBuf = Buffer.from(String(signature), 'utf8');
+    const expBuf = Buffer.from(expected, 'utf8');
+    if (sigBuf.length !== expBuf.length) return false;
+    return crypto.timingSafeEqual(sigBuf, expBuf);
+}
+
 async function verifyAndCapturePayment({ orderId, gatewayPaymentId, signature }) {
     const payment = await get('SELECT * FROM payments WHERE order_id = ?', [orderId]);
     if (!payment) throw new Error('Payment order not found.');
@@ -87,15 +107,9 @@ async function verifyAndCapturePayment({ orderId, gatewayPaymentId, signature })
     }
 
     // Verify signature when using real gateway
-    if (config.payment.provider !== 'mock' && config.payment.keySecret) {
-        const expected = crypto
-            .createHmac('sha256', config.payment.keySecret)
-            .update(`${orderId}|${gatewayPaymentId || ''}`)
-            .digest('hex');
-        if (signature !== expected) {
-            await run(`UPDATE payments SET status = 'failed', updated_at = CURRENT_TIMESTAMP WHERE order_id = ?`, [orderId]);
-            throw new Error('Payment signature verification failed.');
-        }
+    if (!verifyGatewaySignature({ orderId, gatewayPaymentId, signature })) {
+        await run(`UPDATE payments SET status = 'failed', updated_at = CURRENT_TIMESTAMP WHERE order_id = ?`, [orderId]);
+        throw new Error('Payment signature verification failed.');
     }
 
     const receiptNumber = `RCPT-${new Date().getFullYear()}-${String(payment.id).padStart(5, '0')}`;
@@ -155,6 +169,7 @@ async function processRefund({ paymentId, refundAmount, reason }) {
 module.exports = {
     validateCoupon,
     createOrder,
+    verifyGatewaySignature,
     verifyAndCapturePayment,
     processRefund
 };
