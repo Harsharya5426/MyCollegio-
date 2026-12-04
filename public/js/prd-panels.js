@@ -61,24 +61,26 @@
                 return;
             }
 
-            const nRes = await fetch(`/api/notifications?email=${encodeURIComponent(email)}`);
+            const apiFetch = window.MyCollegioAuth?.authFetch?.bind(window.MyCollegioAuth) || ((u, o = {}) => fetch(u, Object.assign({ credentials: 'include' }, o)));
+
+            const nRes = await apiFetch(`/api/notifications?email=${encodeURIComponent(email)}`);
             const nData = await nRes.json();
             document.getElementById('mcNotifList').innerHTML = (nData.notifications || []).length
                 ? nData.notifications.map((n) => `<div style="padding:8px 12px;margin-bottom:6px;border-radius:8px;background:var(--bg-surface);"><strong>${n.title}</strong> — ${n.message}</div>`).join('')
                 : 'No notifications yet.';
 
-            const rRes = await fetch(`/api/referrals/me?email=${encodeURIComponent(email)}`);
+            const rRes = await apiFetch(`/api/referrals/me?email=${encodeURIComponent(email)}`);
             const rData = await rRes.json();
             document.getElementById('mcReferralBox').innerHTML = `Your Referral Code: <strong>${rData.referralCode || 'MC-STU-101'}</strong> &bull; Reward Points: <strong>${rData.rewardPoints || 0}</strong>`;
 
-            const pRes = await fetch(`/api/payments/history?email=${encodeURIComponent(email)}`);
+            const pRes = await apiFetch('/api/payments/history');
             const pData = await pRes.json();
             document.getElementById('mcPaymentsList').innerHTML = (pData.payments || []).length
                 ? pData.payments.map((p) => `<div style="padding:8px 12px;margin-bottom:6px;border-radius:8px;background:var(--bg-surface);">${p.order_id} — ₹${p.net_amount} (${p.status}) ${p.receipt_number ? `[${p.receipt_number}]` : ''}</div>`).join('')
                 : 'No payment transactions yet.';
 
-            if (window.MyCollegioAuth?.getToken()) {
-                const dRes = await window.MyCollegioAuth.authFetch('/api/documents');
+            if (window.MyCollegioAuth?.getUser?.()) {
+                const dRes = await apiFetch('/api/documents');
                 const dData = await dRes.json();
                 document.getElementById('mcDocsList').innerHTML = (dData.documents || []).length
                     ? dData.documents.map((d) => `<div style="display:flex;justify-content:space-between;padding:8px 12px;margin-bottom:6px;border-radius:8px;background:var(--bg-surface);"><span>[${d.doc_type}] ${d.original_name}</span><button type="button" onclick="window.__mcDelDoc(${d.id})" style="color:#EF4444;background:transparent;">Delete</button></div>`).join('')
@@ -91,7 +93,8 @@
                 alert('Please sign in at /index.html with your student account to save notification preferences.');
                 return;
             }
-            await fetch('/api/notifications/preferences', {
+            const apiFetch = window.MyCollegioAuth?.authFetch?.bind(window.MyCollegioAuth) || ((u, o = {}) => fetch(u, Object.assign({ credentials: 'include' }, o)));
+            await apiFetch('/api/notifications/preferences', {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -106,7 +109,7 @@
 
         document.getElementById('mcDocUploadForm').addEventListener('submit', async (e) => {
             e.preventDefault();
-            if (!window.MyCollegioAuth?.getToken()) {
+            if (!window.MyCollegioAuth?.getUser?.()) {
                 alert('Please sign in at /index.html first to upload private documents.');
                 return;
             }
@@ -169,11 +172,12 @@
         container.appendChild(adminSec);
 
         async function loadAdminPrd() {
+            const apiFetch = window.MyCollegioAuth?.authFetch?.bind(window.MyCollegioAuth) || ((u, o = {}) => fetch(u, Object.assign({ credentials: 'include' }, o)));
             const [pH, cP, cM, aL] = await Promise.all([
-                fetch('/api/admin/hackathons/pending').then((r) => r.json()),
-                fetch('/api/admin/coupons').then((r) => r.json()),
-                fetch('/api/admin/cms').then((r) => r.json()),
-                fetch('/api/admin/audit-logs').then((r) => r.json())
+                apiFetch('/api/admin/hackathons/pending').then((r) => r.json()),
+                apiFetch('/api/admin/coupons').then((r) => r.json()),
+                apiFetch('/api/admin/cms').then((r) => r.json()),
+                apiFetch('/api/admin/audit-logs').then((r) => r.json())
             ]);
 
             document.getElementById('mcAdminPendingHacks').innerHTML = (pH.hackathons || []).length
@@ -186,7 +190,8 @@
         }
 
         window.__mcModHack = async (id, verification_status) => {
-            await fetch(`/api/admin/hackathons/${id}/moderate`, {
+            const apiFetch = window.MyCollegioAuth?.authFetch?.bind(window.MyCollegioAuth) || ((u, o = {}) => fetch(u, Object.assign({ credentials: 'include' }, o)));
+            await apiFetch(`/api/admin/hackathons/${id}/moderate`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ verification_status })

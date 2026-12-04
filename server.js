@@ -36,18 +36,53 @@ function createApp() {
     app.set('trust proxy', 1);
 
     app.use(securityHeaders);
-    const corsOptions = config.corsOrigins && config.corsOrigins.length > 0
-        ? {
-            origin: (origin, cb) => {
-                if (!origin || config.corsOrigins.includes(origin) || origin.startsWith('http://localhost:')) {
-                    return cb(null, true);
-                }
-                return cb(new Error('Origin not allowed by CORS policy'));
-            },
-            credentials: true
+
+    // Explicit CORS origin allowlist (never wildcard with credentials)
+    const allowedOrigins = new Set(
+        [
+            ...(config.corsOrigins || []),
+            config.frontendUrl,
+            config.backendUrl
+        ]
+            .map(o => String(o || '').trim().replace(/\/+$/, ''))
+            .filter(Boolean)
+    );
+    const devLocalhostOriginRe = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i;
+
+    const isOriginAllowed = (origin) => {
+        if (!origin) return true; // Same-origin navigation, curl, server-to-server
+        const normalized = String(origin).trim().replace(/\/+$/, '');
+        if (allowedOrigins.has(normalized)) return true;
+        if (config.nodeEnv !== 'production' && devLocalhostOriginRe.test(normalized)) {
+            return true;
         }
-        : { origin: true, credentials: true };
+        return false;
+    };
+
+    const corsOptions = {
+        origin: (origin, cb) => {
+            if (isOriginAllowed(origin)) {
+                return cb(null, true);
+            }
+            const err = new Error('Origin not allowed by CORS policy');
+            err.status = 403;
+            err.code = 'CORS_ORIGIN_DENIED';
+            return cb(err);
+        },
+        credentials: true,
+        methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+        allowedHeaders: ['Content-Type', 'Authorization', 'X-CSRF-Token', 'X-Requested-With', 'X-Cron-Secret', 'Accept'],
+        exposedHeaders: ['X-RateLimit-Limit', 'X-RateLimit-Remaining', 'Retry-After'],
+        maxAge: 600,
+        optionsSuccessStatus: 204
+    };
+
+    app.use((req, res, next) => {
+        res.setHeader('Vary', 'Origin');
+        next();
+    });
     app.use(cors(corsOptions));
+    app.options(/.*/, cors(corsOptions));
     app.use(express.json({ limit: '50mb' }));
     app.use(express.urlencoded({ extended: true, limit: '50mb' }));
     app.use('/api', rateLimit({ windowMs: 60_000, max: 300, keyPrefix: 'api' }));
@@ -155,12 +190,40 @@ function createApp() {
     app.use('/api', counsellingRoutes);
     app.use('/api', hackathonsRoutes);
 
-    // Global error handler
+    // Global error handler (preserves CORS headers on 4xx/5xx responses)
     app.use((err, req, res, next) => {
-        console.error('[Server Error]', err);
-        res.status(err.status || 500).json({
+        if (err && err.code === 'CORS_ORIGIN_DENIED') {
+            console.warn('[CORS Rejection]', JSON.stringify({
+                origin: req.headers.origin || null,
+                method: req.method,
+                path: req.originalUrl,
+                ip: req.ip
+            }));
+            return res.status(403).json({
+                success: false,
+                error: 'Origin not allowed by CORS policy.'
+            });
+        }
+
+        const origin = req.headers.origin;
+        if (origin && isOriginAllowed(origin)) {
+            res.setHeader('Access-Control-Allow-Origin', origin);
+            res.setHeader('Access-Control-Allow-Credentials', 'true');
+            res.setHeader('Vary', 'Origin');
+        }
+
+        const status = err.status || 500;
+        console.error('[Server Error]', JSON.stringify({
+            status,
+            method: req.method,
+            path: req.originalUrl,
+            message: err.message
+        }));
+        res.status(status).json({
             success: false,
-            error: config.nodeEnv === 'production' ? 'An unexpected error occurred.' : err.message
+            error: (config.nodeEnv === 'production' && status >= 500)
+                ? 'An unexpected error occurred.'
+                : (err.message || 'Request failed.')
         });
     });
 

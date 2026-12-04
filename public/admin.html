@@ -1654,7 +1654,7 @@ Kamla Nehru Institute of Technology Sultanpur,IT,Information Technology,OBC-NCL,
   async function loadAdminChoiceRequests() {
     const tbody = document.getElementById('adminChoiceTableBody');
     try {
-      const res = await fetch('/api/counselling/choice-filling');
+      const res = await adminFetch('/api/counselling/choice-filling');
       const data = await res.json();
 
       if (!data.requests || data.requests.length === 0) {
@@ -1692,7 +1692,7 @@ Kamla Nehru Institute of Technology Sultanpur,IT,Information Technology,OBC-NCL,
     document.getElementById('editChoiceCounsellor').value = counsellor || 'Rahul Sharma (IET Lucknow)';
     document.getElementById('modalChoiceEdit').style.display = 'flex';
 
-    fetch('/api/counselling/choice-filling/' + id).then(r => r.json()).then(d => {
+    adminFetch('/api/counselling/choice-filling/' + id).then(r => r.json()).then(d => {
       if (d.request) {
         document.getElementById('editChoiceList').value = d.request.final_choice_list || '';
       }
@@ -1709,7 +1709,7 @@ Kamla Nehru Institute of Technology Sultanpur,IT,Information Technology,OBC-NCL,
     const list = document.getElementById('editChoiceList').value;
 
     try {
-      await fetch(`/api/counselling/choice-filling/${id}/status`, {
+      await adminFetch(`/api/counselling/choice-filling/${id}/status`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -1784,7 +1784,7 @@ Kamla Nehru Institute of Technology Sultanpur,IT,Information Technology,OBC-NCL,
   async function loadAdminReporting() {
     const tbody = document.getElementById('adminReportingTableBody');
     try {
-      const res = await fetch('/api/counselling/reporting-assistance');
+      const res = await adminFetch('/api/counselling/reporting-assistance');
       const data = await res.json();
 
       if (!data.requests || data.requests.length === 0) {
@@ -1820,7 +1820,7 @@ Kamla Nehru Institute of Technology Sultanpur,IT,Information Technology,OBC-NCL,
     const guidePhone = prompt('Enter Senior Guide Contact Phone:', '+91 98765 43210');
 
     try {
-      await fetch(`/api/counselling/reporting-assistance/${id}/assign`, {
+      await adminFetch(`/api/counselling/reporting-assistance/${id}/assign`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -1840,7 +1840,7 @@ Kamla Nehru Institute of Technology Sultanpur,IT,Information Technology,OBC-NCL,
   async function loadAdminHackathons() {
     const tbody = document.getElementById('adminHackathonsTableBody');
     try {
-      const res = await fetch('/api/hackathons');
+      const res = await adminFetch('/api/hackathons');
       const data = await res.json();
 
       if (!data.hackathons || data.hackathons.length === 0) {
