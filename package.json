@@ -1,8 +1,8 @@
 {
   "name": "mycollegio",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Student admission guidance, college cutoff predictor, competition discovery, and mentorship platform.",
+  "main": "server.js",
   "scripts": {
     "start": "node server.js",
     "test": "node --test tests/api.test.js tests/senior_videos.test.js tests/supabase_modules.test.js tests/data_integration.test.js tests/opportunity_discovery.test.js tests/national_counselling_expansion.test.js tests/ai_assistant_gemini.test.js tests/production_readiness.test.js tests/rbac_auth.test.js tests/enhancements_e2e.test.js tests/announcements_cutoffs_predictor.test.js tests/hackathons_cache_12h.test.js",
