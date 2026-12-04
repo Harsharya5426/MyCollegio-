@@ -22,8 +22,12 @@ module.exports = {
     port: parseInt(process.env.PORT, 10) || 3000,
     nodeEnv: process.env.NODE_ENV || 'development',
     appSecret: process.env.SESSION_SECRET || process.env.APP_SECRET || 'mycollegio-dev-secret-do-not-use-in-prod',
-    frontendUrl: process.env.FRONTEND_URL || 'http://localhost:3000',
-    backendUrl: process.env.BACKEND_URL || 'http://localhost:3000',
+    frontendUrl: process.env.FRONTEND_URL || process.env.APP_URL || 'http://localhost:3000',
+    backendUrl: process.env.BACKEND_URL || process.env.APP_URL || 'http://localhost:3000',
+    appUrl: process.env.APP_URL || process.env.FRONTEND_URL || 'http://localhost:3000',
+    apiBaseUrl: process.env.API_BASE_URL || '/api',
+    emailRedirectUrl: process.env.EMAIL_REDIRECT_URL || `${(process.env.FRONTEND_URL || process.env.APP_URL || 'http://localhost:3000').replace(/\/+$/, '')}/index.html`,
+    authCallbackUrl: process.env.AUTH_CALLBACK_URL || `${(process.env.BACKEND_URL || process.env.APP_URL || 'http://localhost:3000').replace(/\/+$/, '')}/api/auth/google`,
     sqlitePath: process.env.SQLITE_PATH || path.join(process.cwd(), 'mycollegio.db'),
     storageDir: path.join(process.cwd(), 'storage', 'documents'),
     supabase: {
@@ -64,7 +68,7 @@ module.exports = {
         baseUrl: process.env.APISH_BASE_URL || 'https://api.api.sh/unstop/v1'
     },
     syncIntervalHours: parseInt(process.env.SYNC_INTERVAL_HOURS, 10) || 12,
-    corsOrigins: (process.env.ALLOWED_ORIGINS || process.env.CORS_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean),
+    corsOrigins: (process.env.CORS_ALLOWED_ORIGINS || process.env.ALLOWED_ORIGINS || process.env.CORS_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean),
     cronSecret: process.env.CRON_SECRET || ''
 };
 

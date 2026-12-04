@@ -42,7 +42,8 @@ function createApp() {
         [
             ...(config.corsOrigins || []),
             config.frontendUrl,
-            config.backendUrl
+            config.backendUrl,
+            config.appUrl
         ]
             .map(o => String(o || '').trim().replace(/\/+$/, ''))
             .filter(Boolean)
