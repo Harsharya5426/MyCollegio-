@@ -1,0 +1,19 @@
+RewriteEngine On
+
+# Force HTTPS when behind SSL / proxy (enable once domain SSL is active)
+# RewriteCond %{HTTPS} !=on
+# RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# Block hidden files, .env, SQL dumps, logs, and backup artifacts
+<FilesMatch "^\.(env|git|htaccess|htpasswd)|(\.(sql|sqlite|db|log|bak|tmp|ini))$">
+    Require all denied
+</FilesMatch>
+
+# Route all /api/* requests to the PHP 8.2 front controller
+RewriteRule ^api(/.*)?$ api_router.php [QSA,L]
+
+# Clean URL support for HTML pages without .html extension
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME}.html -f
+RewriteRule ^(.+)$ $1.html [L]

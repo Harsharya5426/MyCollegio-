@@ -782,6 +782,20 @@
             const path = window.location.pathname.toLowerCase();
             const isHomePage = path.endsWith('/home.html') || path.endsWith('/home') || path === '/' || path === '';
 
+            // Show pending-approval notice across the site when a mentor's profile awaits admin approval
+            let pendingBanner = document.getElementById('mcMentorPendingBanner');
+            if (user && user.role === 'senior' && user.approval_status && user.approval_status !== 'approved' && !path.includes('mentor-pending')) {
+                if (!pendingBanner && document.body) {
+                    pendingBanner = document.createElement('div');
+                    pendingBanner.id = 'mcMentorPendingBanner';
+                    pendingBanner.style.cssText = 'background:#FEF3C7;color:#92400E;border-bottom:1px solid #F59E0B;padding:9px 16px;font-size:0.84rem;font-weight:600;text-align:center;z-index:9998;position:relative;';
+                    pendingBanner.innerHTML = '⏳ <strong>Mentor Profile Pending Admin Approval:</strong> You can explore the full MyCollegio platform while an administrator reviews and approves your mentor profile. <a href="/mentor-pending.html" style="color:#082447;text-decoration:underline;margin-left:6px;">View Status</a>';
+                    document.body.prepend(pendingBanner);
+                }
+            } else if (pendingBanner) {
+                pendingBanner.remove();
+            }
+
             navCtas.forEach(cta => {
                 let pill = cta.querySelector('.user-auth-pill');
                 let signInBtn = cta.querySelector('.btn-signin, a[href*="index.html"]');

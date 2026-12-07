@@ -622,28 +622,14 @@ async function loginWithPassword({ identifier, email, password, role = null, rem
         throw err;
     }
 
-    // Check mentor approval status
+    // Check mentor approval status (allow full website access while pending; block only if rejected)
+    let isPendingMentor = false;
     if (user.role === 'senior') {
         const mp = await get('SELECT approval_status FROM mentor_profiles WHERE user_id = ?', [user.id]);
-        const approval = mp?.approval_status || user.approval_status || 'approved';
+        const approval = mp?.approval_status || user.approval_status || 'pending';
         if (approval === 'pending') {
-            await logLoginActivity({
-                userId: user.id,
-                identifier: cleanIdent,
-                role: user.role,
-                eventType: 'login_mentor_pending',
-                status: 'blocked',
-                reason: 'Mentor awaiting administrator approval',
-                ipAddress: meta.ipAddress,
-                userAgent: meta.userAgent
-            });
-            const err = new Error('Your mentor account is awaiting approval.');
-            err.status = 403;
-            err.code = 'MENTOR_PENDING_APPROVAL';
-            err.pendingApproval = true;
-            throw err;
-        }
-        if (approval === 'rejected') {
+            isPendingMentor = true;
+        } else if (approval === 'rejected') {
             const err = new Error('Your mentor registration request was rejected.');
             err.status = 403;
             err.code = 'MENTOR_REJECTED';
@@ -698,6 +684,7 @@ async function loginWithPassword({ identifier, email, password, role = null, rem
     return {
         token: session.token,
         csrfToken: session.csrfToken,
+        pendingApproval: isPendingMentor,
         user: sanitizeUser(hydratedUser),
         identity
     };
@@ -1188,7 +1175,7 @@ async function activatePendingRegistration(pending, meta = {}) {
                 `INSERT INTO users
                  (name, email, phone, mentor_id, password_hash, role, status, approval_status, email_verified,
                   terms_accepted, terms_version, privacy_version, terms_accepted_at, target_college, referral_code, profile_completion)
-                 VALUES (?, ?, ?, ?, ?, 'senior', 'active', 'approved', 1, 1, ?, ?, ?, ?, ?, 90)`,
+                 VALUES (?, ?, ?, ?, ?, 'senior', 'active', 'pending', 1, 1, ?, ?, ?, ?, ?, 90)`,
                 [
                     pending.full_name, pending.email, pending.mobile_number, cleanMentorId, pending.password_hash,
                     pending.terms_version, pending.privacy_version, pending.terms_accepted_at,
@@ -1199,7 +1186,7 @@ async function activatePendingRegistration(pending, meta = {}) {
             await run(
                 `INSERT INTO mentor_profiles
                  (user_id, full_name, email, mobile_number, employee_mentor_id, organization_name, department, area_of_expertise, years_of_experience, qualification, approval_status)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'approved')`,
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')`,
                 [
                     userId, pending.full_name, pending.email, pending.mobile_number, cleanMentorId,
                     extra.organizationName || '', extra.department || '', extra.areaOfExpertise || '',
@@ -1208,7 +1195,7 @@ async function activatePendingRegistration(pending, meta = {}) {
             );
             await run(
                 `INSERT OR IGNORE INTO seniors (user_id, mentor_code, name, email, phone, college_name, branch, year_of_study, bio, expertise, is_verified, status)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 'approved')`,
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 'pending')`,
                 [
                     userId, cleanMentorId, pending.full_name, pending.email, pending.mobile_number,
                     extra.organizationName || '', extra.department || '', extra.qualification || '',
@@ -1259,27 +1246,19 @@ async function activatePendingRegistration(pending, meta = {}) {
         userAgent: meta.userAgent
     });
 
-    if (user.role === 'senior' && user.approval_status !== 'approved') {
-        return {
-            activated: true,
-            emailVerified: true,
-            pendingApproval: true,
-            redirectTo: '/mentor-pending.html',
-            user: sanitizeUser(user),
-            message: 'Your MyCollegio email has been verified and your mentor account has been created. It is currently awaiting administrator approval.'
-        };
-    }
-
     const { token, csrfToken } = await issueSessionToken(user, meta);
+    const isPendingMentor = user.role === 'senior' && user.approval_status !== 'approved';
     return {
         activated: true,
         emailVerified: true,
-        pendingApproval: false,
+        pendingApproval: isPendingMentor,
         token,
         csrfToken,
         redirectTo: '/home.html',
         user: sanitizeUser(user),
-        message: 'Your MyCollegio email has been verified and your account is now active.'
+        message: isPendingMentor
+            ? 'Your email has been verified. You can explore MyCollegio while your mentor profile awaits administrator approval.'
+            : 'Your MyCollegio email has been verified and your account is now active.'
     };
 }
 

@@ -1,0 +1,158 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * Secondary PHP 8.2 Endpoints:
+ * Senior Videos, Document Vault (outside web root), Choice-Filling,
+ * Seniors, Notifications, Global Search, and Admin CRUD/Moderation.
+ */
+final class SecondaryController
+{
+    public static function listVideos(array $query): mixed
+    {
+        $category = trim((string)($query['category'] ?? ''));
+        $search = trim((string)($query['search'] ?? $query['q'] ?? ''));
+        $where = ["(status = 'approved' OR status IS NULL)"];
+        $params = [];
+        if ($category !== '' && strtoupper($category) !== 'ALL') {
+            $where[] = 'category = ?';
+            $params[] = $category;
+        }
+        if ($search !== '') {
+            $where[] = '(title LIKE ? OR college_name LIKE ? OR senior_name LIKE ?)';
+            $params[] = "%{$search}%";
+            $params[] = "%{$search}%";
+            $params[] = "%{$search}%";
+        }
+        $rows = Database::all('SELECT * FROM senior_experience_videos WHERE ' . implode(' AND ', $where) . ' ORDER BY id DESC LIMIT 60', $params);
+        return Response::json(['success' => true, 'videos' => $rows]);
+    }
+
+    public static function uploadVideo(array $authContext, array $body): mixed
+    {
+        $user = AuthMiddleware::requireRole($authContext['user'], ['senior', 'admin', 'super_admin']);
+        if (($user['role'] ?? '') === 'senior' && ($user['approval_status'] ?? 'approved') !== 'approved') {
+            return Response::error('Mentor profile is pending admin approval.', 403, ['code' => 'MENTOR_PENDING_APPROVAL']);
+        }
+        $title = Security::sanitizeText($body['title'] ?? '', 200);
+        $college = Security::sanitizeText($body['college_name'] ?? '', 200);
+        $category = Security::sanitizeText($body['category'] ?? 'Campus Tour', 80);
+        $desc = Security::sanitizeText($body['description'] ?? '', 1500);
+        $url = trim((string)($body['video_url'] ?? ''));
+        if ($title === '' || $college === '') {
+            return Response::error('title and college_name are required.', 400);
+        }
+        $res = Database::run(
+            'INSERT INTO senior_experience_videos (senior_id, senior_name, senior_email, title, college_name, category, description, video_url, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            [$user['id'], $user['name'] ?? 'Senior', $user['email'], $title, $college, $category, $desc, $url, 'pending']
+        );
+        $video = Database::get('SELECT * FROM senior_experience_videos WHERE id = ?', [$res['lastID']]);
+        return Response::json(['success' => true, 'video' => $video], 201);
+    }
+
+    public static function myVideos(array $authContext): mixed
+    {
+        $user = AuthMiddleware::requireAuth($authContext['user']);
+        $rows = Database::all('SELECT * FROM senior_experience_videos WHERE senior_email = ? ORDER BY id DESC', [$user['email']]);
+        return Response::json(['success' => true, 'count' => count($rows), 'videos' => $rows]);
+    }
+
+    public static function listDocuments(array $authContext): mixed
+    {
+        $user = AuthMiddleware::requireAuth($authContext['user']);
+        $rows = Database::all('SELECT id, doc_type, original_name, mime_type, file_size, created_at FROM documents WHERE user_id = ? OR student_email = ? ORDER BY id DESC', [$user['id'], $user['email']]);
+        return Response::json(['success' => true, 'documents' => $rows]);
+    }
+
+    public static function uploadDocument(array $authContext, array $body): mixed
+    {
+        $user = AuthMiddleware::requireAuth($authContext['user']);
+        $docType = Security::sanitizeText($body['docType'] ?? 'general', 60);
+        $origName = basename((string)($body['originalName'] ?? 'document.pdf'));
+        $mime = Security::sanitizeText($body['mimeType'] ?? 'application/pdf', 80);
+        $b64 = (string)($body['base64Data'] ?? '');
+        if ($b64 === '') {
+            return Response::error('Document data is required.', 400);
+        }
+        $raw = str_contains($b64, ',') ? explode(',', $b64, 2)[1] : $b64;
+        $bin = base64_decode($raw, true);
+        if ($bin === false || strlen($bin) > 10 * 1024 * 1024) {
+            return Response::error('Invalid or oversized document (max 10 MB).', 400);
+        }
+        $storageDir = dirname(__DIR__) . '/storage/documents';
+        if (!is_dir($storageDir)) {
+            @mkdir($storageDir, 0750, true);
+        }
+        $safeFile = bin2hex(random_bytes(12)) . '_' . preg_replace('/[^a-zA-Z0-9._-]/', '_', $origName);
+        file_put_contents($storageDir . '/' . $safeFile, $bin);
+
+        $res = Database::run(
+            'INSERT INTO documents (user_id, student_email, doc_type, original_name, stored_path, mime_type, file_size) VALUES (?, ?, ?, ?, ?, ?, ?)',
+            [$user['id'], $user['email'], $docType, $origName, $safeFile, $mime, strlen($bin)]
+        );
+        return Response::json(['success' => true, 'id' => $res['lastID']], 201);
+    }
+
+    public static function deleteDocument(array $authContext, int $id): mixed
+    {
+        $user = AuthMiddleware::requireAuth($authContext['user']);
+        $doc = Database::get('SELECT * FROM documents WHERE id = ?', [$id]);
+        if (!$doc) {
+            return Response::error('Document not found.', 404);
+        }
+        if ((int)$doc['user_id'] !== (int)$user['id'] && $doc['student_email'] !== $user['email']) {
+            return Response::error('Forbidden: cannot delete another user document.', 403);
+        }
+        $path = dirname(__DIR__) . '/storage/documents/' . basename((string)$doc['stored_path']);
+        if (is_file($path)) {
+            @unlink($path);
+        }
+        Database::run('DELETE FROM documents WHERE id = ?', [$id]);
+        return Response::json(['success' => true]);
+    }
+
+    public static function listSeniors(): mixed
+    {
+        $rows = Database::all("SELECT * FROM seniors WHERE is_verified = 1 OR status = 'approved' ORDER BY id DESC LIMIT 60");
+        return Response::json(['success' => true, 'seniors' => $rows]);
+    }
+
+    public static function notifications(array $authContext): mixed
+    {
+        $user = AuthMiddleware::requireAuth($authContext['user']);
+        $rows = Database::all('SELECT * FROM notifications WHERE user_email = ? ORDER BY id DESC LIMIT 30', [$user['email']]);
+        return Response::json(['success' => true, 'notifications' => $rows]);
+    }
+
+    public static function search(array $query): mixed
+    {
+        $q = trim((string)($query['q'] ?? ''));
+        if ($q === '') {
+            return Response::json(['success' => true, 'results' => ['colleges' => [], 'opportunities' => []]]);
+        }
+        $colleges = Database::all('SELECT id, name, state FROM colleges WHERE name LIKE ? OR state LIKE ? LIMIT 15', ["%{$q}%", "%{$q}%"]);
+        $opps = Database::all('SELECT id, title, organizer, opportunity_type FROM opportunities WHERE title LIKE ? LIMIT 15', ["%{$q}%"]);
+        return Response::json(['success' => true, 'results' => ['colleges' => $colleges, 'opportunities' => $opps]]);
+    }
+
+    public static function approveMentor(array $authContext, int $userId): mixed
+    {
+        $admin = AuthMiddleware::requireRole($authContext['user'], ['admin', 'super_admin', 'mentorship_admin']);
+        $user = Database::get('SELECT * FROM users WHERE id = ?', [$userId]);
+        if (!$user) {
+            return Response::error('Mentor account not found.', 404);
+        }
+        Database::run("UPDATE users SET approval_status = 'approved', status = 'active' WHERE id = ?", [$userId]);
+        Database::run("UPDATE mentor_profiles SET approval_status = 'approved' WHERE user_id = ?", [$userId]);
+        Database::run("UPDATE seniors SET is_verified = 1, status = 'approved' WHERE user_id = ? OR email = ?", [$userId, $user['email'] ?? '']);
+        Logger::log('info', 'Admin approved mentor', ['adminId' => $admin['id'], 'mentorUserId' => $userId]);
+        return Response::json(['success' => true, 'message' => 'Mentor account approved successfully.']);
+    }
+
+    public static function listChoiceFilling(array $authContext): mixed
+    {
+        AuthMiddleware::requireRole($authContext['user'], ['admin', 'super_admin', 'counselling_admin']);
+        $rows = Database::all('SELECT * FROM choice_filling_requests ORDER BY id DESC LIMIT 50');
+        return Response::json(['success' => true, 'requests' => $rows]);
+    }
+}

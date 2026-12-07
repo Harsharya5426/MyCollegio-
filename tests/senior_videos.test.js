@@ -107,7 +107,15 @@ test('Senior Experience Videos End-to-End Test Suite', async (t) => {
     });
 
     await t.test('10. Senior can upload a new experience video', async () => {
-        const seniorUser = await get("SELECT * FROM users WHERE role = 'senior' LIMIT 1");
+        const { run } = require('../src/db/sqlite');
+        let seniorUser = await get("SELECT * FROM users WHERE role = 'senior' LIMIT 1");
+        if (!seniorUser) {
+            const ins = await run(
+                "INSERT INTO users (name, email, role, status, approval_status, email_verified) VALUES (?, ?, 'senior', 'active', 'approved', 1)",
+                ['Test Senior Uploader', `senior.video.${Date.now()}@mycollegio.in`]
+            );
+            seniorUser = await get('SELECT * FROM users WHERE id = ?', [ins.lastID]);
+        }
         const token = signToken({ userId: seniorUser.id, role: 'senior' });
 
         const uploadPayload = {

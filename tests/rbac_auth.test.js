@@ -251,15 +251,16 @@ test('4. Mentor 11-field registration, uniqueness, pending approval block & Admi
     const mVerData = await mVer.json();
     mentorUserId = mVerData.user.id;
 
-    // Pending mentor login is blocked with pendingApproval: true
+    // Pending mentor can log in to explore the website, flagged with pendingApproval: true
     const pendingLogin = await fetch(`${baseUrl}/api/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ identifier: mentorPayload.email, password: mentorPayload.password, role: 'mentor' })
     });
-    assert.equal(pendingLogin.status, 403);
+    assert.equal(pendingLogin.status, 200);
     const pData = await pendingLogin.json();
     assert.equal(pData.pendingApproval, true);
+    assert.equal(pData.user.approval_status, 'pending');
 
     // Admin approves mentor
     const approveRes = await fetch(`${baseUrl}/api/admin/mentors/${mentorUserId}/approve`, {

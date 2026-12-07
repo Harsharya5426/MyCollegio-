@@ -1,6 +1,6 @@
 const crypto = require('crypto');
 const { all, get, run } = require('../db/sqlite');
-const { reportingChecklistsData } = require('../../data_service');
+const { reportingChecklistsData } = require('./data_service');
 
 const HACKATHON_KEYWORDS = [
     'hackathon', 'sih', 'smart india', 'codevita', 'competition', 'ideathon',

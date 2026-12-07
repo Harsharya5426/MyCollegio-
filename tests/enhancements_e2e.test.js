@@ -184,7 +184,7 @@ test('3. Mentor registration auto-generates permanent Mentor ID without manual i
     assert.match(mVerData.user.mentor_id, /^MC-MNT-\d{4}-/);
     mentorUser = mVerData.user;
 
-    // Pending approval check
+    // Pending mentor can access website while profile awaits admin approval
     const pendingLogin = await fetch(`${baseUrl}/api/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -195,7 +195,10 @@ test('3. Mentor registration auto-generates permanent Mentor ID without manual i
             requireEmailVerified: true
         })
     });
-    assert.equal(pendingLogin.status, 403);
+    assert.equal(pendingLogin.status, 200);
+    const pLoginData = await pendingLogin.json();
+    assert.equal(pLoginData.pendingApproval, true);
+    assert.equal(pLoginData.user.approval_status, 'pending');
 });
 
 test('4. Admin approves mentor, maps student-mentor, and both dashboards receive authorized mapped identities', async () => {

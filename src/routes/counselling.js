@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const { all, get, run } = require('../db/sqlite');
-const { reportingChecklistsData } = require('../../data_service');
+const { reportingChecklistsData } = require('../services/data_service');
 const { prioritizeItemsForDreamCollege } = require('../services/recommendation_service');
 
 // Choice Filling Requests
