@@ -479,7 +479,16 @@ $_ENV = $origEnv;
 Env::resetForTests();
 $pass('18. Fail-closed env/secret validation, hashToken guard, cron & api_router invalid-config checks verified');
 
-// 19. Email + Password Only Authentication Regression Suite (Google Auth Removed)
+// 19. Email + Password Only Authentication & Bcrypt/Scrypt Hash Compatibility Suite
+$syn2y = password_hash('SynthPass@123', PASSWORD_BCRYPT, ['cost' => 12]);
+$syn2a = '$2a$' . substr($syn2y, 4);
+$syn2b = '$2b$' . substr($syn2y, 4);
+$synScrypt = bin2hex(random_bytes(16)) . ':' . bin2hex(random_bytes(64));
+assertTrue(PasswordService::verify('SynthPass@123', $syn2y)['valid'] === true, '$2y$ bcrypt must verify');
+assertTrue(PasswordService::verify('SynthPass@123', $syn2a)['valid'] === true, '$2a$ bcrypt must verify');
+assertTrue(PasswordService::verify('SynthPass@123', $syn2b)['valid'] === true, '$2b$ bcrypt must verify');
+$scRes = PasswordService::verify('SynthPass@123', $synScrypt);
+assertTrue($scRes['valid'] === false && $scRes['legacyScrypt'] === true, 'Node.js salt:128hex scrypt format must be flagged as legacyScrypt');
 assertTrue(callApi('GET', '/api/auth/google/config', [], [], [], [], '', '127.0.0.19')['status'] === 404, 'GET /api/auth/google/config must return 404');
 assertTrue(callApi('POST', '/api/auth/google', ['idToken' => 'fake-token'], [], [], [], '', '127.0.0.19')['status'] === 404, 'POST /api/auth/google must return 404');
 assertTrue(callApi('POST', '/api/auth/login', ['email' => 'unver@test.com'], [], [], [], '', '127.0.0.19')['status'] === 400, 'Email-only login without password must fail');

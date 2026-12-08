@@ -27,7 +27,12 @@ final class PasswordService
         if ($storedHash === '') {
             return ['valid' => false, 'needsRehash' => false, 'legacyScrypt' => false];
         }
-        if (str_starts_with($storedHash, '$2y$') || str_starts_with($storedHash, '$2a$') || str_starts_with($storedHash, '$argon2')) {
+        if (
+            str_starts_with($storedHash, '$2y$') ||
+            str_starts_with($storedHash, '$2a$') ||
+            str_starts_with($storedHash, '$2b$') ||
+            str_starts_with($storedHash, '$argon2')
+        ) {
             $ok = password_verify($password, $storedHash);
             $rehash = $ok && password_needs_rehash($storedHash, PASSWORD_BCRYPT, ['cost' => 12]);
             return ['valid' => $ok, 'needsRehash' => $rehash, 'legacyScrypt' => false];
