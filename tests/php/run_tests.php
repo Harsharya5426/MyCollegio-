@@ -26,13 +26,22 @@ function callApi(
     array $query = [],
     array $cookies = [],
     array $headers = [],
-    string $rawBody = ''
+    string $rawBody = '',
+    string $ip = '127.0.0.1'
 ): array {
     try {
-        Router::dispatch($method, $path, $query, $body, $rawBody, $cookies, $headers, ['REMOTE_ADDR' => '127.0.0.1']);
+        Router::dispatch($method, $path, $query, $body, $rawBody, $cookies, $headers, ['REMOTE_ADDR' => $ip]);
         throw new RuntimeException("Expected ResponseSentException for {$method} {$path}");
     } catch (ResponseSentException $e) {
         return ['status' => $e->statusCode, 'body' => $e->payload];
+    }
+}
+
+// Clear file-based rate limits from prior test runs
+$rlDir = $privateRoot . '/logs/ratelimit';
+if (is_dir($rlDir)) {
+    foreach (glob($rlDir . '/*.json') ?: [] as $f) {
+        @unlink($f);
     }
 }
 
@@ -44,27 +53,34 @@ $pdo = new PDO('sqlite::memory:', null, null, [
 Database::connect($pdo);
 
 $pdo->exec("
-CREATE TABLE users (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, email TEXT UNIQUE, password_hash TEXT, role TEXT DEFAULT 'student', student_id TEXT UNIQUE, mentor_id TEXT UNIQUE, email_verified INTEGER DEFAULT 0, status TEXT DEFAULT 'active', approval_status TEXT DEFAULT 'approved', created_at DATETIME DEFAULT CURRENT_TIMESTAMP);
-CREATE TABLE pending_registrations (id INTEGER PRIMARY KEY AUTOINCREMENT, registration_token TEXT UNIQUE, email TEXT, role TEXT, full_name TEXT, password_hash TEXT, otp_hash TEXT, otp_expires_at DATETIME, attempts INTEGER DEFAULT 0, accepted_terms INTEGER DEFAULT 0, payload_json TEXT, email_delivery_status TEXT, brevo_message_id TEXT, status TEXT DEFAULT 'pending_otp', created_at DATETIME DEFAULT CURRENT_TIMESTAMP);
-CREATE TABLE user_sessions (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER, token_hash TEXT UNIQUE, csrf_token_hash TEXT, ip_address TEXT, user_agent TEXT, revoked INTEGER DEFAULT 0, last_active_at DATETIME DEFAULT CURRENT_TIMESTAMP, expires_at DATETIME);
+CREATE TABLE users (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, username TEXT, email TEXT UNIQUE, phone TEXT UNIQUE, google_id TEXT UNIQUE, password_hash TEXT, role TEXT DEFAULT 'student', home_state TEXT, exam TEXT, rank INTEGER, category TEXT DEFAULT 'OPEN', target_college TEXT, consent_accepted INTEGER DEFAULT 1, profile_completion INTEGER DEFAULT 25, student_id TEXT UNIQUE, mentor_id TEXT UNIQUE, email_verified INTEGER DEFAULT 0, status TEXT DEFAULT 'active', approval_status TEXT DEFAULT 'approved', failed_login_attempts INTEGER DEFAULT 0, locked_until DATETIME, reset_token_hash TEXT, reset_expires_at DATETIME, last_login_at DATETIME, updated_at DATETIME DEFAULT CURRENT_TIMESTAMP, created_at DATETIME DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE student_profiles (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER UNIQUE NOT NULL, full_name TEXT, student_id TEXT UNIQUE, email TEXT UNIQUE, mobile_number TEXT, dream_college TEXT DEFAULT '', updated_at DATETIME DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE admin_profiles (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER UNIQUE NOT NULL, username TEXT UNIQUE, full_name TEXT, email TEXT UNIQUE, last_2fa_at DATETIME);
+CREATE TABLE password_reset_tokens (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, email TEXT NOT NULL, token_hash TEXT UNIQUE NOT NULL, expires_at DATETIME NOT NULL, used_at DATETIME, created_at DATETIME DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE two_factor_challenges (id INTEGER PRIMARY KEY AUTOINCREMENT, challenge_id TEXT UNIQUE NOT NULL, user_id INTEGER NOT NULL, otp_hash TEXT NOT NULL, method TEXT DEFAULT 'email_otp', attempts INTEGER DEFAULT 0, expires_at DATETIME NOT NULL, verified INTEGER DEFAULT 0, ip_address TEXT, created_at DATETIME DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE email_verification_tokens (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, email TEXT NOT NULL, token_hash TEXT UNIQUE NOT NULL, otp_hash TEXT, expires_at DATETIME NOT NULL, consumed_at DATETIME, created_at DATETIME DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE login_activity_logs (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER, identifier TEXT, role TEXT, event_type TEXT NOT NULL, status TEXT NOT NULL, reason TEXT, ip_address TEXT, user_agent TEXT, created_at DATETIME DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE pending_registrations (id INTEGER PRIMARY KEY AUTOINCREMENT, role TEXT NOT NULL, full_name TEXT NOT NULL, email TEXT NOT NULL, mobile_number TEXT NOT NULL, password_hash TEXT NOT NULL, dream_college TEXT, requested_code TEXT, payload_json TEXT, terms_accepted INTEGER NOT NULL DEFAULT 0, terms_version TEXT NOT NULL, privacy_version TEXT NOT NULL, terms_accepted_at DATETIME NOT NULL, verification_token_hash TEXT UNIQUE NOT NULL, otp_hash TEXT NOT NULL, otp_expires_at DATETIME NOT NULL, attempts INTEGER DEFAULT 0, max_attempts INTEGER DEFAULT 5, resend_count INTEGER DEFAULT 0, last_sent_at DATETIME DEFAULT CURRENT_TIMESTAMP, email_verified INTEGER DEFAULT 0, email_delivery_status TEXT DEFAULT 'pending', brevo_message_id TEXT, expires_at DATETIME NOT NULL, consumed_at DATETIME, created_at DATETIME DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE user_sessions (id INTEGER PRIMARY KEY AUTOINCREMENT, token_jti TEXT UNIQUE NOT NULL, user_id INTEGER NOT NULL, revoked INTEGER DEFAULT 0, expires_at DATETIME NOT NULL, last_activity_at DATETIME DEFAULT CURRENT_TIMESTAMP, remember_me INTEGER DEFAULT 0, csrf_token_hash TEXT, ip_address TEXT, user_agent TEXT, created_at DATETIME DEFAULT CURRENT_TIMESTAMP);
 CREATE TABLE colleges (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, state TEXT);
-CREATE TABLE seniors (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER, name TEXT, email TEXT, is_verified INTEGER DEFAULT 1, status TEXT DEFAULT 'approved', verification_status TEXT DEFAULT 'verified');
+CREATE TABLE seniors (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER, name TEXT, email TEXT UNIQUE, is_verified INTEGER DEFAULT 1, status TEXT DEFAULT 'approved');
 CREATE TABLE mentor_profiles (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER, approval_status TEXT DEFAULT 'pending');
 CREATE TABLE senior_experience_videos (id INTEGER PRIMARY KEY AUTOINCREMENT, senior_id INTEGER, senior_name TEXT, senior_email TEXT, title TEXT, college_name TEXT, category TEXT, description TEXT, video_url TEXT, status TEXT DEFAULT 'pending');
-CREATE TABLE documents (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER, student_email TEXT, doc_type TEXT, original_name TEXT, stored_path TEXT, mime_type TEXT, file_size INTEGER);
+CREATE TABLE documents (id INTEGER PRIMARY KEY AUTOINCREMENT, student_email TEXT NOT NULL, doc_type TEXT NOT NULL, original_name TEXT NOT NULL, stored_filename TEXT NOT NULL, mime_type TEXT NOT NULL, size_bytes INTEGER NOT NULL, share_with_counsellor INTEGER DEFAULT 1, status TEXT DEFAULT 'active', created_at DATETIME DEFAULT CURRENT_TIMESTAMP);
 CREATE TABLE notifications (id INTEGER PRIMARY KEY AUTOINCREMENT, user_email TEXT, title TEXT, message TEXT);
 CREATE TABLE choice_filling_requests (id INTEGER PRIMARY KEY AUTOINCREMENT, student_name TEXT, status TEXT);
 CREATE TABLE counselling_authorities (id INTEGER PRIMARY KEY AUTOINCREMENT, code TEXT UNIQUE, name TEXT, official_website TEXT);
 CREATE TABLE official_announcements (id INTEGER PRIMARY KEY AUTOINCREMENT, authority_code TEXT, title TEXT, official_source_url TEXT);
 CREATE TABLE cutoff_records (id INTEGER PRIMARY KEY AUTOINCREMENT, authority_code TEXT, institute_name TEXT, branch_name TEXT, category TEXT, closing_rank INTEGER, status TEXT DEFAULT 'published');
 CREATE TABLE saved_colleges (id INTEGER PRIMARY KEY AUTOINCREMENT, student_email TEXT, college_name TEXT, branch_name TEXT, chance_level TEXT, notes TEXT, created_at DATETIME DEFAULT CURRENT_TIMESTAMP);
-CREATE TABLE chat_conversations (id INTEGER PRIMARY KEY AUTOINCREMENT, session_key TEXT UNIQUE, user_id INTEGER, user_email TEXT, title TEXT, domain_hint TEXT, updated_at DATETIME DEFAULT CURRENT_TIMESTAMP);
-CREATE TABLE chat_messages (id INTEGER PRIMARY KEY AUTOINCREMENT, conversation_id INTEGER, role TEXT, content TEXT);
-CREATE TABLE ai_interactions (id INTEGER PRIMARY KEY AUTOINCREMENT, interaction_id TEXT, user_id INTEGER, user_email TEXT, prompt TEXT, response TEXT, topic TEXT, model_used TEXT);
-CREATE TABLE opportunities (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT, organizer TEXT, opportunity_type TEXT, source_platform TEXT, source_url TEXT, registration_deadline TEXT, status TEXT, verification_status TEXT, is_active INTEGER DEFAULT 1, last_verified_at DATETIME);
-CREATE TABLE opportunity_expiry_audit_logs (id INTEGER PRIMARY KEY AUTOINCREMENT, opportunity_id TEXT, title TEXT, source_platform TEXT, registration_deadline TEXT, expired_at DATETIME);
-CREATE TABLE payments (id INTEGER PRIMARY KEY AUTOINCREMENT, order_id TEXT, student_email TEXT, net_amount INTEGER, status TEXT);
-CREATE TABLE service_purchases (id INTEGER PRIMARY KEY AUTOINCREMENT, order_id TEXT, student_email TEXT, payment_status TEXT, payment_gateway_ref TEXT, updated_at DATETIME);
+CREATE TABLE chat_conversations (id INTEGER PRIMARY KEY AUTOINCREMENT, session_key TEXT UNIQUE, user_id INTEGER, user_email TEXT, title TEXT, domain TEXT DEFAULT 'general', updated_at DATETIME DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE chat_messages (id INTEGER PRIMARY KEY AUTOINCREMENT, conversation_id INTEGER, sender TEXT NOT NULL, message TEXT NOT NULL);
+CREATE TABLE ai_interactions (id INTEGER PRIMARY KEY AUTOINCREMENT, user_email TEXT, detected_domain TEXT NOT NULL, prompt TEXT NOT NULL, response TEXT NOT NULL, sources_json TEXT, created_at DATETIME DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE opportunities (id TEXT PRIMARY KEY, title TEXT NOT NULL, organizer TEXT, opportunity_type TEXT DEFAULT 'Hackathon', source_platform TEXT NOT NULL, original_registration_url TEXT NOT NULL, source_url TEXT, registration_deadline TEXT, registration_status TEXT DEFAULT 'Open', is_active INTEGER DEFAULT 1, last_verified_at DATETIME);
+CREATE TABLE opportunity_expiry_audit_logs (id INTEGER PRIMARY KEY AUTOINCREMENT, record_id TEXT NOT NULL, source_table TEXT NOT NULL, title TEXT NOT NULL, provider TEXT, registration_deadline TEXT NOT NULL, grace_period_expired_at TEXT NOT NULL, deleted_at DATETIME DEFAULT CURRENT_TIMESTAMP, reason TEXT DEFAULT 'deadline_passed_48h');
+CREATE TABLE payments (id INTEGER PRIMARY KEY AUTOINCREMENT, order_id TEXT UNIQUE NOT NULL, gateway_payment_id TEXT, student_email TEXT NOT NULL, item_type TEXT NOT NULL, gross_amount INTEGER NOT NULL, net_amount INTEGER NOT NULL, status TEXT DEFAULT 'created', updated_at DATETIME DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE service_purchases (id INTEGER PRIMARY KEY AUTOINCREMENT, order_id TEXT UNIQUE NOT NULL, service_id INTEGER NOT NULL, student_name TEXT NOT NULL, student_email TEXT NOT NULL, student_phone TEXT NOT NULL, amount_paid INTEGER NOT NULL, payment_status TEXT NOT NULL DEFAULT 'Pending Payment', payment_gateway_ref TEXT, updated_at DATETIME DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE audit_logs (id INTEGER PRIMARY KEY AUTOINCREMENT, actor_id INTEGER, actor_email TEXT, actor_role TEXT, action TEXT NOT NULL, target_type TEXT, target_id TEXT, outcome TEXT DEFAULT 'success', metadata TEXT, ip_address TEXT, created_at DATETIME DEFAULT CURRENT_TIMESTAMP);
 ");
 
 // Seed minimal test rows
@@ -89,10 +105,10 @@ assertTrue($r['status'] === 200 && $r['body']['success'] === true, 'Health check
 $pass('1. GET /api/health returns PHP 8.2 runtime status');
 
 // 2. Registration T&C enforcement + pending isolation + Email OTP
-$rNoTerms = callApi('POST', '/api/auth/register/student', ['name' => 'Aarav', 'email' => 'aarav@test.com', 'password' => 'Pass@1234', 'accepted_terms' => false]);
+$rNoTerms = callApi('POST', '/api/auth/register/student', ['name' => 'Aarav', 'email' => 'aarav@test.com', 'mobile_number' => '9876543210', 'password' => 'Pass@1234', 'accepted_terms' => false]);
 assertTrue($rNoTerms['status'] === 400, 'Expected 400 when terms not accepted');
 
-$rReg = callApi('POST', '/api/auth/register/student', ['name' => 'Aarav', 'email' => 'aarav@test.com', 'password' => 'Pass@1234', 'accepted_terms' => true]);
+$rReg = callApi('POST', '/api/auth/register/student', ['name' => 'Aarav', 'email' => 'aarav@test.com', 'mobile_number' => '9876543210', 'password' => 'Pass@1234', 'accepted_terms' => true]);
 assertTrue($rReg['status'] === 201 && $rReg['body']['email_delivery']['status'] === 'mocked', 'Pending registration failed');
 assertTrue(Database::get('SELECT id FROM users WHERE email = ?', ['aarav@test.com']) === null, 'User must NOT exist before OTP verification');
 $pass('2. Student registration enforces T&C, isolates pending_registrations, and sends mock Email OTP');
@@ -110,7 +126,7 @@ $rLogin = callApi('POST', '/api/auth/login', ['email' => 'aarav@test.com', 'pass
 assertTrue($rLogin['status'] === 200 && !empty($rLogin['body']['csrfToken']), 'Valid login failed');
 
 // Legacy scrypt detection
-Database::run("INSERT INTO users (name, email, password_hash, role, status) VALUES ('Legacy', 'legacy@test.com', ?, 'student', 'active')", ['abcd1234abcd1234:' . str_repeat('a', 128)]);
+Database::run("INSERT INTO users (name, email, password_hash, role, email_verified, status) VALUES ('Legacy', 'legacy@test.com', ?, 'student', 1, 'active')", ['abcd1234abcd1234:' . str_repeat('a', 128)]);
 $rScrypt = callApi('POST', '/api/auth/login', ['email' => 'legacy@test.com', 'password' => 'Anything']);
 assertTrue($rScrypt['status'] === 403 && ($rScrypt['body']['code'] ?? '') === 'LEGACY_SCRYPT_RESET_REQUIRED', 'Legacy scrypt detection failed');
 $pass('3. OTP verification generates MC-STU-* ID, login verifies bcrypt, and legacy scrypt is safely flagged');
@@ -119,7 +135,7 @@ $pass('3. OTP verification generates MC-STU-* ID, login verifies bcrypt, and leg
 $sessionRow = Database::get('SELECT * FROM user_sessions ORDER BY id DESC LIMIT 1');
 $rawToken = bin2hex(random_bytes(16));
 $rawCsrf = bin2hex(random_bytes(16));
-Database::run('UPDATE user_sessions SET token_hash = ?, csrf_token_hash = ? WHERE id = ?', [
+Database::run('UPDATE user_sessions SET token_jti = ?, csrf_token_hash = ? WHERE id = ?', [
     AuthMiddleware::hashToken($rawToken),
     AuthMiddleware::hashToken($rawCsrf),
     $sessionRow['id']
@@ -150,15 +166,18 @@ $pass('5. College Predictor tiers & AI local DB synthesizer work accurately');
 
 // 6. Strict 48-hour UTC expiry rule
 $nowIso = '2026-12-06T12:00:00Z';
-Database::run("INSERT INTO opportunities (title, source_platform, registration_deadline, is_active) VALUES ('Keep47h', 'Brabble', '2026-12-04T13:00:00Z', 1)");
-Database::run("INSERT INTO opportunities (title, source_platform, registration_deadline, is_active) VALUES ('Expire49h', 'Brabble', '2026-12-04T11:00:00Z', 1)");
-Database::run("INSERT INTO opportunities (title, source_platform, registration_deadline, is_active) VALUES ('InvalidDate', 'Brabble', 'TBD', 1)");
+Database::run("INSERT INTO opportunities (id, title, source_platform, original_registration_url, registration_deadline, is_active) VALUES ('opp_47', 'Keep47h', 'Brabble', 'https://example.com/47', '2026-12-04T13:00:00Z', 1)");
+Database::run("INSERT INTO opportunities (id, title, source_platform, original_registration_url, registration_deadline, is_active) VALUES ('opp_48', 'KeepExact48h', 'Brabble', 'https://example.com/48', '2026-12-04T12:00:00Z', 1)");
+Database::run("INSERT INTO opportunities (id, title, source_platform, original_registration_url, registration_deadline, is_active) VALUES ('opp_49', 'Expire49h', 'Brabble', 'https://example.com/49', '2026-12-04T11:00:00Z', 1)");
+Database::run("INSERT INTO opportunities (id, title, source_platform, original_registration_url, registration_deadline, is_active) VALUES ('opp_inv', 'InvalidDate', 'Brabble', 'https://example.com/inv', 'TBD', 1)");
 $expRes = OpportunitySyncService::deleteExpiredStrict48h($nowIso);
 assertTrue($expRes['deleted'] === 1, 'Expected exactly 1 expired opportunity deleted');
 assertTrue(Database::get("SELECT id FROM opportunities WHERE title = 'Keep47h'") !== null, '47h record must be kept');
+assertTrue(Database::get("SELECT id FROM opportunities WHERE title = 'KeepExact48h'") !== null, 'Exact 48h boundary must be kept');
 assertTrue(Database::get("SELECT id FROM opportunities WHERE title = 'InvalidDate'") !== null, 'Invalid deadline must be kept');
 assertTrue(Database::get("SELECT id FROM opportunities WHERE title = 'Expire49h'") === null, '49h record must be deleted');
-assertTrue(Database::get("SELECT id FROM opportunity_expiry_audit_logs WHERE title = 'Expire49h'") !== null, 'Expiry audit log missing');
+$auditExp = Database::get("SELECT * FROM opportunity_expiry_audit_logs WHERE record_id = 'opp_49'");
+assertTrue($auditExp !== null && $auditExp['source_table'] === 'opportunities' && !empty($auditExp['grace_period_expired_at']), 'Expiry audit log schema mismatch');
 $pass('6. Strict >48h UTC expiry rule preserves <=48h/invalid records and logs deletions');
 
 // 7. Razorpay webhook HMAC + CORS + Production Env guard
@@ -205,4 +224,131 @@ $rVids = callApi('GET', '/api/senior-videos');
 assertTrue($rVids['status'] === 200, 'Senior videos list failed');
 $pass('8. Secondary PHP controllers (documents vault, search, senior-videos) verified');
 
-echo "\nCompleted: {$passed}/8 PHP 8.2 migration test suites passed.\n";
+// 9. Session idle timeout, logout revocation & audit_logs persistence
+$_ENV['SESSION_IDLE_MINUTES'] = '10';
+$staleTime = gmdate('Y-m-d H:i:s', time() - 700);
+Database::run('UPDATE user_sessions SET last_activity_at = ? WHERE id = ?', [$staleTime, $sessionRow['id']]);
+$rStale = callApi('GET', '/api/auth/me', [], [], ['mc_session' => $rawToken]);
+assertTrue($rStale['status'] === 401, 'Idle-expired session should return 401');
+$revRow = Database::get('SELECT revoked FROM user_sessions WHERE id = ?', [$sessionRow['id']]);
+assertTrue((int)$revRow['revoked'] === 1, 'Idle-expired session must be marked revoked');
+assertTrue(Database::get("SELECT id FROM audit_logs WHERE action = 'auth.login'") !== null, 'audit_logs should record login');
+$pass('9. Session idle timeout revocation and audit_logs persistence verified');
+
+// 10. Server-side Dashboard HTML Protection (AuthMiddleware::checkDashboardAccess)
+$anonDash = AuthMiddleware::checkDashboardAccess('/student-dashboard.html', null);
+assertTrue($anonDash['action'] === 'redirect' && str_contains($anonDash['location'], 'authRequired=1'), 'Unauthenticated user must be redirected');
+$stuUser = ['role' => 'student', 'email_verified' => 1, 'approval_status' => 'approved'];
+$stuOk = AuthMiddleware::checkDashboardAccess('/student-dashboard.html', $stuUser);
+$stuDeniedAdmin = AuthMiddleware::checkDashboardAccess('/admin.html', $stuUser);
+$stuDeniedMentor = AuthMiddleware::checkDashboardAccess('/mentor-dashboard.html', $stuUser);
+assertTrue($stuOk['action'] === 'allow' && $stuOk['file'] === 'dashboard.html', 'Student should access student dashboard');
+assertTrue($stuDeniedAdmin['action'] === 'deny' && $stuDeniedAdmin['status'] === 403, 'Student must get 403 on admin.html');
+assertTrue($stuDeniedMentor['action'] === 'deny' && $stuDeniedMentor['status'] === 403, 'Student must get 403 on mentor-dashboard.html');
+$pendingMentor = ['role' => 'senior', 'email_verified' => 1, 'approval_status' => 'pending'];
+$pendCheck = AuthMiddleware::checkDashboardAccess('/mentor-dashboard.html', $pendingMentor);
+assertTrue($pendCheck['action'] === 'redirect' && $pendCheck['location'] === '/mentor-pending.html', 'Pending mentor must redirect to mentor-pending.html');
+$adminUser = ['role' => 'admin', 'email_verified' => 1];
+assertTrue(AuthMiddleware::checkDashboardAccess('/admin.html', $adminUser)['action'] === 'allow', 'Admin should access admin.html');
+$pass('10. Server-side dashboard HTML role protection verified (student, mentor, admin, unauthenticated)');
+
+// 11. Razorpay webhook transactional persistence, idempotency & out-of-order protection
+Database::run("INSERT INTO payments (order_id, student_email, item_type, gross_amount, net_amount, status) VALUES ('ord_wh_1', 'aarav@test.com', 'counselling_service', 999, 999, 'created')");
+Database::run("INSERT INTO service_purchases (order_id, service_id, student_name, student_email, student_phone, amount_paid, payment_status) VALUES ('ord_wh_1', 1, 'Aarav', 'aarav@test.com', '9876543210', 999, 'Pending Payment')");
+$capPayload = json_encode(['event' => 'payment.captured', 'payload' => ['payment' => ['entity' => ['id' => 'pay_rzp_1', 'order_id' => 'ord_wh_1']]]]);
+$capSig = hash_hmac('sha256', $capPayload, 'test-webhook-secret');
+$rCap1 = callApi('POST', '/api/payments/webhook', [], [], [], ['x-razorpay-signature' => $capSig], $capPayload);
+$rCap2 = callApi('POST', '/api/payments/webhook', [], [], [], ['x-razorpay-signature' => $capSig], $capPayload);
+assertTrue($rCap1['status'] === 200 && $rCap2['status'] === 200, 'Duplicate captured webhook should be idempotent 200');
+$failPayload = json_encode(['event' => 'payment.failed', 'payload' => ['payment' => ['entity' => ['id' => 'pay_rzp_fail', 'order_id' => 'ord_wh_1']]]]);
+$failSig = hash_hmac('sha256', $failPayload, 'test-webhook-secret');
+callApi('POST', '/api/payments/webhook', [], [], [], ['x-razorpay-signature' => $failSig], $failPayload);
+$payRow = Database::get("SELECT status, gateway_payment_id FROM payments WHERE order_id = 'ord_wh_1'");
+$purRow = Database::get("SELECT payment_status, payment_gateway_ref FROM service_purchases WHERE order_id = 'ord_wh_1'");
+assertTrue($payRow['status'] === 'captured' && $payRow['gateway_payment_id'] === 'pay_rzp_1', 'Out-of-order failed webhook must not overwrite captured payment');
+assertTrue($purRow['payment_status'] === 'Payment Successful' && $purRow['payment_gateway_ref'] === 'pay_rzp_1', 'Service purchase must transition to Payment Successful');
+$pass('11. Razorpay webhook transactional persistence, idempotency, and out-of-order guard verified');
+
+// 12. Phase 2: Mentor registration, duplicate email, resend cooldown, expired OTP & concurrent OTP verification
+$rMentor = callApi('POST', '/api/auth/register/mentor', ['name' => 'Dr. Meera', 'email' => 'meera@test.com', 'mobile_number' => '9876500001', 'password' => 'Pass@1234', 'accepted_terms' => true], [], [], [], '', '127.0.0.12');
+assertTrue($rMentor['status'] === 201, 'Mentor registration failed');
+$rCooldown = callApi('POST', '/api/auth/resend-registration-otp', ['email' => 'meera@test.com'], [], [], [], '', '127.0.0.12');
+assertTrue($rCooldown['status'] === 429, 'Resend OTP cooldown must return 429');
+// Allow resend after 61s
+Database::run("UPDATE pending_registrations SET last_sent_at = ? WHERE email = 'meera@test.com'", [gmdate('Y-m-d H:i:s', time() - 65)]);
+$rResend = callApi('POST', '/api/auth/resend-registration-otp', ['email' => 'meera@test.com'], [], [], [], '', '127.0.0.12');
+assertTrue($rResend['status'] === 200, 'Resend OTP after cooldown failed');
+// Verify mentor OTP + test concurrent replay returns 404/409
+$mOtp = '223344';
+Database::run("UPDATE pending_registrations SET otp_hash = ? WHERE email = 'meera@test.com'", [AuthMiddleware::hashToken($mOtp)]);
+$rMVerify = callApi('POST', '/api/auth/verify-registration-otp', ['email' => 'meera@test.com', 'otp' => $mOtp], [], [], [], '', '127.0.0.12');
+assertTrue($rMVerify['status'] === 200 && str_starts_with($rMVerify['body']['user']['mentor_id'], 'MC-MNT-') && $rMVerify['body']['pendingApproval'] === true, 'Mentor OTP verification failed');
+$rMReplay = callApi('POST', '/api/auth/verify-registration-otp', ['email' => 'meera@test.com', 'otp' => $mOtp], [], [], [], '', '127.0.0.12');
+assertTrue($rMReplay['status'] === 404, 'Replaying consumed registration OTP must fail');
+$rDupEmail = callApi('POST', '/api/auth/register/student', ['name' => 'Dup', 'email' => 'meera@test.com', 'mobile_number' => '9876500002', 'password' => 'Pass@1234', 'accepted_terms' => true], [], [], [], '', '127.0.0.12');
+assertTrue($rDupEmail['status'] === 409, 'Duplicate email registration must return 409');
+$rAdminReg = callApi('POST', '/api/auth/register/admin', ['email' => 'evil@test.com'], [], [], [], '', '127.0.0.12');
+assertTrue($rAdminReg['status'] === 403, 'Public admin registration must return 403');
+$pass('12. Mentor OTP, resend cooldown, replay/concurrent protection, duplicate email & admin reg block verified');
+
+// 13. Phase 2: Legacy scrypt password recovery (forgot-password -> reset-password -> session revocation -> bcrypt login)
+$legacyUser = Database::get("SELECT id FROM users WHERE email = 'legacy@test.com'");
+$legacyTok = bin2hex(random_bytes(16));
+$legacyCsrf = bin2hex(random_bytes(16));
+Database::run('INSERT INTO user_sessions (user_id, token_jti, csrf_token_hash, expires_at) VALUES (?, ?, ?, ?)', [
+    $legacyUser['id'], AuthMiddleware::hashToken($legacyTok), AuthMiddleware::hashToken($legacyCsrf), gmdate('Y-m-d H:i:s', time() + 3600)
+]);
+$rForgotUnknown = callApi('POST', '/api/auth/forgot-password', ['email' => 'nobody@test.com'], [], [], [], '', '127.0.0.13');
+$rForgotLegacy = callApi('POST', '/api/auth/forgot-password', ['email' => 'legacy@test.com'], [], [], [], '', '127.0.0.13');
+assertTrue($rForgotUnknown['status'] === 200 && $rForgotLegacy['status'] === 200 && !empty($rForgotLegacy['body']['resetToken']), 'Forgot password non-enumerating flow failed');
+$resetCode = $rForgotLegacy['body']['resetToken'];
+$rBadReset = callApi('POST', '/api/auth/reset-password', ['token' => '000000', 'newPassword' => 'NewPass@123'], [], [], [], '', '127.0.0.13');
+assertTrue($rBadReset['status'] === 400, 'Invalid reset token must return 400');
+$rResetOk = callApi('POST', '/api/auth/reset-password', ['token' => $resetCode, 'newPassword' => 'NewPass@123'], [], [], [], '', '127.0.0.13');
+assertTrue($rResetOk['status'] === 200, 'Legacy password reset failed');
+$rResetReuse = callApi('POST', '/api/auth/reset-password', ['token' => $resetCode, 'newPassword' => 'NewPass@1234'], [], [], [], '', '127.0.0.13');
+assertTrue($rResetReuse['status'] === 400, 'Reused reset token must fail');
+$rOldSess = callApi('GET', '/api/auth/me', [], [], ['mc_session' => $legacyTok], [], '', '127.0.0.13');
+assertTrue($rOldSess['status'] === 401, 'Old session must be revoked after password reset');
+$rNewLogin = callApi('POST', '/api/auth/login', ['email' => 'legacy@test.com', 'password' => 'NewPass@123'], [], [], [], '', '127.0.0.13');
+assertTrue($rNewLogin['status'] === 200 && !empty($rNewLogin['body']['user']['email']), 'Login with upgraded PHP bcrypt password failed');
+$pass('13. Legacy scrypt account recovery, single-use reset token, session revocation & bcrypt login verified');
+
+// 14. Phase 2: Admin login + 2FA challenge + single-use consumption + RBAC
+$adminHash = PasswordService::hash('Admin@1234');
+Database::run("INSERT INTO users (name, username, email, password_hash, role, email_verified, status) VALUES ('Super Admin', 'superadmin', 'admin@test.com', ?, 'admin', 1, 'active')", [$adminHash]);
+$rAdmLogin = callApi('POST', '/api/auth/admin/login', ['identifier' => 'admin@test.com', 'password' => 'Admin@1234'], [], [], [], '', '127.0.0.14');
+assertTrue($rAdmLogin['status'] === 200 && !empty($rAdmLogin['body']['requires2FA']) && !empty($rAdmLogin['body']['challengeId']), 'Admin login must require 2FA');
+$chId = $rAdmLogin['body']['challengeId'];
+$otp2fa = $rAdmLogin['body']['dev2faOtp'];
+$rBad2fa = callApi('POST', '/api/auth/admin/verify-2fa', ['challengeId' => $chId, 'otp' => '999999'], [], [], [], '', '127.0.0.14');
+assertTrue($rBad2fa['status'] === 401, 'Invalid 2FA code must return 401');
+$rOk2fa = callApi('POST', '/api/auth/admin/verify-2fa', ['challengeId' => $chId, 'otp' => $otp2fa], [], [], [], '', '127.0.0.14');
+assertTrue($rOk2fa['status'] === 200 && $rOk2fa['body']['user']['role'] === 'admin', 'Valid 2FA verification failed');
+$rReplay2fa = callApi('POST', '/api/auth/admin/verify-2fa', ['challengeId' => $chId, 'otp' => $otp2fa], [], [], [], '', '127.0.0.14');
+assertTrue($rReplay2fa['status'] === 401, 'Replaying 2FA challenge must fail');
+// Student cannot log in via admin portal
+$rStuAdmin = callApi('POST', '/api/auth/admin/login', ['identifier' => 'legacy@test.com', 'password' => 'NewPass@123'], [], [], [], '', '127.0.0.14');
+assertTrue($rStuAdmin['status'] === 403, 'Student must be blocked from admin portal');
+$pass('14. Admin login, 2FA challenge lifecycle, single-use replay block & portal RBAC verified');
+
+// 15. Phase 2: Profile update, dream-college, CSRF on profile & account soft-delete safeguards
+$profSess = Database::get('SELECT * FROM user_sessions WHERE user_id = ? AND revoked = 0 ORDER BY id DESC LIMIT 1', [$legacyUser['id']]);
+$pTok = bin2hex(random_bytes(16));
+$pCsrf = bin2hex(random_bytes(16));
+Database::run('UPDATE user_sessions SET token_jti = ?, csrf_token_hash = ? WHERE id = ?', [AuthMiddleware::hashToken($pTok), AuthMiddleware::hashToken($pCsrf), $profSess['id']]);
+$rProfNoCsrf = callApi('PUT', '/api/auth/profile', ['home_state' => 'Delhi'], [], ['mc_session' => $pTok, 'mc_csrf' => $pCsrf], [], '', '127.0.0.15');
+assertTrue($rProfNoCsrf['status'] === 403, 'Profile PUT without CSRF header must return 403');
+$rProfOk = callApi('PUT', '/api/auth/profile', ['home_state' => 'Delhi', 'exam' => 'JEE Main', 'rank' => 4500, 'role' => 'admin'], [], ['mc_session' => $pTok, 'mc_csrf' => $pCsrf], ['X-CSRF-Token' => $pCsrf], '', '127.0.0.15');
+assertTrue($rProfOk['status'] === 200 && $rProfOk['body']['user']['home_state'] === 'Delhi' && $rProfOk['body']['user']['role'] === 'student', 'Profile update failed or allowed role escalation');
+$rDream = callApi('PUT', '/api/auth/dream-college', ['dreamCollege' => 'IIT Bombay'], [], ['mc_session' => $pTok, 'mc_csrf' => $pCsrf], ['X-CSRF-Token' => $pCsrf], '', '127.0.0.15');
+assertTrue($rDream['status'] === 200 && $rDream['body']['identity']['dreamCollege'] === 'IIT Bombay', 'Dream college update failed');
+$rDelAcc = callApi('DELETE', '/api/auth/account', [], [], ['mc_session' => $pTok, 'mc_csrf' => $pCsrf], ['X-CSRF-Token' => $pCsrf], '', '127.0.0.15');
+assertTrue($rDelAcc['status'] === 200, 'Account soft delete failed');
+$delUserRow = Database::get('SELECT status FROM users WHERE id = ?', [$legacyUser['id']]);
+assertTrue($delUserRow['status'] === 'deleted', 'Account status must be set to deleted (preserving user/payment records)');
+$rDeletedMe = callApi('GET', '/api/auth/me', [], [], ['mc_session' => $pTok], [], '', '127.0.0.15');
+assertTrue($rDeletedMe['status'] === 401, 'Deleted account session must be rejected');
+$pass('15. Profile update, anti-escalation, dream-college, CSRF & account deletion safeguards verified');
+
+echo "\nCompleted: {$passed}/15 PHP 8.2 migration test suites passed.\n";

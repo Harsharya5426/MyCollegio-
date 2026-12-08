@@ -63,30 +63,86 @@ final class Router
             return PlatformController::publicStats();
         }
 
-        // Auth routes
+        // Auth routes (with stricter per-IP rate limits on auth endpoints)
+        if (str_starts_with($uriPath, '/api/auth/')) {
+            Security::checkRateLimit('auth', $ip, 20, 60);
+        }
         if ($upper === 'GET' && $uriPath === '/api/auth/csrf') {
             return AuthController::csrf($authContext, $cookies, $server);
         }
         if ($upper === 'POST' && $uriPath === '/api/auth/register') {
-            return AuthController::register($body);
+            return AuthController::register($body, '', $server);
         }
         if ($upper === 'POST' && $uriPath === '/api/auth/register/student') {
-            return AuthController::register($body, 'student');
+            Security::checkRateLimit('auth_strict', $ip, 15, 60);
+            return AuthController::register($body, 'student', $server);
         }
         if ($upper === 'POST' && $uriPath === '/api/auth/register/mentor') {
-            return AuthController::register($body, 'senior');
+            Security::checkRateLimit('auth_strict', $ip, 15, 60);
+            return AuthController::register($body, 'senior', $server);
+        }
+        if ($upper === 'POST' && $uriPath === '/api/auth/register/admin') {
+            return AuthController::registerAdminDisabled();
         }
         if ($upper === 'POST' && $uriPath === '/api/auth/verify-registration-otp') {
             return AuthController::verifyRegistrationOtp($body, $server);
         }
+        if ($upper === 'POST' && $uriPath === '/api/auth/resend-registration-otp') {
+            Security::checkRateLimit('auth_strict', $ip, 15, 60);
+            return AuthController::resendRegistrationOtp($body, $server);
+        }
+        if ($upper === 'POST' && $uriPath === '/api/auth/verify-email') {
+            return AuthController::verifyEmail($body, $server);
+        }
+        if ($upper === 'POST' && $uriPath === '/api/auth/resend-verification') {
+            Security::checkRateLimit('auth_strict', $ip, 15, 60);
+            return AuthController::resendVerification($body, $server);
+        }
+        if ($upper === 'POST' && $uriPath === '/api/auth/forgot-password') {
+            Security::checkRateLimit('auth_strict', $ip, 15, 60);
+            return AuthController::forgotPassword($body, $server);
+        }
+        if ($upper === 'POST' && $uriPath === '/api/auth/reset-password') {
+            Security::checkRateLimit('auth_strict', $ip, 15, 60);
+            return AuthController::resetPassword($body, $server);
+        }
         if ($upper === 'POST' && $uriPath === '/api/auth/login') {
             return AuthController::login($body, $server);
+        }
+        if ($upper === 'POST' && $uriPath === '/api/auth/admin/login') {
+            Security::checkRateLimit('auth_strict', $ip, 15, 60);
+            return AuthController::adminLogin($body, $server);
+        }
+        if ($upper === 'POST' && $uriPath === '/api/auth/admin/verify-2fa') {
+            Security::checkRateLimit('auth_strict', $ip, 15, 60);
+            return AuthController::verifyAdminTwoFactor($body, $server);
+        }
+        if ($upper === 'POST' && $uriPath === '/api/auth/google') {
+            return AuthController::googleLogin($body, $server);
+        }
+        if ($upper === 'POST' && $uriPath === '/api/auth/demo-login') {
+            return AuthController::demoLogin($body, $server);
         }
         if ($upper === 'POST' && $uriPath === '/api/auth/logout') {
             return AuthController::logout($authContext, $server);
         }
         if ($upper === 'GET' && $uriPath === '/api/auth/me') {
             return AuthController::me($authContext);
+        }
+        if ($upper === 'GET' && $uriPath === '/api/auth/profile') {
+            return AuthController::getProfile($authContext);
+        }
+        if (($upper === 'PUT' || $upper === 'PATCH') && $uriPath === '/api/auth/profile') {
+            return AuthController::updateProfile($authContext, $body, $server);
+        }
+        if ($upper === 'PUT' && $uriPath === '/api/auth/dream-college') {
+            return AuthController::updateDreamCollege($authContext, $body, $server);
+        }
+        if ($upper === 'POST' && $uriPath === '/api/auth/role-upgrade') {
+            return AuthController::roleUpgrade($authContext, $body, $server);
+        }
+        if ($upper === 'DELETE' && $uriPath === '/api/auth/account') {
+            return AuthController::deleteAccount($authContext, $server);
         }
 
         // Predictor & Shortlist

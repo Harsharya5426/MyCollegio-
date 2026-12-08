@@ -70,7 +70,7 @@ final class AuthMiddleware
 
         $tokenHash = self::hashToken($token);
         $session = Database::get(
-            'SELECT * FROM user_sessions WHERE token_hash = ? AND revoked = 0',
+            'SELECT * FROM user_sessions WHERE token_jti = ? AND revoked = 0',
             [$tokenHash]
         );
         if (!$session) {
@@ -87,7 +87,20 @@ final class AuthMiddleware
         }
         unset($user['password_hash']);
 
-        Database::run('UPDATE user_sessions SET last_active_at = CURRENT_TIMESTAMP WHERE id = ?', [$session['id']]);
+        $isAdminRole = in_array($user['role'] ?? '', ['admin', 'super_admin', 'counselling_admin', 'hackathon_admin', 'mentorship_admin'], true);
+        $idleLimitMins = $isAdminRole
+            ? max(1, (int)Env::get('ADMIN_IDLE_MINUTES', '30'))
+            : (!empty($session['remember_me']) ? 43200 : max(1, (int)Env::get('SESSION_IDLE_MINUTES', '120')));
+
+        if (!empty($session['last_activity_at'])) {
+            $lastActTs = strtotime((string)$session['last_activity_at']);
+            if ($lastActTs !== false && (time() - $lastActTs) > ($idleLimitMins * 60)) {
+                Database::run('UPDATE user_sessions SET revoked = 1 WHERE id = ?', [$session['id']]);
+                return ['user' => null, 'session' => null, 'authSource' => 'none'];
+            }
+        }
+
+        Database::run('UPDATE user_sessions SET last_activity_at = CURRENT_TIMESTAMP WHERE id = ?', [$session['id']]);
         return ['user' => $user, 'session' => $session, 'authSource' => $authSource];
     }
 
@@ -129,5 +142,75 @@ final class AuthMiddleware
             Response::error('Forbidden: insufficient role permissions.', 403);
         }
         return $u;
+    }
+
+    public static function getDashboardPathForRole(?string $role): string
+    {
+        return match ($role) {
+            'senior' => '/mentor-dashboard.html',
+            'admin', 'super_admin', 'counselling_admin', 'hackathon_admin', 'mentorship_admin' => '/admin.html',
+            default => '/student-dashboard.html',
+        };
+    }
+
+    /**
+     * Evaluate server-side HTML access for protected dashboard pages.
+     * Returns ['action' => 'allow'|'redirect'|'deny', 'status' => int, 'location' => ?string, 'file' => ?string]
+     */
+    public static function checkDashboardAccess(string $uriPath, ?array $user): array
+    {
+        $adminRoles = ['admin', 'super_admin', 'counselling_admin', 'hackathon_admin', 'mentorship_admin'];
+        $path = '/' . ltrim((string)(parse_url($uriPath, PHP_URL_PATH) ?: '/'), '/');
+
+        $routeMap = [
+            '/student-dashboard' => ['roles' => ['student'], 'file' => 'dashboard.html'],
+            '/student-dashboard.html' => ['roles' => ['student'], 'file' => 'dashboard.html'],
+            '/dashboard' => ['roles' => array_merge(['student', 'senior'], $adminRoles), 'file' => 'dashboard.html', 'redirectByRole' => true],
+            '/dashboard.html' => ['roles' => array_merge(['student', 'senior'], $adminRoles), 'file' => 'dashboard.html', 'redirectByRole' => true],
+            '/mentor-dashboard' => ['roles' => ['senior'], 'file' => 'mentor-dashboard.html'],
+            '/mentor-dashboard.html' => ['roles' => ['senior'], 'file' => 'mentor-dashboard.html'],
+            '/admin-dashboard' => ['roles' => $adminRoles, 'file' => 'admin.html'],
+            '/admin-dashboard.html' => ['roles' => $adminRoles, 'file' => 'admin.html'],
+            '/admin' => ['roles' => $adminRoles, 'file' => 'admin.html'],
+            '/admin.html' => ['roles' => $adminRoles, 'file' => 'admin.html'],
+        ];
+
+        if (!isset($routeMap[$path])) {
+            return ['action' => 'not_found', 'status' => 404, 'location' => null, 'file' => null];
+        }
+
+        if (!$user) {
+            return [
+                'action' => 'redirect',
+                'status' => 302,
+                'location' => '/index.html?authRequired=1&redirect=' . rawurlencode($uriPath),
+                'file' => null,
+            ];
+        }
+
+        $role = (string)($user['role'] ?? 'student');
+        if ((int)($user['email_verified'] ?? 0) !== 1 && !in_array($role, ['admin', 'super_admin'], true)) {
+            return ['action' => 'redirect', 'status' => 302, 'location' => '/index.html?verifyRequired=1', 'file' => null];
+        }
+
+        $cfg = $routeMap[$path];
+        if (!in_array($role, $cfg['roles'], true)) {
+            return [
+                'action' => 'deny',
+                'status' => 403,
+                'location' => self::getDashboardPathForRole($role),
+                'file' => null,
+            ];
+        }
+
+        if ($role === 'senior' && ($user['approval_status'] ?? 'approved') !== 'approved') {
+            return ['action' => 'redirect', 'status' => 302, 'location' => '/mentor-pending.html', 'file' => null];
+        }
+
+        if (!empty($cfg['redirectByRole']) && $role !== 'student') {
+            return ['action' => 'redirect', 'status' => 302, 'location' => self::getDashboardPathForRole($role), 'file' => null];
+        }
+
+        return ['action' => 'allow', 'status' => 200, 'location' => null, 'file' => $cfg['file']];
     }
 }

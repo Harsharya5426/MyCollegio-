@@ -24,7 +24,7 @@ final class AiController
         $sessionKey = 'conv_' . bin2hex(random_bytes(8));
 
         Database::run(
-            'INSERT INTO chat_conversations (session_key, user_id, user_email, title, domain_hint) VALUES (?, ?, ?, ?, ?)',
+            'INSERT INTO chat_conversations (session_key, user_id, user_email, title, domain) VALUES (?, ?, ?, ?, ?)',
             [$sessionKey, $user['id'], $user['email'], $title, $domain]
         );
         $conv = Database::get('SELECT * FROM chat_conversations WHERE session_key = ?', [$sessionKey]);
@@ -105,11 +105,12 @@ final class AiController
             $answer = "Based on MyCollegio's verified database ({$authList}), please use the College Predictor (`/predictor.html`) with your exact rank/category and check Official Announcements (`/counselling.html`) for verified dates. (Local database synthesizer active.)";
         }
 
-        $interactionId = 'ai_' . bin2hex(random_bytes(8));
-        Database::run(
-            'INSERT INTO ai_interactions (interaction_id, user_id, user_email, prompt, response, topic, model_used) VALUES (?, ?, ?, ?, ?, ?, ?)',
-            [$interactionId, $user['id'], $user['email'], $prompt, $answer, $domainHintOverride ?: ($body['domainHint'] ?? 'general'), $modelUsed]
+        $domain = (string)($domainHintOverride ?: ($body['domainHint'] ?? $body['domain'] ?? 'general'));
+        $ins = Database::run(
+            'INSERT INTO ai_interactions (user_email, detected_domain, prompt, response, sources_json) VALUES (?, ?, ?, ?, ?)',
+            [$user['email'], $domain, $prompt, $answer, $contextSummary ?: '[]']
         );
+        $interactionId = $ins['lastID'];
 
         return Response::json([
             'success' => true,

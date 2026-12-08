@@ -12,6 +12,9 @@ RewriteEngine On
 # Route all /api/* requests to the PHP 8.2 front controller
 RewriteRule ^api(/.*)?$ api_router.php [QSA,L]
 
+# Enforce server-side session & role guard on protected dashboard HTML routes (clean URLs and direct .html)
+RewriteRule ^(student-dashboard|mentor-dashboard|admin-dashboard|admin|dashboard)(\.html)?$ page_guard.php [QSA,L]
+
 # Clean URL support for HTML pages without .html extension
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d

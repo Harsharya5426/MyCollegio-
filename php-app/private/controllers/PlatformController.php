@@ -22,7 +22,7 @@ final class PlatformController
         $cutoffs = Database::get("SELECT COUNT(*) AS count FROM cutoff_records WHERE status IS NULL OR status = 'published'");
         $opps = Database::get('SELECT COUNT(*) AS count FROM opportunities WHERE (is_active IS NULL OR is_active = 1)');
         $auths = Database::get('SELECT COUNT(*) AS count FROM counselling_authorities');
-        $seniors = Database::get("SELECT COUNT(*) AS count FROM seniors WHERE verification_status = 'verified' OR verification_status IS NULL");
+        $seniors = Database::get("SELECT COUNT(*) AS count FROM seniors WHERE is_verified = 1 OR status = 'approved' OR status = 'active'");
         return Response::json([
             'success' => true,
             'stats' => [
@@ -66,7 +66,71 @@ final class PlatformController
         if (!hash_equals($expected, $sig)) {
             return Response::error('Invalid webhook signature.', 401);
         }
-        return Response::json(['success' => true, 'received' => true]);
+
+        $payload = json_decode($rawBody, true);
+        if (!is_array($payload)) {
+            return Response::error('Invalid webhook JSON payload.', 400);
+        }
+
+        $event = (string)($payload['event'] ?? '');
+        $paymentEntity = $payload['payload']['payment']['entity'] ?? [];
+        $orderId = (string)($paymentEntity['order_id'] ?? $payload['payload']['order']['entity']['id'] ?? '');
+        $paymentId = (string)($paymentEntity['id'] ?? '');
+
+        if ($orderId !== '' && in_array($event, ['payment.captured', 'order.paid', 'payment.failed'], true)) {
+            $stateChanged = Database::transaction(static function () use ($event, $orderId, $paymentId): bool {
+                $changed = false;
+                $payment = Database::get('SELECT id, status FROM payments WHERE order_id = ?', [$orderId]);
+                if ($payment) {
+                    $curStatus = strtolower((string)($payment['status'] ?? ''));
+                    if (in_array($event, ['payment.captured', 'order.paid'], true)) {
+                        if (!in_array($curStatus, ['captured', 'refunded'], true)) {
+                            Database::run(
+                                "UPDATE payments SET status = 'captured', gateway_payment_id = COALESCE(NULLIF(?, ''), gateway_payment_id), updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+                                [$paymentId, $payment['id']]
+                            );
+                            $changed = true;
+                        }
+                    } elseif ($event === 'payment.failed') {
+                        if (!in_array($curStatus, ['captured', 'refunded', 'failed'], true)) {
+                            Database::run(
+                                "UPDATE payments SET status = 'failed', gateway_payment_id = COALESCE(NULLIF(?, ''), gateway_payment_id), updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+                                [$paymentId, $payment['id']]
+                            );
+                            $changed = true;
+                        }
+                    }
+                }
+
+                $purchase = Database::get('SELECT id, payment_status FROM service_purchases WHERE order_id = ?', [$orderId]);
+                if ($purchase) {
+                    $curPurchase = (string)($purchase['payment_status'] ?? '');
+                    if (in_array($event, ['payment.captured', 'order.paid'], true)) {
+                        if ($curPurchase !== 'Payment Successful') {
+                            Database::run(
+                                "UPDATE service_purchases SET payment_status = 'Payment Successful', payment_gateway_ref = COALESCE(NULLIF(?, ''), payment_gateway_ref), updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+                                [$paymentId, $purchase['id']]
+                            );
+                            $changed = true;
+                        }
+                    } elseif ($event === 'payment.failed') {
+                        if ($curPurchase === 'Pending Payment') {
+                            Database::run(
+                                "UPDATE service_purchases SET payment_status = 'Payment Failed', payment_gateway_ref = COALESCE(NULLIF(?, ''), payment_gateway_ref), updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+                                [$paymentId, $purchase['id']]
+                            );
+                            $changed = true;
+                        }
+                    }
+                }
+                return $changed;
+            });
+            if ($stateChanged) {
+                Logger::audit(null, null, 'webhook', 'payment.webhook_' . $event, 'order', $orderId, 'success', ['paymentId' => $paymentId]);
+            }
+        }
+
+        return Response::json(['success' => true, 'received' => true, 'event' => $event]);
     }
 
     public static function paymentHistory(array $authContext, array $query): mixed

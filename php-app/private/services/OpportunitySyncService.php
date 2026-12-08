@@ -18,17 +18,32 @@ final class OpportunitySyncService
 
         foreach ($rows as $row) {
             $deadlineStr = trim((string)($row['registration_deadline'] ?? ''));
-            $deadlineTs = strtotime($deadlineStr . (str_contains($deadlineStr, 'T') || str_contains($deadlineStr, ' ') ? '' : ' 23:59:59 UTC'));
+            $hasTime = str_contains($deadlineStr, 'T') || str_contains($deadlineStr, ' ');
+            $hasTz = str_ends_with($deadlineStr, 'Z') || (bool)preg_match('/[+-]\d{2}:?\d{2}$/', $deadlineStr) || str_contains($deadlineStr, 'UTC');
+            $parseTarget = $hasTime ? ($hasTz ? $deadlineStr : $deadlineStr . ' UTC') : ($deadlineStr . ' 23:59:59 UTC');
+            $deadlineTs = strtotime($parseTarget);
             if ($deadlineTs === false) {
                 continue; // Never delete records with invalid deadlines
             }
-            // Strict rule: UTC now > deadline UTC + 48 hours
-            if ($nowTs > ($deadlineTs + 48 * 3600)) {
-                Database::run(
-                    'INSERT INTO opportunity_expiry_audit_logs (opportunity_id, title, source_platform, registration_deadline, expired_at) VALUES (?, ?, ?, ?, ?)',
-                    [(string)$row['id'], $row['title'] ?? 'Untitled', $row['source_platform'] ?? 'unknown', $deadlineStr, gmdate('Y-m-d H:i:s', $nowTs)]
-                );
-                Database::run('DELETE FROM opportunities WHERE id = ?', [$row['id']]);
+            $graceExpiredTs = $deadlineTs + 48 * 3600;
+            // Strict rule: UTC now > deadline UTC + 48 hours (equality at 48h does NOT delete)
+            if ($nowTs > $graceExpiredTs) {
+                Database::transaction(static function () use ($row, $deadlineStr, $graceExpiredTs, $nowTs): void {
+                    Database::run(
+                        'INSERT INTO opportunity_expiry_audit_logs (record_id, source_table, title, provider, registration_deadline, grace_period_expired_at, deleted_at, reason) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+                        [
+                            (string)$row['id'],
+                            'opportunities',
+                            $row['title'] ?? 'Untitled',
+                            $row['source_platform'] ?? 'unknown',
+                            $deadlineStr,
+                            gmdate('Y-m-d H:i:s', $graceExpiredTs),
+                            gmdate('Y-m-d H:i:s', $nowTs),
+                            'deadline_passed_48h',
+                        ]
+                    );
+                    Database::run('DELETE FROM opportunities WHERE id = ?', [$row['id']]);
+                });
                 $deleted++;
             }
         }
@@ -96,19 +111,30 @@ final class OpportunitySyncService
             $title = Security::sanitizeText((string)$item['title'], 250);
             $url = (string)($item['url'] ?? $item['link'] ?? '');
             $deadline = (string)($item['deadline'] ?? $item['endDate'] ?? '');
-            if ($deadline !== '' && ($ts = strtotime($deadline)) !== false && time() > ($ts + 48 * 3600)) {
-                continue; // Prevent expired records from being re-imported as active
+            $deadlineSql = null;
+            if ($deadline !== '') {
+                $hasTime = str_contains($deadline, 'T') || str_contains($deadline, ' ');
+                $hasTz = str_ends_with($deadline, 'Z') || (bool)preg_match('/[+-]\d{2}:?\d{2}$/', $deadline) || str_contains($deadline, 'UTC');
+                $ts = strtotime($hasTime ? ($hasTz ? $deadline : $deadline . ' UTC') : ($deadline . ' 23:59:59 UTC'));
+                if ($ts !== false) {
+                    if (time() > ($ts + 48 * 3600)) {
+                        continue; // Prevent expired records from being re-imported as active
+                    }
+                    // Normalize to MariaDB DATETIME format in UTC (YYYY-MM-DD HH:MM:SS)
+                    $deadlineSql = gmdate('Y-m-d H:i:s', $ts);
+                }
             }
             $existing = Database::get('SELECT id FROM opportunities WHERE title = ? AND source_platform = ? LIMIT 1', [$title, $platform]);
             if ($existing) {
                 Database::run(
-                    'UPDATE opportunities SET registration_deadline = COALESCE(NULLIF(?, \'\'), registration_deadline), source_url = COALESCE(NULLIF(?, \'\'), source_url), last_verified_at = CURRENT_TIMESTAMP WHERE id = ?',
-                    [$deadline, $url, $existing['id']]
+                    'UPDATE opportunities SET registration_deadline = COALESCE(?, registration_deadline), source_url = COALESCE(NULLIF(?, \'\'), source_url), last_verified_at = CURRENT_TIMESTAMP WHERE id = ?',
+                    [$deadlineSql, $url, $existing['id']]
                 );
             } else {
+                $oppId = 'opp_' . substr(hash('sha256', strtolower($platform . '|' . $title)), 0, 24);
                 Database::run(
-                    'INSERT INTO opportunities (title, organizer, opportunity_type, source_platform, source_url, registration_deadline, status, verification_status, is_active) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1)',
-                    [$title, Security::sanitizeText((string)($item['organizer'] ?? $platform), 150), 'Hackathon', $platform, $url, $deadline, 'Open', 'verified']
+                    'INSERT INTO opportunities (id, title, organizer, opportunity_type, source_platform, original_registration_url, source_url, registration_deadline, registration_status, is_active, last_verified_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, CURRENT_TIMESTAMP)',
+                    [$oppId, $title, Security::sanitizeText((string)($item['organizer'] ?? $platform), 150), 'Hackathon', $platform, $url !== '' ? $url : 'https://mycollegio.in', $url, $deadlineSql, 'Open']
                 );
             }
             $count++;

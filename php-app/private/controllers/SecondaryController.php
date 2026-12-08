@@ -60,7 +60,7 @@ final class SecondaryController
     public static function listDocuments(array $authContext): mixed
     {
         $user = AuthMiddleware::requireAuth($authContext['user']);
-        $rows = Database::all('SELECT id, doc_type, original_name, mime_type, file_size, created_at FROM documents WHERE user_id = ? OR student_email = ? ORDER BY id DESC', [$user['id'], $user['email']]);
+        $rows = Database::all('SELECT id, doc_type, original_name, mime_type, size_bytes, created_at FROM documents WHERE student_email = ? ORDER BY id DESC', [$user['email']]);
         return Response::json(['success' => true, 'documents' => $rows]);
     }
 
@@ -87,8 +87,8 @@ final class SecondaryController
         file_put_contents($storageDir . '/' . $safeFile, $bin);
 
         $res = Database::run(
-            'INSERT INTO documents (user_id, student_email, doc_type, original_name, stored_path, mime_type, file_size) VALUES (?, ?, ?, ?, ?, ?, ?)',
-            [$user['id'], $user['email'], $docType, $origName, $safeFile, $mime, strlen($bin)]
+            'INSERT INTO documents (student_email, doc_type, original_name, stored_filename, mime_type, size_bytes) VALUES (?, ?, ?, ?, ?, ?)',
+            [$user['email'], $docType, $origName, $safeFile, $mime, strlen($bin)]
         );
         return Response::json(['success' => true, 'id' => $res['lastID']], 201);
     }
@@ -100,10 +100,10 @@ final class SecondaryController
         if (!$doc) {
             return Response::error('Document not found.', 404);
         }
-        if ((int)$doc['user_id'] !== (int)$user['id'] && $doc['student_email'] !== $user['email']) {
+        if ($doc['student_email'] !== $user['email']) {
             return Response::error('Forbidden: cannot delete another user document.', 403);
         }
-        $path = dirname(__DIR__) . '/storage/documents/' . basename((string)$doc['stored_path']);
+        $path = dirname(__DIR__) . '/storage/documents/' . basename((string)$doc['stored_filename']);
         if (is_file($path)) {
             @unlink($path);
         }
@@ -146,6 +146,7 @@ final class SecondaryController
         Database::run("UPDATE mentor_profiles SET approval_status = 'approved' WHERE user_id = ?", [$userId]);
         Database::run("UPDATE seniors SET is_verified = 1, status = 'approved' WHERE user_id = ? OR email = ?", [$userId, $user['email'] ?? '']);
         Logger::log('info', 'Admin approved mentor', ['adminId' => $admin['id'], 'mentorUserId' => $userId]);
+        Logger::audit((int)$admin['id'], (string)$admin['email'], (string)$admin['role'], 'mentor.approved', 'user', (string)$userId, 'success', ['mentorEmail' => $user['email'] ?? '']);
         return Response::json(['success' => true, 'message' => 'Mentor account approved successfully.']);
     }
 

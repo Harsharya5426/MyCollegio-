@@ -62,7 +62,22 @@ CREATE TABLE IF NOT EXISTS `users` (
     reward_points INT DEFAULT 0,
     status VARCHAR(500) DEFAULT 'active',
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    password_hash TEXT,
+    email_verified TINYINT(1) DEFAULT 0,
+    verification_token_hash TEXT,
+    verification_expires_at DATETIME,
+    reset_token_hash TEXT,
+    reset_expires_at DATETIME,
+    last_login_at DATETIME,
+    username TEXT,
+    student_id TEXT,
+    mentor_id TEXT,
+    failed_login_attempts INT DEFAULT 0,
+    locked_until DATETIME,
+    two_factor_enabled TINYINT(1) DEFAULT 0,
+    approval_status VARCHAR(500) DEFAULT 'approved',
+    assigned_mentor_id INT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `otp_verifications` (
@@ -77,8 +92,8 @@ CREATE TABLE IF NOT EXISTS `otp_verifications` (
 
 CREATE TABLE IF NOT EXISTS `user_sessions` (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-    token_jti VARCHAR(255) UNIQUE NOT NULL,
-    user_id INT NOT NULL,
+    token_jti VARCHAR(120) UNIQUE NOT NULL,
+    user_id BIGINT UNSIGNED NOT NULL,
     revoked TINYINT(1) DEFAULT 0,
     expires_at DATETIME NOT NULL,
     last_activity_at DATETIME DEFAULT CURRENT_TIMESTAMP,
@@ -92,7 +107,7 @@ CREATE TABLE IF NOT EXISTS `user_sessions` (
 
 CREATE TABLE IF NOT EXISTS `student_profiles` (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-    user_id INT UNIQUE NOT NULL,
+    user_id BIGINT UNSIGNED UNIQUE NOT NULL,
     full_name TEXT NOT NULL,
     student_id VARCHAR(255) UNIQUE NOT NULL,
     email VARCHAR(255) UNIQUE NOT NULL,
@@ -110,7 +125,7 @@ CREATE TABLE IF NOT EXISTS `student_profiles` (
 
 CREATE TABLE IF NOT EXISTS `mentor_profiles` (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-    user_id INT UNIQUE NOT NULL,
+    user_id BIGINT UNSIGNED UNIQUE NOT NULL,
     full_name TEXT NOT NULL,
     email VARCHAR(255) UNIQUE NOT NULL,
     mobile_number TEXT NOT NULL,
@@ -132,7 +147,7 @@ CREATE TABLE IF NOT EXISTS `mentor_profiles` (
 
 CREATE TABLE IF NOT EXISTS `admin_profiles` (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-    user_id INT UNIQUE NOT NULL,
+    user_id BIGINT UNSIGNED UNIQUE NOT NULL,
     username VARCHAR(255) UNIQUE NOT NULL,
     full_name TEXT NOT NULL,
     email VARCHAR(255) UNIQUE NOT NULL,
@@ -160,14 +175,14 @@ CREATE TABLE IF NOT EXISTS `permissions` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `role_permissions` (
-    role_code TEXT NOT NULL,
-    permission_code TEXT NOT NULL,
+    role_code VARCHAR(100) NOT NULL,
+    permission_code VARCHAR(150) NOT NULL,
     PRIMARY KEY (role_code, permission_code)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `email_verification_tokens` (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-    user_id INT NOT NULL,
+    user_id BIGINT UNSIGNED NOT NULL,
     email TEXT NOT NULL,
     token_hash VARCHAR(255) UNIQUE NOT NULL,
     otp_hash TEXT,
@@ -179,10 +194,10 @@ CREATE TABLE IF NOT EXISTS `email_verification_tokens` (
 
 CREATE TABLE IF NOT EXISTS `registration_otp_challenges` (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-    user_id INT NOT NULL,
-    email VARCHAR(255) NOT NULL,
-    phone VARCHAR(255) NOT NULL,
-    purpose VARCHAR(255) NOT NULL DEFAULT 'registration',
+    user_id BIGINT UNSIGNED NOT NULL,
+    email VARCHAR(120) NOT NULL,
+    phone VARCHAR(120) NOT NULL,
+    purpose VARCHAR(120) NOT NULL DEFAULT 'registration',
     otp_hash TEXT NOT NULL,
     expires_at DATETIME NOT NULL,
     attempts INT DEFAULT 0,
@@ -202,7 +217,7 @@ CREATE TABLE IF NOT EXISTS `pending_registrations` (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
     role TEXT NOT NULL,
     full_name TEXT NOT NULL,
-    email VARCHAR(255) NOT NULL,
+    email VARCHAR(120) NOT NULL,
     mobile_number TEXT NOT NULL,
     password_hash TEXT NOT NULL,
     dream_college TEXT,
@@ -229,7 +244,7 @@ CREATE TABLE IF NOT EXISTS `pending_registrations` (
 
 CREATE TABLE IF NOT EXISTS `password_reset_tokens` (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-    user_id INT NOT NULL,
+    user_id BIGINT UNSIGNED NOT NULL,
     email TEXT NOT NULL,
     token_hash VARCHAR(255) UNIQUE NOT NULL,
     expires_at DATETIME NOT NULL,
@@ -240,8 +255,8 @@ CREATE TABLE IF NOT EXISTS `password_reset_tokens` (
 
 CREATE TABLE IF NOT EXISTS `two_factor_challenges` (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-    challenge_id VARCHAR(255) UNIQUE NOT NULL,
-    user_id INT NOT NULL,
+    challenge_id VARCHAR(120) UNIQUE NOT NULL,
+    user_id BIGINT UNSIGNED NOT NULL,
     otp_hash TEXT NOT NULL,
     method VARCHAR(500) DEFAULT 'email_otp',
     attempts INT DEFAULT 0,
@@ -255,7 +270,7 @@ CREATE TABLE IF NOT EXISTS `two_factor_challenges` (
 CREATE TABLE IF NOT EXISTS `login_activity_logs` (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
     user_id INT,
-    identifier VARCHAR(255),
+    identifier VARCHAR(120),
     role TEXT,
     event_type TEXT NOT NULL,
     status TEXT NOT NULL,
@@ -272,7 +287,14 @@ CREATE TABLE IF NOT EXISTS `counselling_authorities` (
     description TEXT,
     official_website TEXT,
     is_active TINYINT(1) DEFAULT 1,
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    state VARCHAR(500) DEFAULT 'Central',
+    stream VARCHAR(500) DEFAULT 'Engineering',
+    level VARCHAR(500) DEFAULT 'National',
+    quota_scope VARCHAR(500) DEFAULT 'All India',
+    exam_codes TEXT,
+    participating_inst_count INT DEFAULT 0,
+    contact_helpline TEXT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `colleges` (
@@ -307,14 +329,14 @@ CREATE TABLE IF NOT EXISTS `branches` (
 
 CREATE TABLE IF NOT EXISTS `cutoff_records` (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-    authority_code VARCHAR(255) NOT NULL,
+    authority_code VARCHAR(120) NOT NULL,
     academic_year INT NOT NULL,
-    college_name VARCHAR(255) NOT NULL,
-    branch_code VARCHAR(255) NOT NULL,
+    college_name VARCHAR(120) NOT NULL,
+    branch_code VARCHAR(120) NOT NULL,
     branch_name TEXT NOT NULL,
-    category VARCHAR(255) NOT NULL,
+    category VARCHAR(120) NOT NULL,
     gender_pool VARCHAR(500) DEFAULT 'Gender-Neutral',
-    quota VARCHAR(255) NOT NULL,
+    quota VARCHAR(120) NOT NULL,
     round_number INT NOT NULL,
     round_name VARCHAR(500) DEFAULT 'Round 1',
     opening_rank INT,
@@ -325,7 +347,30 @@ CREATE TABLE IF NOT EXISTS `cutoff_records` (
     is_verified TINYINT(1) DEFAULT 1,
     version INT DEFAULT 1,
     status VARCHAR(500) DEFAULT 'published',
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    institute_id TEXT,
+    exam_type VARCHAR(500) DEFAULT 'JEE Main',
+    exam_code VARCHAR(120) DEFAULT 'JEE_MAIN',
+    course_name TEXT,
+    degree_type VARCHAR(500) DEFAULT 'B.Tech',
+    city TEXT,
+    state TEXT,
+    college_type TEXT,
+    opening_score DOUBLE,
+    closing_score DOUBLE,
+    closing_percentile DOUBLE,
+    seat_availability INT,
+    allotment_status TEXT,
+    source_attribution TEXT,
+    source_url VARCHAR(500) DEFAULT 'https://josaa.nic.in',
+    confidence_level VARCHAR(500) DEFAULT 'Verified Historical',
+    annual_tuition_fees INT,
+    hostel_fees INT,
+    total_course_fees INT,
+    avg_package_lpa DOUBLE,
+    highest_package_lpa DOUBLE,
+    nirf_rank INT,
+    accreditation TEXT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `data_sources` (
@@ -387,12 +432,13 @@ CREATE TABLE IF NOT EXISTS `seniors` (
     rating DOUBLE DEFAULT 4.9,
     review_count INT DEFAULT 0,
     status VARCHAR(500) DEFAULT 'active',
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    mentor_code TEXT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `senior_availability` (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-    senior_id INT NOT NULL,
+    senior_id BIGINT UNSIGNED NOT NULL,
     available_date DATE NOT NULL,
     start_time TEXT NOT NULL,
     end_time TEXT NOT NULL,
@@ -405,7 +451,7 @@ CREATE TABLE IF NOT EXISTS `senior_availability` (
 CREATE TABLE IF NOT EXISTS `senior_bookings` (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
     booking_code VARCHAR(255) UNIQUE NOT NULL,
-    senior_id INT NOT NULL,
+    senior_id BIGINT UNSIGNED NOT NULL,
     student_name TEXT NOT NULL,
     student_email TEXT NOT NULL,
     student_phone TEXT NOT NULL,
@@ -414,7 +460,7 @@ CREATE TABLE IF NOT EXISTS `senior_bookings` (
     student_state TEXT,
     topics_to_discuss TEXT NOT NULL,
     session_date DATE NOT NULL,
-    session_time VARCHAR(255) NOT NULL,
+    session_time VARCHAR(120) NOT NULL,
     duration_minutes INT DEFAULT 30,
     price INT DEFAULT 99,
     payment_status VARCHAR(500) DEFAULT 'paid',
@@ -430,7 +476,7 @@ CREATE TABLE IF NOT EXISTS `senior_bookings` (
 
 CREATE TABLE IF NOT EXISTS `zoom_meetings` (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-    booking_id INT,
+    booking_id BIGINT UNSIGNED,
     meeting_id TEXT NOT NULL,
     topic TEXT NOT NULL,
     start_time TEXT,
@@ -447,7 +493,7 @@ CREATE TABLE IF NOT EXISTS `zoom_meetings` (
 CREATE TABLE IF NOT EXISTS `session_feedback` (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
     booking_id INT,
-    senior_id INT NOT NULL,
+    senior_id BIGINT UNSIGNED NOT NULL,
     student_name TEXT NOT NULL,
     student_email TEXT,
     rating INT NOT NULL,
@@ -472,8 +518,8 @@ CREATE TABLE IF NOT EXISTS `counsellor_feedback` (
 
 CREATE TABLE IF NOT EXISTS `mentor_reviews` (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-    session_id INT UNIQUE NOT NULL,
-    senior_id INT NOT NULL,
+    session_id BIGINT UNSIGNED UNIQUE NOT NULL,
+    senior_id BIGINT UNSIGNED NOT NULL,
     student_name TEXT NOT NULL,
     student_email TEXT NOT NULL,
     overall_rating INT NOT NULL,
@@ -505,13 +551,16 @@ CREATE TABLE IF NOT EXISTS `counselling_services` (
     is_active TINYINT(1) DEFAULT 1,
     display_order INT DEFAULT 0,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    usps TEXT,
+    session_info TEXT,
+    support_duration TEXT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `service_purchases` (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
     order_id VARCHAR(255) UNIQUE NOT NULL,
-    service_id INT NOT NULL,
+    service_id BIGINT UNSIGNED NOT NULL,
     student_name TEXT NOT NULL,
     student_email VARCHAR(255) NOT NULL,
     student_phone TEXT NOT NULL,
@@ -535,7 +584,7 @@ CREATE TABLE IF NOT EXISTS `service_purchases` (
 
 CREATE TABLE IF NOT EXISTS `choice_filling_cases` (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-    purchase_id INT UNIQUE,
+    purchase_id BIGINT UNSIGNED UNIQUE,
     student_name TEXT NOT NULL,
     student_email TEXT NOT NULL,
     student_phone TEXT NOT NULL,
@@ -563,7 +612,7 @@ CREATE TABLE IF NOT EXISTS `choice_filling_cases` (
 
 CREATE TABLE IF NOT EXISTS `choice_filling_recommendations` (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-    case_id INT NOT NULL,
+    case_id BIGINT UNSIGNED NOT NULL,
     version INT DEFAULT 1,
     counsellor_summary TEXT NOT NULL,
     total_choices INT DEFAULT 0,
@@ -577,7 +626,7 @@ CREATE TABLE IF NOT EXISTS `choice_filling_recommendations` (
 
 CREATE TABLE IF NOT EXISTS `choice_filling_colleges` (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-    recommendation_id INT NOT NULL,
+    recommendation_id BIGINT UNSIGNED NOT NULL,
     priority_order INT NOT NULL,
     college_name TEXT NOT NULL,
     branch_name TEXT NOT NULL,
@@ -617,7 +666,7 @@ CREATE TABLE IF NOT EXISTS `choice_filling_requests` (
 
 CREATE TABLE IF NOT EXISTS `counselling_messages` (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-    request_id INT NOT NULL,
+    request_id BIGINT UNSIGNED NOT NULL,
     sender_role TEXT NOT NULL,
     sender_name TEXT NOT NULL,
     message TEXT NOT NULL,
@@ -716,13 +765,25 @@ CREATE TABLE IF NOT EXISTS `hackathons` (
     submitted_by_email TEXT,
     last_verified_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     views_count INT DEFAULT 0,
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    external_id TEXT,
+    source_key VARCHAR(500) DEFAULT 'curated',
+    prize_pool TEXT,
+    rewards TEXT,
+    team_size TEXT,
+    registration_fee VARCHAR(500) DEFAULT 'Free',
+    skills_categories TEXT,
+    problem_statements TEXT,
+    source_url TEXT,
+    banner_url TEXT,
+    thumbnail_url TEXT,
+    last_updated_date DATETIME
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `saved_hackathons` (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
     student_email TEXT NOT NULL,
-    hackathon_id INT NOT NULL,
+    hackathon_id BIGINT UNSIGNED NOT NULL,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (hackathon_id) REFERENCES hackathons(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -737,7 +798,7 @@ CREATE TABLE IF NOT EXISTS `opportunities` (
     source_ids TEXT,
     source_urls TEXT,
     original_registration_url TEXT NOT NULL,
-    opportunity_type VARCHAR(255) NOT NULL DEFAULT 'Hackathon',
+    opportunity_type VARCHAR(120) NOT NULL DEFAULT 'Hackathon',
     registration_status VARCHAR(255) NOT NULL DEFAULT 'Open',
     registration_start DATETIME,
     registration_deadline DATETIME,
@@ -753,7 +814,7 @@ CREATE TABLE IF NOT EXISTS `opportunities` (
     mode VARCHAR(255) DEFAULT 'Online',
     city TEXT,
     location TEXT,
-    category VARCHAR(255),
+    category VARCHAR(120),
     skills TEXT,
     views_count INT DEFAULT 0,
     is_featured TINYINT(1) DEFAULT 0,
@@ -761,7 +822,19 @@ CREATE TABLE IF NOT EXISTS `opportunities` (
     first_discovered_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     last_updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     last_synced_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    source_metadata TEXT
+    source_metadata TEXT,
+    competition_type TEXT,
+    official_website TEXT,
+    banner_image TEXT,
+    event_date DATETIME,
+    prize_pool TEXT,
+    source_name TEXT,
+    source_url TEXT,
+    created_at DATETIME,
+    updated_at DATETIME,
+    last_verified_at DATETIME,
+    is_active TINYINT(1) DEFAULT 1,
+    data_quality_flag TEXT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `saved_opportunities` (
@@ -775,14 +848,14 @@ CREATE TABLE IF NOT EXISTS `saved_opportunities` (
 
 CREATE TABLE IF NOT EXISTS `documents` (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-    student_email VARCHAR(255) NOT NULL,
+    student_email VARCHAR(120) NOT NULL,
     doc_type TEXT NOT NULL,
     original_name TEXT NOT NULL,
     stored_filename TEXT NOT NULL,
     mime_type TEXT NOT NULL,
     size_bytes INT NOT NULL,
     share_with_counsellor TINYINT(1) DEFAULT 1,
-    status VARCHAR(255) DEFAULT 'active',
+    status VARCHAR(120) DEFAULT 'active',
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -839,7 +912,7 @@ CREATE TABLE IF NOT EXISTS `referrals` (
 
 CREATE TABLE IF NOT EXISTS `notifications` (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-    user_email VARCHAR(255) NOT NULL,
+    user_email VARCHAR(120) NOT NULL,
     category TEXT NOT NULL,
     channel VARCHAR(500) DEFAULT 'in_app',
     title TEXT NOT NULL,
@@ -877,9 +950,9 @@ CREATE TABLE IF NOT EXISTS `ai_interactions` (
 
 CREATE TABLE IF NOT EXISTS `chat_conversations` (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-    user_id INT,
+    user_id BIGINT UNSIGNED,
     user_email TEXT,
-    session_key VARCHAR(255),
+    session_key VARCHAR(120),
     title VARCHAR(500) DEFAULT 'MyCollegio AI Guidance',
     domain VARCHAR(500) DEFAULT 'general',
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
@@ -889,7 +962,7 @@ CREATE TABLE IF NOT EXISTS `chat_conversations` (
 
 CREATE TABLE IF NOT EXISTS `chat_messages` (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-    conversation_id INT NOT NULL,
+    conversation_id BIGINT UNSIGNED NOT NULL,
     sender TEXT NOT NULL,
     message TEXT NOT NULL,
     sources_json TEXT,
@@ -945,13 +1018,21 @@ CREATE TABLE IF NOT EXISTS `external_sources` (
     is_active TINYINT(1) DEFAULT 1,
     health_status VARCHAR(500) DEFAULT 'healthy',
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    module VARCHAR(500) DEFAULT 'counselling',
+    integration_type VARCHAR(500) DEFAULT 'official_portal',
+    sync_frequency_minutes INT DEFAULT 360,
+    last_synced_at DATETIME,
+    last_sync_status VARCHAR(500) DEFAULT 'idle',
+    total_items_discovered INT DEFAULT 0,
+    total_items_updated INT DEFAULT 0,
+    config TEXT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `source_sync_logs` (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
     source_id INT,
-    source_key VARCHAR(255) NOT NULL,
+    source_key VARCHAR(120) NOT NULL,
     sync_type TEXT NOT NULL,
     status TEXT NOT NULL,
     items_discovered INT DEFAULT 0,
@@ -980,7 +1061,7 @@ CREATE TABLE IF NOT EXISTS `hackathon_source_mappings` (
 
 CREATE TABLE IF NOT EXISTS `counselling_notifications` (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-    authority_code VARCHAR(255) NOT NULL,
+    authority_code VARCHAR(120) NOT NULL,
     title TEXT NOT NULL,
     description TEXT,
     notice_date DATE NOT NULL,
@@ -993,7 +1074,10 @@ CREATE TABLE IF NOT EXISTS `counselling_notifications` (
     verified_at DATETIME,
     verified_by_email TEXT,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    exam_code TEXT,
+    state TEXT,
+    stream VARCHAR(500) DEFAULT 'Engineering'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `counselling_schedules` (
@@ -1008,7 +1092,11 @@ CREATE TABLE IF NOT EXISTS `counselling_schedules` (
     revision_notes TEXT,
     official_source_url TEXT NOT NULL,
     verification_status VARCHAR(500) DEFAULT 'verified',
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    exam_code TEXT,
+    state TEXT,
+    stream VARCHAR(500) DEFAULT 'Engineering',
+    process_code TEXT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `counselling_seat_matrices` (
@@ -1024,12 +1112,15 @@ CREATE TABLE IF NOT EXISTS `counselling_seat_matrices` (
     round_number INT DEFAULT 1,
     official_source_url TEXT NOT NULL,
     verification_status VARCHAR(500) DEFAULT 'verified',
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    exam_code TEXT,
+    state TEXT,
+    course_code TEXT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `data_verification_queue` (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-    entity_type VARCHAR(255) NOT NULL,
+    entity_type VARCHAR(120) NOT NULL,
     source_key TEXT NOT NULL,
     external_id TEXT,
     title TEXT NOT NULL,
@@ -1037,7 +1128,7 @@ CREATE TABLE IF NOT EXISTS `data_verification_queue` (
     original_source_url TEXT NOT NULL,
     confidence_score DOUBLE DEFAULT 0.90,
     uncertainty_reason TEXT,
-    status VARCHAR(255) DEFAULT 'pending',
+    status VARCHAR(120) DEFAULT 'pending',
     reviewed_by_email TEXT,
     admin_notes TEXT,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
@@ -1046,11 +1137,11 @@ CREATE TABLE IF NOT EXISTS `data_verification_queue` (
 
 CREATE TABLE IF NOT EXISTS `entrance_exams` (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-    exam_code VARCHAR(255) UNIQUE NOT NULL,
+    exam_code VARCHAR(120) UNIQUE NOT NULL,
     name TEXT NOT NULL,
     conducting_body TEXT NOT NULL,
-    category VARCHAR(255) NOT NULL,
-    level VARCHAR(255) NOT NULL DEFAULT 'National',
+    category VARCHAR(120) NOT NULL,
+    level VARCHAR(120) NOT NULL DEFAULT 'National',
     official_website TEXT NOT NULL,
     description TEXT,
     frequency TEXT,
@@ -1064,7 +1155,7 @@ CREATE TABLE IF NOT EXISTS `entrance_exams` (
 
 CREATE TABLE IF NOT EXISTS `exam_notifications` (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-    exam_code VARCHAR(255) NOT NULL,
+    exam_code VARCHAR(120) NOT NULL,
     title TEXT NOT NULL,
     description TEXT,
     notice_date DATE NOT NULL,
@@ -1079,7 +1170,7 @@ CREATE TABLE IF NOT EXISTS `exam_notifications` (
 
 CREATE TABLE IF NOT EXISTS `exam_schedules` (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-    exam_code VARCHAR(255) NOT NULL,
+    exam_code VARCHAR(120) NOT NULL,
     academic_year INT DEFAULT 2026,
     session_name VARCHAR(500) DEFAULT 'Session 1',
     event_name TEXT NOT NULL,
@@ -1094,7 +1185,7 @@ CREATE TABLE IF NOT EXISTS `exam_schedules` (
 
 CREATE TABLE IF NOT EXISTS `exam_results_information` (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-    exam_code VARCHAR(255) NOT NULL,
+    exam_code VARCHAR(120) NOT NULL,
     academic_year INT DEFAULT 2026,
     session_name TEXT,
     announcement_date DATE,
@@ -1109,10 +1200,10 @@ CREATE TABLE IF NOT EXISTS `exam_results_information` (
 
 CREATE TABLE IF NOT EXISTS `counselling_processes` (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-    authority_code VARCHAR(255) NOT NULL,
+    authority_code VARCHAR(120) NOT NULL,
     process_code VARCHAR(255) UNIQUE NOT NULL,
     title TEXT NOT NULL,
-    stream VARCHAR(255) NOT NULL,
+    stream VARCHAR(120) NOT NULL,
     quota_type TEXT NOT NULL,
     exam_codes TEXT NOT NULL,
     rounds_count INT DEFAULT 6,
@@ -1128,10 +1219,10 @@ CREATE TABLE IF NOT EXISTS `counselling_processes` (
 
 CREATE TABLE IF NOT EXISTS `participating_institutions` (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-    authority_code VARCHAR(255) NOT NULL,
+    authority_code VARCHAR(120) NOT NULL,
     institution_name TEXT NOT NULL,
-    institution_type VARCHAR(255) NOT NULL,
-    state VARCHAR(255) NOT NULL,
+    institution_type VARCHAR(120) NOT NULL,
+    state VARCHAR(120) NOT NULL,
     city TEXT,
     official_website TEXT,
     intake_capacity INT DEFAULT 0,
@@ -1152,14 +1243,14 @@ CREATE TABLE IF NOT EXISTS `admission_courses` (
 
 CREATE TABLE IF NOT EXISTS `counselling_cutoffs` (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-    authority_code VARCHAR(255) NOT NULL,
+    authority_code VARCHAR(120) NOT NULL,
     exam_code TEXT NOT NULL,
     academic_year INT DEFAULT 2026,
     round_number INT NOT NULL,
     institution_name TEXT NOT NULL,
     course_name TEXT NOT NULL,
-    quota VARCHAR(255) NOT NULL DEFAULT 'AI',
-    category VARCHAR(255) NOT NULL DEFAULT 'OPEN',
+    quota VARCHAR(120) NOT NULL DEFAULT 'AI',
+    category VARCHAR(120) NOT NULL DEFAULT 'OPEN',
     opening_rank INT,
     closing_rank INT NOT NULL,
     seat_pool VARCHAR(500) DEFAULT 'Gender-Neutral',
@@ -1171,8 +1262,8 @@ CREATE TABLE IF NOT EXISTS `university_admissions` (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
     university_code VARCHAR(255) UNIQUE NOT NULL,
     university_name TEXT NOT NULL,
-    state VARCHAR(255) NOT NULL,
-    university_type VARCHAR(255) NOT NULL,
+    state VARCHAR(120) NOT NULL,
+    university_type VARCHAR(120) NOT NULL,
     official_website TEXT NOT NULL,
     admission_portal_url TEXT NOT NULL,
     cuet_mode VARCHAR(500) NOT NULL DEFAULT 'CUET UG',
@@ -1188,8 +1279,8 @@ CREATE TABLE IF NOT EXISTS `university_admissions` (
 
 CREATE TABLE IF NOT EXISTS `official_documents` (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-    entity_type VARCHAR(255) NOT NULL,
-    entity_code VARCHAR(255) NOT NULL,
+    entity_type VARCHAR(120) NOT NULL,
+    entity_code VARCHAR(120) NOT NULL,
     title TEXT NOT NULL,
     academic_year INT DEFAULT 2026,
     original_document_url TEXT NOT NULL,
@@ -1207,7 +1298,7 @@ CREATE TABLE IF NOT EXISTS `official_announcements` (
     exam_or_counselling TEXT NOT NULL,
     title TEXT NOT NULL,
     description TEXT NOT NULL,
-    announcement_category VARCHAR(255) NOT NULL DEFAULT 'Engineering Counselling',
+    announcement_category VARCHAR(120) NOT NULL DEFAULT 'Engineering Counselling',
     is_important TINYINT(1) DEFAULT 1,
     is_urgent_deadline TINYINT(1) DEFAULT 0,
     published_date DATE,
@@ -1240,7 +1331,7 @@ CREATE TABLE IF NOT EXISTS `cutoff_rounds` (
 
 CREATE TABLE IF NOT EXISTS `college_fees` (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-    college_id INT,
+    college_id BIGINT UNSIGNED,
     college_name VARCHAR(255) UNIQUE NOT NULL,
     annual_tuition_fees INT,
     hostel_fees INT,
@@ -1254,7 +1345,7 @@ CREATE TABLE IF NOT EXISTS `college_fees` (
 
 CREATE TABLE IF NOT EXISTS `college_rankings` (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-    college_id INT,
+    college_id BIGINT UNSIGNED,
     college_name VARCHAR(255) NOT NULL,
     ranking_body VARCHAR(255) DEFAULT 'NIRF',
     academic_year INT DEFAULT 2025,
@@ -1288,7 +1379,7 @@ CREATE TABLE IF NOT EXISTS `cutoff_import_logs` (
 
 CREATE TABLE IF NOT EXISTS `hackathons_competitions_cache` (
     id VARCHAR(255) PRIMARY KEY,
-    source_api_name VARCHAR(255) NOT NULL,
+    source_api_name VARCHAR(120) NOT NULL,
     original_api_record_id VARCHAR(255) NOT NULL,
     name TEXT NOT NULL,
     description TEXT,
@@ -1336,8 +1427,8 @@ CREATE TABLE IF NOT EXISTS `provider_sync_state` (
 
 CREATE TABLE IF NOT EXISTS `opportunity_expiry_audit_logs` (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-    record_id VARCHAR(255) NOT NULL,
-    source_table VARCHAR(255) NOT NULL,
+    record_id VARCHAR(120) NOT NULL,
+    source_table VARCHAR(120) NOT NULL,
     title TEXT NOT NULL,
     provider TEXT,
     registration_deadline TEXT NOT NULL,
