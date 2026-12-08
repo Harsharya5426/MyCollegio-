@@ -1,0 +1,30 @@
+# MyCollegio — Coupon Reservation & Payment State Machine
+
+> **Scope:** Authoritative state transitions for `coupons`, `coupon_reservations`, `payments`, and `payment_reconciliations` in `PaymentsController.php` and `PlatformController.php`.
+
+## 1. Tables & Locking Design
+
+- **`coupons`:** Stores `usage_limit` (`0`/`NULL` = unlimited), `used_count` (finalized redemptions), and `per_user_limit`.
+- **`coupon_reservations`:** Tracks active holds (`reserved`), finalized redemptions (`redeemed`), expired holds (`expired`), explicit releases (`released`), and refunded redemptions (`refunded`) with UTC `expires_at` (default `900s`, configurable via `COUPON_RESERVATION_TTL_SECONDS`).
+- **`payments`:** Tracks gateway order & payment lifecycle (`created`, `captured`, `failed`, `cancelled`, `reconciliation_required`, `refunded`).
+- **`payment_reconciliations`:** Durable queue with `UNIQUE(order_id, gateway_payment_id)` for any verified payment that succeeds when coupon capacity can no longer be confirmed.
+- **Transaction & HTTP Isolation:** Reservations are acquired in a short InnoDB transaction (`SELECT ... FOR UPDATE` on `coupons`) **before** any external Razorpay HTTP request. No DB transaction is ever held open across external HTTP calls.
+
+---
+
+## 2. State Transition Matrix
+
+| Event / Flow | Pre-State (`payments` / `coupon_reservations`) | Atomic Action & Guard | Post-State (`payments` / `coupon_reservations` / `payment_reconciliations`) | Invalid / Duplicate Transition Behaviour |
+| :--- | :--- | :--- | :--- | :--- |
+| **Order Creation (`createOrder`)** | No order (or existing `idempotency_key`) | Lock `coupons FOR UPDATE`; expire stale `reserved` rows (`expires_at <= now`); verify `used_count + active_reserved < usage_limit` and user's `(redeemed + active_reserved) < per_user_limit`; insert `payments` + `coupon_reservations` before Razorpay HTTP | `payments`: `created`<br>`coupon_reservations`: `reserved` (`expires_at = now + TTL`) | Duplicate `idempotency_key` returns existing order (`idempotent: true`); exhausted global/per-user limit returns `400` before creating order or calling Razorpay |
+| **Gateway Order Failure (`createOrder` HTTP fail)** | `created` / `reserved` | Outside transaction HTTP fails -> short transaction releases hold | `payments`: `failed`<br>`coupon_reservations`: `released` | Never touches `captured`/`redeemed` rows |
+| **Reservation Expiry (`expireStaleReservations`)** | `created` / `reserved` (`expires_at <= now`) | Conditional `UPDATE ... WHERE status = 'reserved' AND expires_at <= ?` | `coupon_reservations`: `expired` | **Never** modifies `redeemed`, `released`, or `refunded` reservations |
+| **Order Cancellation (`POST /api/payments/cancel`)** | `created` / `reserved` | Owner/admin check; lock `payments FOR UPDATE`; conditional release | `payments`: `cancelled`<br>`coupon_reservations`: `released` | Rejected (`409`) if `payments.status` is `captured`, `refunded`, or `reconciliation_required` |
+| **Payment Failure (`payment.failed` webhook)** | `created` / `reserved` | Lock `payments FOR UPDATE`; transition `created` -> `failed` and `reserved` -> `released` | `payments`: `failed`<br>`coupon_reservations`: `released` | Ignored idempotently if `payments.status` is already `captured`, `refunded`, or `reconciliation_required` |
+| **Payment Capture Before Expiry (`verifyPayment` / `payment.captured`)** | `created` / `reserved` (`expires_at > now`) | Lock `payments`, `coupons`, `coupon_reservations FOR UPDATE`; `used_count = used_count + 1` guarded by `usage_limit`; mark `redeemed` & `captured` | `payments`: `captured`<br>`coupon_reservations`: `redeemed` | Duplicate verify returns `200 { idempotent: true }`; duplicate webhook returns `200` without double-incrementing `used_count` |
+| **Late Payment After Expiry (Capacity Available)** | `created` (or `failed`) / `expired` or `released` | Lock rows `FOR UPDATE`; verify `is_active`, `valid_until`, global & per-user remaining capacity; increment `used_count` once | `payments`: `captured`<br>`coupon_reservations`: `redeemed` | Same duplicate/idempotency protection |
+| **Late Payment After Expiry (Capacity Exhausted / Coupon Inactive)** | `created` (or `failed`) / `expired` or `released` | Lock rows `FOR UPDATE`; do **not** increment `used_count`; mark `reconciliation_required`; insert unique `payment_reconciliations` (`pending_refund`) | `payments`: `reconciliation_required`<br>`coupon_reservations`: `expired` (unchanged)<br>`payment_reconciliations`: `pending_refund` | `verifyPayment` returns `409 RECONCILIATION_REQUIRED`; webhook returns `200 { reconciliation_required: true }` to stop retries; duplicate callbacks never create duplicate reconciliation rows (`UNIQUE(order_id, gateway_payment_id)`) |
+| **Duplicate Verification (`verifyPayment`)** | `captured`, `refunded`, or `reconciliation_required` | Early return inside locked transaction | Unchanged | `200 { idempotent: true }` for `captured`; `409 { idempotent: true, code: 'RECONCILIATION_REQUIRED' }` for `reconciliation_required` |
+| **Duplicate Webhook (`payment.captured` / `order.paid`)** | `captured`, `refunded`, or `reconciliation_required` | Early return inside locked transaction | Unchanged | `200` acknowledged idempotently; `used_count` and `payment_reconciliations` unchanged |
+| **Refund (`POST /api/payments/:id/refund`)** | `captured` or `reconciliation_required` | Admin RBAC; lock rows `FOR UPDATE`; conditional `UPDATE payments ... WHERE status IN ('captured', 'reconciliation_required')`; if reservation was `redeemed`, mark `refunded` & decrement `used_count` (`CASE WHEN used_count > 0 ...`); mark `payment_reconciliations` `refunded` | `payments`: `refunded`<br>`coupon_reservations`: `refunded` (or `released`)<br>`payment_reconciliations`: `refunded` | Duplicate refund rejected with `409`; invalid statuses (`created`, `failed`, `cancelled`) rejected with `400` |
+| **DB Failure / Rollback** | Any active transaction | `Database::transaction()` rolls back all statements atomically | All tables unchanged | No partial `used_count` or orphaned reservation state |

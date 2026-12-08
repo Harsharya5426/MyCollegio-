@@ -899,6 +899,46 @@ CREATE TABLE IF NOT EXISTS `coupons` (
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS `coupon_reservations` (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    coupon_id BIGINT UNSIGNED NOT NULL,
+    coupon_code VARCHAR(255) NOT NULL,
+    student_email VARCHAR(255) NOT NULL,
+    order_id VARCHAR(255) UNIQUE NOT NULL,
+    idempotency_key VARCHAR(255) NULL,
+    status VARCHAR(40) NOT NULL DEFAULT 'reserved',
+    expires_at DATETIME NOT NULL,
+    redeemed_at DATETIME NULL,
+    released_at DATETIME NULL,
+    release_reason VARCHAR(255) NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_coupon_res_coupon_status (coupon_id, status, expires_at),
+    INDEX idx_coupon_res_user (student_email, coupon_code, status, expires_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `payment_reconciliations` (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    order_id VARCHAR(255) NOT NULL,
+    gateway_payment_id VARCHAR(255) NOT NULL,
+    student_email VARCHAR(255) NOT NULL,
+    coupon_code VARCHAR(255) NULL,
+    reservation_id BIGINT UNSIGNED NULL,
+    amount INT NOT NULL,
+    currency VARCHAR(16) NOT NULL DEFAULT 'INR',
+    source VARCHAR(40) NOT NULL,
+    reason_code VARCHAR(80) NOT NULL,
+    reason_message TEXT NOT NULL,
+    reconciliation_status VARCHAR(40) NOT NULL DEFAULT 'pending_refund',
+    refund_reference VARCHAR(255) NULL,
+    resolved_by VARCHAR(255) NULL,
+    resolved_at DATETIME NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uniq_recon_order_payment (order_id, gateway_payment_id),
+    INDEX idx_recon_status (reconciliation_status, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS `referrals` (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
     referrer_email TEXT NOT NULL,

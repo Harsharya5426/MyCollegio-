@@ -81,38 +81,35 @@ final class PlatformController
         $paymentId = (string)($paymentEntity['id'] ?? '');
 
         if ($orderId !== '' && in_array($event, ['payment.captured', 'order.paid', 'payment.failed'], true)) {
+            $reconciled = false;
+            $reconciliationStatus = null;
             if (in_array($event, ['payment.captured', 'order.paid'], true)) {
                 try {
-                    $cap = PaymentsController::captureOrderAtomic($orderId, $paymentId);
+                    $cap = PaymentsController::captureOrderAtomic($orderId, $paymentId, 'webhook');
                     $stateChanged = $cap['changed'];
+                    $reconciled = !empty($cap['reconciled']);
+                    $reconciliationStatus = $cap['reconciliation']['reconciliation_status'] ?? null;
                 } catch (RuntimeException $e) {
                     return Response::error($e->getMessage(), 409);
                 }
             } else {
-                $stateChanged = false;
+                $rel = PaymentsController::releaseOrderReservation($orderId, 'failed', $paymentId, 'Webhook payment.failed');
+                $stateChanged = $rel['changed'];
             }
-            $purchaseChanged = Database::transaction(static function () use ($event, $orderId, $paymentId): bool {
+            $purchaseChanged = Database::transaction(static function () use ($event, $orderId, $paymentId, $reconciled): bool {
                 $changed = false;
-                if ($event === 'payment.failed') {
-                    $payment = Database::get('SELECT id, status FROM payments WHERE order_id = ?', [$orderId]);
-                    if ($payment && !in_array(strtolower((string)($payment['status'] ?? '')), ['captured', 'refunded', 'failed'], true)) {
-                        Database::run(
-                            "UPDATE payments SET status = 'failed', gateway_payment_id = COALESCE(NULLIF(?, ''), gateway_payment_id), updated_at = CURRENT_TIMESTAMP WHERE id = ?",
-                            [$paymentId, $payment['id']]
-                        );
-                        $changed = true;
-                    }
-                }
-
                 $purchase = Database::get('SELECT id, payment_status FROM service_purchases WHERE order_id = ?', [$orderId]);
                 if ($purchase) {
                     $curPurchase = (string)($purchase['payment_status'] ?? '');
-                    if (in_array($event, ['payment.captured', 'order.paid'], true) && $curPurchase !== 'Payment Successful') {
-                        Database::run(
-                            "UPDATE service_purchases SET payment_status = 'Payment Successful', payment_gateway_ref = COALESCE(NULLIF(?, ''), payment_gateway_ref), updated_at = CURRENT_TIMESTAMP WHERE id = ?",
-                            [$paymentId, $purchase['id']]
-                        );
-                        $changed = true;
+                    if (in_array($event, ['payment.captured', 'order.paid'], true)) {
+                        $targetStatus = $reconciled ? 'Reconciliation Required' : 'Payment Successful';
+                        if ($curPurchase !== $targetStatus) {
+                            Database::run(
+                                'UPDATE service_purchases SET payment_status = ?, payment_gateway_ref = COALESCE(NULLIF(?, \'\'), payment_gateway_ref), updated_at = CURRENT_TIMESTAMP WHERE id = ?',
+                                [$targetStatus, $paymentId, $purchase['id']]
+                            );
+                            $changed = true;
+                        }
                     } elseif ($event === 'payment.failed' && $curPurchase === 'Pending Payment') {
                         Database::run(
                             "UPDATE service_purchases SET payment_status = 'Payment Failed', payment_gateway_ref = COALESCE(NULLIF(?, ''), payment_gateway_ref), updated_at = CURRENT_TIMESTAMP WHERE id = ?",
@@ -124,7 +121,19 @@ final class PlatformController
                 return $changed;
             });
             if ($stateChanged || $purchaseChanged) {
-                Logger::audit(null, null, 'webhook', 'payment.webhook_' . $event, 'order', $orderId, 'success', ['paymentId' => $paymentId]);
+                Logger::audit(null, null, 'webhook', 'payment.webhook_' . $event, 'order', $orderId, $reconciled ? 'warning' : 'success', [
+                    'paymentId' => $paymentId,
+                    'reconciled' => $reconciled,
+                ]);
+            }
+            if ($reconciled) {
+                return Response::json([
+                    'success' => true,
+                    'received' => true,
+                    'event' => $event,
+                    'reconciliation_required' => true,
+                    'reconciliation_status' => $reconciliationStatus ?? 'pending_refund',
+                ]);
             }
         }
 

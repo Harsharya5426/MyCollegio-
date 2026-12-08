@@ -85,10 +85,10 @@ $pass = static function (string $name) use (&$passed): void {
 $tblCnt = Database::get('SELECT COUNT(*) AS cnt FROM information_schema.tables WHERE table_schema = DATABASE()');
 $fkCnt = Database::get("SELECT COUNT(*) AS cnt FROM information_schema.table_constraints WHERE constraint_schema = DATABASE() AND constraint_type = 'FOREIGN KEY'");
 $authCnt = Database::get('SELECT COUNT(*) AS cnt FROM counselling_authorities');
-assertTrueMdb((int)$tblCnt['cnt'] === 84, 'Expected 84 tables in MariaDB schema');
+assertTrueMdb((int)$tblCnt['cnt'] === 86, 'Expected 86 tables in MariaDB schema');
 assertTrueMdb((int)$fkCnt['cnt'] === 28, 'Expected 28 foreign keys in MariaDB schema');
 assertTrueMdb((int)$authCnt['cnt'] >= 1, 'Expected seeded counselling_authorities');
-$pass('1. MariaDB schema (84 tables, 28 FKs) and baseline seed verified');
+$pass('1. MariaDB schema (86 tables, 28 FKs) and baseline seed verified');
 
 // 2. Transaction & Rollback Verification
 $txEmail = 'tx_rollback_' . time() . '@test.com';

@@ -4,10 +4,10 @@
 
 ## Coverage Summary
 - **Total Unique Node.js Endpoints (`(METHOD, path)`):** 221
-- **Route-Mapped & Syntax-Checked in PHP:** 220 active (223 mapped entries; `POST /api/auth/google` intentionally decommissioned for email+password-only auth)
-- **Directly Endpoint-Tested (SQLite and/or MariaDB 10.4):** 57
+- **Route-Mapped & Syntax-Checked in PHP:** 222 active (225 mapped entries; `POST /api/auth/google` intentionally decommissioned; added `POST /api/payments/cancel` and `GET /api/payments/reconciliations`)
+- **Directly Endpoint-Tested (SQLite and/or MariaDB 10.4):** 58
 - **Directly Integration-Tested on Live MariaDB 10.4:** 40
-- **Implemented Only (Not Directly Exercised by Tests):** 163
+- **Implemented Only (Not Directly Exercised by Tests):** 164
 - **Verified Against MilesWeb Hosting (11.4 + Apache):** 0 *(prohibited until deployment approval)*
 
 ---
@@ -57,10 +57,12 @@
 | `DELETE /api/documents/:id` | `SecondaryController::deleteDocument($authContext, (int)$m[1])` | Required | Owner / Auth user | Aligned | SQLite Suite 8; MariaDB Suite 9 | **Tested (SQLite + MariaDB)** | Verify on MilesWeb MariaDB 11.4 |
 | `POST /api/coupons/validate` | `PaymentsController::validateCoupon($body)` | Public | None | Aligned | SQLite Suite 20; MariaDB Suite 7 | **Tested (SQLite + MariaDB)** | Verify on MilesWeb MariaDB 11.4 |
 | `POST /api/payments/create-order` | `PaymentsController::createOrder($authContext, $body)` | Required | Owner / Auth user | Aligned | SQLite Suite 20; MariaDB Suite 7 | **Tested (SQLite + MariaDB)** | Verify on MilesWeb MariaDB 11.4 |
-| `POST /api/payments/verify` | `PaymentsController::verifyPayment($authContext, $body)` | Required | Owner / Auth user | Aligned | SQLite Suite 20; MariaDB Suite 7 | **Tested (SQLite + MariaDB)** | Verify on MilesWeb MariaDB 11.4 |
-| `POST /api/payments/webhook` | `PlatformController::paymentWebhook($lowerHeaders, $rawBody)` | Public | None | Aligned | SQLite Suite 7, 11; MariaDB Suite 5 | **Tested (SQLite + MariaDB)** | Verify on MilesWeb MariaDB 11.4 |
+| `POST /api/payments/verify` | `PaymentsController::verifyPayment($authContext, $body)` | Required | Owner / Auth user | Aligned | SQLite Suite 20, 21; MariaDB Suite 7 | **Tested (SQLite + MariaDB)** | Verify on MilesWeb MariaDB 11.4 |
+| `POST /api/payments/cancel` | `PaymentsController::cancelOrder($authContext, $body)` | Required | Owner / Admin | PHP Addition | SQLite Suite 21 | **Tested (SQLite)** | Run against MariaDB & MilesWeb 11.4 |
+| `POST /api/payments/webhook` | `PlatformController::paymentWebhook($lowerHeaders, $rawBody)` | Public | None | Aligned | SQLite Suite 7, 11, 20, 21; MariaDB Suite 5 | **Tested (SQLite + MariaDB)** | Verify on MilesWeb MariaDB 11.4 |
 | `GET /api/payments/history` | `PlatformController::paymentHistory($authContext, $query)` | Required | Owner / Auth user | Aligned | — | **Implemented (Untested)** | Add dedicated PHP + MariaDB test |
-| `POST /api/payments/:id/refund` | `PaymentsController::refundPayment($authContext, (int)$m[1], $body)` | Required | Role-restricted | Aligned | MariaDB Suite 7 | **Tested (MariaDB)** | Verify on MilesWeb MariaDB 11.4 |
+| `GET /api/payments/reconciliations` | `PaymentsController::listReconciliations($authContext)` | Required | Admin / Super Admin | PHP Addition | — | **Implemented (Untested)** | Add dedicated PHP + MariaDB test |
+| `POST /api/payments/:id/refund` | `PaymentsController::refundPayment($authContext, (int)$m[1], $body)` | Required | Role-restricted | Aligned | SQLite Suite 21; MariaDB Suite 7 | **Tested (SQLite + MariaDB)** | Verify on MilesWeb MariaDB 11.4 |
 | `GET /api/referrals/me` | `PaymentsController::myReferrals($authContext)` | Public | None | Aligned | — | **Implemented (Untested)** | Add dedicated PHP + MariaDB test |
 | `GET /api/notifications` | `SecondaryController::notifications($authContext)` | Required | Owner / Auth user | Aligned | — | **Implemented (Untested)** | Add dedicated PHP + MariaDB test |
 | `POST /api/notifications/:id/read` | `CounsellingController::markNotificationRead((int)$m[1])` | Required | Owner / Auth user | Aligned | — | **Implemented (Untested)** | Add dedicated PHP + MariaDB test |

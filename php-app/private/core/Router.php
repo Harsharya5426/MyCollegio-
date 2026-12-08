@@ -322,11 +322,17 @@ final class Router
         if ($upper === 'POST' && $uriPath === '/api/payments/verify') {
             return PaymentsController::verifyPayment($authContext, $body);
         }
+        if ($upper === 'POST' && $uriPath === '/api/payments/cancel') {
+            return PaymentsController::cancelOrder($authContext, $body);
+        }
         if ($upper === 'POST' && $uriPath === '/api/payments/webhook') {
             return PlatformController::paymentWebhook($lowerHeaders, $rawBody);
         }
         if ($upper === 'GET' && $uriPath === '/api/payments/history') {
             return PlatformController::paymentHistory($authContext, $query);
+        }
+        if ($upper === 'GET' && $uriPath === '/api/payments/reconciliations') {
+            return PaymentsController::listReconciliations($authContext);
         }
         if ($upper === 'POST' && preg_match('#^/api/payments/(\d+)/refund$#', $uriPath, $m)) {
             return PaymentsController::refundPayment($authContext, (int)$m[1], $body);
