@@ -21,3 +21,12 @@
 | :--- | :--- | :--- | :--- | :--- | :--- | :---: |
 | **P1-ARCH-01** | Router 404/405, JSON error contract & `page_guard.php` direct access | `C:\xampp\php\php.exe tests/php/run_tests.php` (Suite 16) | PHP 8.2.12, SQLite `:memory:` | 404 on unknown path, 405 + `allowedMethods` on wrong method, 404 on direct `/page_guard.php` | `16/16` suites passed | **PASS** |
 | **P1-PHP-LINT** | Syntax check on `Router.php` & `run_tests.php` | `php.exe -l` | PHP 8.2.12 | 0 syntax errors | `No syntax errors detected` | **PASS** |
+
+---
+
+## Phase 2 — MariaDB Database Implementation (2026-12-08)
+
+| Test ID | Description | Command | Environment | Expected | Actual | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- | :---: |
+| **P2-MDB-SCHEMA** | Import `database/schema.sql` & `001_baseline_seed.sql` into disposable local MariaDB | `mysql.exe -h 127.0.0.1 -P 3307 mycollegio_test < ...` | `10.4.32-MariaDB` (isolated XAMPP datadir) | 84 tables, 28 FKs, 58 indexes, 0 errors | 84 tables, 28 FKs, 58 indexes, 0 errors | **PASS** |
+| **P2-MDB-INTEG** | Real `pdo_mysql` integration suite (schema, rollback, FK, Auth/OTP, Profile, Docs, AI, Expiry, Webhook) | `C:\xampp\php\php.exe tests/php/mariadb_integration_test.php` | PHP 8.2.12 + `pdo_mysql` + `10.4.32-MariaDB` | 5/5 suites pass | `Completed: 5/5 MariaDB integration test suites passed on 10.4.32-MariaDB.` | **PASS** |

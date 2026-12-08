@@ -19,7 +19,7 @@
 | :---: | :--- | :---: | :--- |
 | **Phase 0** | Baseline Audit, Inventory & Safe Checkpoint | **PASS** | Commit `973a712` on `migration-php` |
 | **Phase 1** | PHP Architecture & Shared Hosting Compatibility | **PASS** | `Router.php` 405 Method Not Allowed, `page_guard.php`, `.htaccess`, 16/16 PHP suites |
-| **Phase 2** | MariaDB Schema & Isolated MariaDB Integration | **PENDING** | Verify `database/schema.sql` + `001_baseline_seed.sql` on local disposable MariaDB |
+| **Phase 2** | MariaDB Schema & Isolated MariaDB Integration | **PASS** | `schema.sql` (84 tables, 28 FKs, 58 indexes) + `001_baseline_seed.sql` + `5/5` `pdo_mysql` suites on `10.4.32-MariaDB` (`127.0.0.1:3307`); MilesWeb `11.4` pending cutover |
 | **Phase 3** | Authentication, Sessions & Security Foundation | **PENDING** | Verify all 22+ auth routes against MariaDB & add missing auth tests |
 | **Phase 4** | Core Platform APIs (164 remaining endpoints) | **PENDING** | Predictor, Admissions, Counselling, Choice Filling, Seniors, Reviews, Admin, CMS, Integration |
 | **Phase 5** | Frontend Compatibility | **PENDING** | Verify all 140 frontend `/api/*` patterns against PHP |
