@@ -254,6 +254,84 @@ final class Router
             return SecondaryController::listChoiceFilling($authContext);
         }
 
+        $allowed = self::allowedMethodsForPath($uriPath);
+        if (count($allowed) > 0) {
+            if (!headers_sent()) {
+                header('Allow: ' . implode(', ', $allowed));
+            }
+            return Response::error('Method not allowed for this endpoint.', 405, ['allowedMethods' => $allowed]);
+        }
+
         return Response::error('API endpoint not found.', 404);
+    }
+
+    private static function allowedMethodsForPath(string $uriPath): array
+    {
+        $exactMap = [
+            '/api/health' => ['GET'],
+            '/api/public/stats' => ['GET'],
+            '/api/auth/csrf' => ['GET'],
+            '/api/auth/register' => ['POST'],
+            '/api/auth/register/student' => ['POST'],
+            '/api/auth/register/mentor' => ['POST'],
+            '/api/auth/register/admin' => ['POST'],
+            '/api/auth/verify-registration-otp' => ['POST'],
+            '/api/auth/resend-registration-otp' => ['POST'],
+            '/api/auth/verify-email' => ['POST'],
+            '/api/auth/resend-verification' => ['POST'],
+            '/api/auth/forgot-password' => ['POST'],
+            '/api/auth/reset-password' => ['POST'],
+            '/api/auth/login' => ['POST'],
+            '/api/auth/admin/login' => ['POST'],
+            '/api/auth/admin/verify-2fa' => ['POST'],
+            '/api/auth/google' => ['POST'],
+            '/api/auth/demo-login' => ['POST'],
+            '/api/auth/logout' => ['POST'],
+            '/api/auth/me' => ['GET'],
+            '/api/auth/profile' => ['GET', 'PUT', 'PATCH'],
+            '/api/auth/dream-college' => ['PUT'],
+            '/api/auth/role-upgrade' => ['POST'],
+            '/api/auth/account' => ['DELETE'],
+            '/api/predictor/advanced' => ['POST'],
+            '/api/colleges/saved' => ['GET', 'POST'],
+            '/api/ai/conversations' => ['GET', 'POST'],
+            '/api/ai/chat' => ['POST'],
+            '/api/chat' => ['POST'],
+            '/api/ai/counselling' => ['POST'],
+            '/api/ai/hackathon' => ['POST'],
+            '/api/opportunities' => ['GET'],
+            '/api/hackathons' => ['GET'],
+            '/api/competitions' => ['GET'],
+            '/api/announcements' => ['GET'],
+            '/api/payments/webhook' => ['POST'],
+            '/api/payments/history' => ['GET'],
+            '/api/counselling-services/purchase/verify' => ['POST'],
+            '/api/cron/sync-opportunities' => ['GET', 'POST'],
+            '/api/admin/monitoring' => ['GET'],
+            '/api/senior-videos' => ['GET'],
+            '/api/senior-videos/upload' => ['POST'],
+            '/api/senior-videos/senior/my-uploads' => ['GET'],
+            '/api/documents' => ['GET'],
+            '/api/documents/upload' => ['POST'],
+            '/api/seniors' => ['GET'],
+            '/api/notifications' => ['GET'],
+            '/api/search' => ['GET'],
+            '/api/counselling/choice-filling' => ['GET'],
+        ];
+        if (isset($exactMap[$uriPath])) {
+            return $exactMap[$uriPath];
+        }
+        $regexMap = [
+            '#^/api/colleges/saved/\d+$#' => ['DELETE'],
+            '#^/api/ai/conversations/[^/]+$#' => ['GET', 'DELETE'],
+            '#^/api/admin/mentors/\d+/approve$#' => ['POST'],
+            '#^/api/documents/\d+$#' => ['DELETE'],
+        ];
+        foreach ($regexMap as $re => $methods) {
+            if (preg_match($re, $uriPath)) {
+                return $methods;
+            }
+        }
+        return [];
     }
 }

@@ -17,8 +17,8 @@
 
 | Phase | Scope | Status | Notes / Commit SHA |
 | :---: | :--- | :---: | :--- |
-| **Phase 0** | Baseline Audit, Inventory & Safe Checkpoint | **PASS** | Baseline inventory, Node/PHP tests, secret scan & Phase 0 checkpoint committed on `migration-php` |
-| **Phase 1** | PHP Architecture & Shared Hosting Compatibility | **PENDING** | Build on `Router.php`, `Database.php`, `page_guard.php`, `.htaccess` |
+| **Phase 0** | Baseline Audit, Inventory & Safe Checkpoint | **PASS** | Commit `973a712` on `migration-php` |
+| **Phase 1** | PHP Architecture & Shared Hosting Compatibility | **PASS** | `Router.php` 405 Method Not Allowed, `page_guard.php`, `.htaccess`, 16/16 PHP suites |
 | **Phase 2** | MariaDB Schema & Isolated MariaDB Integration | **PENDING** | Verify `database/schema.sql` + `001_baseline_seed.sql` on local disposable MariaDB |
 | **Phase 3** | Authentication, Sessions & Security Foundation | **PENDING** | Verify all 22+ auth routes against MariaDB & add missing auth tests |
 | **Phase 4** | Core Platform APIs (164 remaining endpoints) | **PENDING** | Predictor, Admissions, Counselling, Choice Filling, Seniors, Reviews, Admin, CMS, Integration |

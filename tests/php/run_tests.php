@@ -351,4 +351,13 @@ $rDeletedMe = callApi('GET', '/api/auth/me', [], [], ['mc_session' => $pTok], []
 assertTrue($rDeletedMe['status'] === 401, 'Deleted account session must be rejected');
 $pass('15. Profile update, anti-escalation, dream-college, CSRF & account deletion safeguards verified');
 
-echo "\nCompleted: {$passed}/15 PHP 8.2 migration test suites passed.\n";
+// 16. Phase 1 Architecture: 404, 405 Method Not Allowed, JSON error format & private/page_guard direct access
+$r404 = callApi('GET', '/api/nonexistent-endpoint-xyz', [], [], [], [], '', '127.0.0.16');
+assertTrue($r404['status'] === 404 && $r404['body']['success'] === false, 'Unknown endpoint must return 404 JSON');
+$r405 = callApi('DELETE', '/api/health', [], [], [], [], '', '127.0.0.16');
+assertTrue($r405['status'] === 405 && in_array('GET', $r405['body']['allowedMethods'] ?? [], true), 'Wrong HTTP method on known path must return 405 with allowedMethods');
+$rGuardDirect = AuthMiddleware::checkDashboardAccess('/page_guard.php', $adminUser);
+assertTrue($rGuardDirect['action'] === 'not_found' && $rGuardDirect['status'] === 404, 'Direct page_guard.php access must return 404');
+$pass('16. Router 404/405 handling, JSON error contract & page_guard direct access check verified');
+
+echo "\nCompleted: {$passed}/16 PHP 8.2 migration test suites passed.\n";
