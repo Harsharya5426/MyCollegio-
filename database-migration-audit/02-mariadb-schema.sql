@@ -81,7 +81,12 @@ CREATE TABLE IF NOT EXISTS `users` (
     locked_until DATETIME,
     two_factor_enabled TINYINT(1) DEFAULT 0,
     approval_status VARCHAR(500) DEFAULT 'approved',
-    assigned_mentor_id INT
+    assigned_mentor_id INT,
+    mobile_verified INT NULL DEFAULT 0,
+    terms_accepted INT NULL DEFAULT 0,
+    terms_version TEXT NULL,
+    privacy_version TEXT NULL,
+    terms_accepted_at DATETIME NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `otp_verifications` (
@@ -374,7 +379,10 @@ CREATE TABLE IF NOT EXISTS `cutoff_records` (
     avg_package_lpa DOUBLE,
     highest_package_lpa DOUBLE,
     nirf_rank INT,
-    accreditation TEXT
+    accreditation TEXT,
+    stream TEXT NULL,
+    institute_type TEXT NULL,
+    verified_by TEXT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `data_sources` (
@@ -558,7 +566,8 @@ CREATE TABLE IF NOT EXISTS `counselling_services` (
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     usps TEXT,
     session_info TEXT,
-    support_duration TEXT
+    support_duration TEXT,
+    usp_points TEXT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `service_purchases` (

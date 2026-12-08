@@ -266,14 +266,58 @@ $extracted = AnnouncementsSyncService::extractNoticesFromHtml($sampleHtml, 'JoSA
 assertTrueMdb(count($extracted) === 1 && str_contains($extracted[0]['url'], 'https://josaa.nic.in/notice/round1.pdf'), 'Announcements HTML extraction failed');
 $pass('10. Announcements HTML notice extractor verified');
 
+// 11. Regression: Previously Blocked Columns on users, counselling_services & cutoff_records + NULL password_hash & AUTO_INCREMENT
+$regEmail = 'mdb_blk_' . time() . '@test.com';
+$termsTs = gmdate('Y-m-d H:i:s');
+Database::run(
+    "INSERT INTO users (name, email, password_hash, role, email_verified, status, mobile_verified, terms_accepted, terms_version, privacy_version, terms_accepted_at) VALUES ('BlockedFix', ?, NULL, 'student', 1, 'active', 1, 1, '2026.1', '2026.1', ?)",
+    [$regEmail, $termsTs]
+);
+$uRow = Database::get('SELECT id, mobile_verified, terms_accepted, terms_version, privacy_version, terms_accepted_at, password_hash FROM users WHERE email = ?', [$regEmail]);
+assertTrueMdb(
+    $uRow !== null &&
+    (int)$uRow['mobile_verified'] === 1 &&
+    (int)$uRow['terms_accepted'] === 1 &&
+    $uRow['terms_version'] === '2026.1' &&
+    $uRow['privacy_version'] === '2026.1' &&
+    !empty($uRow['terms_accepted_at']) &&
+    $uRow['password_hash'] === null,
+    'users 5 remediated columns failed'
+);
+$rNullLogin = callMdbApi('POST', '/api/auth/login', ['identifier' => $regEmail, 'password' => 'AnyPass123!'], [], [], [], '', '127.0.0.58');
+assertTrueMdb($rNullLogin['status'] === 401, 'NULL password_hash user must be rejected with 401 on password login');
+
+$svcCode = 'MDB_USP_' . time();
+Database::run(
+    "INSERT INTO counselling_services (service_code, title, description, what_is_included, who_should_purchase, expected_deliverables, price, usp_points) VALUES (?, 'USP Test', 'Desc', 'Inc', 'Who', 'Deliv', 499, '[\"Point A\",\"Point B\"]')",
+    [$svcCode]
+);
+$sRow = Database::get('SELECT id, usp_points FROM counselling_services WHERE service_code = ?', [$svcCode]);
+assertTrueMdb($sRow !== null && str_contains((string)$sRow['usp_points'], 'Point A'), 'counselling_services.usp_points failed');
+
+Database::run(
+    "INSERT INTO cutoff_records (authority_code, academic_year, college_name, branch_code, branch_name, category, quota, round_number, closing_rank, data_source, stream, institute_type, verified_by) VALUES ('JOSAA', 2026, 'IIT Test', 'CSE', 'Computer Science', 'OPEN', 'AI', 1, 120, 'official', 'Engineering', 'IIT', 'audit_bot')"
+);
+$cRow = Database::get("SELECT id, stream, institute_type, verified_by FROM cutoff_records WHERE college_name = 'IIT Test' AND verified_by = 'audit_bot' ORDER BY id DESC LIMIT 1");
+assertTrueMdb(
+    $cRow !== null &&
+    $cRow['stream'] === 'Engineering' &&
+    $cRow['institute_type'] === 'IIT' &&
+    $cRow['verified_by'] === 'audit_bot',
+    'cutoff_records 3 remediated columns failed'
+);
+$pass('11. Schema blocker regression tests (users, counselling_services, cutoff_records, NULL password_hash) passed');
+
 // Cleanup test rows
+Database::run('DELETE FROM cutoff_records WHERE id = ?', [$cRow['id']]);
+Database::run('DELETE FROM counselling_services WHERE id = ?', [$sRow['id']]);
 Database::run('DELETE FROM choice_filling_cases WHERE student_email = ?', [$stuEmail]);
 Database::run('DELETE FROM senior_bookings WHERE senior_id = ?', [$senId]);
 Database::run('DELETE FROM seniors WHERE id = ?', [$senId]);
 Database::run('DELETE FROM notification_preferences WHERE user_email = ?', [$stuEmail]);
 Database::run('DELETE FROM coupons WHERE code = ?', [$cpnCode]);
-Database::run('DELETE FROM users WHERE email IN (?, ?, ?)', [$stuEmail, $legEmail, $admEmail]);
+Database::run('DELETE FROM users WHERE email IN (?, ?, ?, ?)', [$stuEmail, $legEmail, $admEmail, $regEmail]);
 Database::run('DELETE FROM payments WHERE order_id IN (?, ?)', [$ordId, $createdOrdId]);
 Database::run('DELETE FROM opportunity_expiry_audit_logs WHERE record_id = ?', [$oppId]);
 
-echo "\nCompleted: {$passed}/10 MariaDB integration test suites passed on {$serverVer}.\n";
+echo "\nCompleted: {$passed}/11 MariaDB integration test suites passed on {$serverVer}.\n";
