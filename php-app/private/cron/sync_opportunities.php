@@ -17,6 +17,7 @@ Router::loadCore();
 Env::load($privateRoot . '/.env');
 
 try {
+    Env::validateProduction();
     $result = OpportunitySyncService::syncAll('cpanel_cron_6h');
     Logger::log('info', '6h opportunity sync completed', $result);
     echo json_encode(['success' => true, 'result' => $result]) . PHP_EOL;

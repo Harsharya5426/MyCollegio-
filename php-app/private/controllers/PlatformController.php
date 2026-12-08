@@ -61,7 +61,10 @@ final class PlatformController
         if ($sig === '') {
             return Response::error('Missing webhook signature.', 401);
         }
-        $secret = (string)Env::get('PAYMENT_WEBHOOK_SECRET', 'dev-webhook-secret');
+        $secret = (string)Env::get('PAYMENT_WEBHOOK_SECRET', '');
+        if ($secret === '' || $secret === 'dev-webhook-secret') {
+            return Response::error('Payment webhook secret is not configured.', 500);
+        }
         $expected = hash_hmac('sha256', $rawBody, $secret);
         if (!hash_equals($expected, $sig)) {
             return Response::error('Invalid webhook signature.', 401);

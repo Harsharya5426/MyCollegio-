@@ -17,7 +17,15 @@ final class AuthMiddleware
 
     public static function hashToken(string $raw): string
     {
-        $secret = (string)Env::get('APP_SECRET', Env::get('SESSION_SECRET', 'mycollegio-dev-secret-do-not-use-in-prod'));
+        $secret = (string)(Env::get('APP_SECRET') ?: Env::get('SESSION_SECRET') ?: '');
+        $banned = [
+            '',
+            'mycollegio-dev-secret-do-not-use-in-prod',
+            'change-this-to-a-cryptographically-strong-random-secret',
+        ];
+        if (in_array($secret, $banned, true) || strlen($secret) < 32) {
+            throw new RuntimeException('FATAL: APP_SECRET or SESSION_SECRET must be configured (>= 32 chars).');
+        }
         return hash_hmac('sha256', $raw, $secret);
     }
 

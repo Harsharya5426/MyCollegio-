@@ -404,4 +404,75 @@ for ($i = 0; $i < 18; $i++) {
 assertTrue($hit429, 'Auth strict rate limiter must trigger 429');
 $pass('17. Full Auth parity (verify-email, resend-verification, google, demo-login, role-upgrade, rate-limit) verified');
 
-echo "\nCompleted: {$passed}/17 PHP 8.2 migration test suites passed.\n";
+// 18. Security Configuration Fail-Closed Tests (Env, HashToken, Cron & Public Entry Point)
+$origEnv = $_ENV;
+$expectEnvFail = static function (callable $setup): bool {
+    Env::resetForTests();
+    $setup();
+    try {
+        Env::validateProduction();
+        return false;
+    } catch (RuntimeException) {
+        return true;
+    }
+};
+// 18.1 Production with missing APP_SECRET
+assertTrue($expectEnvFail(static function (): void {
+    $_ENV['NODE_ENV'] = 'production';
+    unset($_ENV['APP_ENV'], $_ENV['APP_SECRET'], $_ENV['SESSION_SECRET']);
+}), 'Prod missing APP_SECRET must fail');
+// 18.2 Production with default development APP_SECRET
+assertTrue($expectEnvFail(static function (): void {
+    $_ENV['NODE_ENV'] = 'production';
+    $_ENV['APP_SECRET'] = 'mycollegio-dev-secret-do-not-use-in-prod';
+}), 'Prod default dev APP_SECRET must fail');
+// 18.3 Production with < 32 char secret
+assertTrue($expectEnvFail(static function (): void {
+    $_ENV['NODE_ENV'] = 'production';
+    $_ENV['APP_SECRET'] = 'short-secret-123';
+}), 'Prod short APP_SECRET must fail');
+// 18.4 Production with valid secret & config
+Env::resetForTests();
+$_ENV['NODE_ENV'] = 'production';
+$_ENV['APP_SECRET'] = str_repeat('s', 40);
+$_ENV['CORS_ALLOWED_ORIGINS'] = 'https://mycollegio.example';
+$_ENV['PAYMENT_PROVIDER'] = 'mock';
+$_ENV['ALLOW_MOCK_PAYMENT_IN_PROD'] = 'true';
+Env::validateProduction();
+// 18.5 Missing APP_ENV / NODE_ENV must fail closed
+assertTrue($expectEnvFail(static function (): void {
+    unset($_ENV['NODE_ENV'], $_ENV['APP_ENV']);
+}), 'Missing APP_ENV/NODE_ENV must fail closed');
+// 18.6 AuthMiddleware::hashToken rejects missing/default secret
+$_ENV['APP_SECRET'] = 'mycollegio-dev-secret-do-not-use-in-prod';
+$hashThrew = false;
+try {
+    AuthMiddleware::hashToken('sample');
+} catch (RuntimeException) {
+    $hashThrew = true;
+}
+assertTrue($hashThrew, 'AuthMiddleware::hashToken must reject default dev secret');
+// 18.7 Cron entry point & public api_router.php fail closed with invalid config
+$phpBin = PHP_BINARY;
+$cronPath = escapeshellarg(dirname(__DIR__, 2) . '/php-app/private/cron/sync_opportunities.php');
+$apiPath = escapeshellarg(dirname(__DIR__, 2) . '/php-app/public/api_router.php');
+$badEnv = ['NODE_ENV' => 'production', 'APP_SECRET' => 'weak', 'SystemRoot' => getenv('SystemRoot') ?: 'C:\\Windows'];
+$proc1 = proc_open("{$phpBin} {$cronPath}", [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $p1, null, $badEnv);
+$cronErr = stream_get_contents($p1[2]);
+fclose($p1[1]);
+fclose($p1[2]);
+$cronCode = proc_close($proc1);
+assertTrue($cronCode !== 0 && !str_contains($cronErr, 'weak'), 'Cron with invalid config must exit non-zero without printing secret');
+
+$proc2 = proc_open("{$phpBin} {$apiPath}", [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $p2, null, array_merge($badEnv, ['REQUEST_METHOD' => 'GET', 'REQUEST_URI' => '/api/health']));
+$apiOut = stream_get_contents($p2[1]);
+fclose($p2[1]);
+fclose($p2[2]);
+proc_close($proc2);
+assertTrue(str_contains($apiOut, '"success":false') && !str_contains($apiOut, 'weak'), 'api_router.php with invalid config must fail closed without secret leak');
+
+$_ENV = $origEnv;
+Env::resetForTests();
+$pass('18. Fail-closed env/secret validation, hashToken guard, cron & api_router invalid-config checks verified');
+
+echo "\nCompleted: {$passed}/18 PHP 8.2 migration test suites passed.\n";

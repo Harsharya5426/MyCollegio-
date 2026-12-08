@@ -16,6 +16,7 @@ Router::loadCore();
 Env::load($privateRoot . '/.env');
 
 try {
+    Env::validateProduction();
     $result = AnnouncementsSyncService::syncAll('cpanel_cron_12h');
     Logger::log('info', '12h announcements sync completed', $result);
     echo json_encode(['success' => true, 'result' => $result]) . PHP_EOL;

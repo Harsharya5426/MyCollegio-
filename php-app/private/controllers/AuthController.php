@@ -29,7 +29,7 @@ final class AuthController
 
     private static function isProd(): bool
     {
-        return strtolower((string)Env::get('NODE_ENV', Env::get('APP_ENV', 'development'))) === 'production';
+        return strtolower((string)(Env::get('APP_ENV') ?? Env::get('NODE_ENV') ?? 'production')) === 'production';
     }
 
     private static function maskEmail(string $email): string
@@ -837,7 +837,7 @@ final class AuthController
             return Response::error('Invalid target role requested.', 400);
         }
         if (in_array($role, ['admin', 'counsellor'], true)) {
-            $expected = (string)Env::get('ADMIN_PASSCODE', self::isProd() ? '' : 'admin123');
+            $expected = (string)Env::get('ADMIN_PASSCODE', '');
             $provided = trim((string)($body['passcode'] ?? ''));
             if ($expected === '' || $provided === '' || !hash_equals($expected, $provided)) {
                 return Response::error('Administrator verification passcode is required or incorrect.', 403);

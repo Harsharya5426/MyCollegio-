@@ -11,6 +11,15 @@ require_once $privateRoot . '/core/Router.php';
 
 Router::loadCore();
 Env::load($privateRoot . '/.env');
+try {
+    Env::validateProduction();
+} catch (Throwable $e) {
+    Logger::log('error', 'Dashboard guard environment validation failed', ['message' => $e->getMessage()]);
+    http_response_code(500);
+    header('Content-Type: text/plain; charset=utf-8');
+    echo 'Server configuration error.';
+    exit;
+}
 
 $uriPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
 $headers = function_exists('getallheaders') ? (getallheaders() ?: []) : [];
