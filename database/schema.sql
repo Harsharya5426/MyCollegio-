@@ -1,5 +1,5 @@
 -- MyCollegio MariaDB 11.4.14 Schema
--- Extracted from src/db/sqlite.js (84 tables, 58 indexes)
+-- 86 InnoDB tables, 28 foreign keys, 61 indexes (including coupon_reservations & payment_reconciliations)
 -- Target Engine: InnoDB | Charset: utf8mb4 | Collation: utf8mb4_unicode_ci
 
 SET NAMES utf8mb4;
@@ -874,6 +874,8 @@ CREATE TABLE IF NOT EXISTS `payments` (
     coupon_code TEXT,
     currency VARCHAR(500) DEFAULT 'INR',
     status VARCHAR(500) DEFAULT 'created',
+    refund_id VARCHAR(255) NULL,
+    refund_status VARCHAR(60) DEFAULT 'none',
     refund_amount INT DEFAULT 0,
     refund_reason TEXT,
     receipt_number TEXT,

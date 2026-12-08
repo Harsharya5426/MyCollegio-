@@ -203,8 +203,17 @@ Database::run("INSERT INTO coupons (code, discount_type, discount_value, min_ord
 $rCpn = callMdbApi('POST', '/api/coupons/validate', ['coupon_code' => $cpnCode, 'amount' => 1000], [], [], [], '', '127.0.0.55');
 assertTrueMdb($rCpn['status'] === 200 && (int)$rCpn['body']['netAmount'] === 800, 'MariaDB coupon validation failed');
 
-$rOrd = callMdbApi('POST', '/api/payments/create-order', ['item_type' => 'counselling_service', 'amount' => 1000, 'coupon_code' => $cpnCode, 'idempotency_key' => 'idem_' . $cpnCode], [], ['mc_session' => $tok, 'mc_csrf' => $csrf], ['X-CSRF-Token' => $csrf], '', '127.0.0.55');
-assertTrueMdb($rOrd['status'] === 201 && (int)$rOrd['body']['order']['net_amount'] === 800, 'MariaDB payment create-order failed');
+$svcRow = Database::get('SELECT id, price FROM counselling_services WHERE is_active = 1 ORDER BY id ASC LIMIT 1');
+if (!$svcRow) {
+    Database::run("INSERT INTO counselling_services (service_code, title, description, what_is_included, who_should_purchase, expected_deliverables, price, is_active) VALUES ('MDB_TEST_SVC', 'MDB Test Counselling', 'Integration test service', 'Test included', 'Test students', 'Test deliverables', 1000, 1)");
+    $svcRow = Database::get('SELECT id, price FROM counselling_services WHERE is_active = 1 ORDER BY id ASC LIMIT 1');
+}
+assertTrueMdb($svcRow !== null && (int)$svcRow['price'] > 0, 'Expected active counselling_service');
+$svcId = (string)$svcRow['id'];
+$svcPrice = (int)$svcRow['price'];
+$expectedNet = $svcPrice - (int)floor(($svcPrice * 20) / 100);
+$rOrd = callMdbApi('POST', '/api/payments/create-order', ['item_type' => 'counselling_service', 'item_ref_id' => $svcId, 'coupon_code' => $cpnCode, 'idempotency_key' => 'idem_' . $cpnCode], [], ['mc_session' => $tok, 'mc_csrf' => $csrf], ['X-CSRF-Token' => $csrf], '', '127.0.0.55');
+assertTrueMdb($rOrd['status'] === 201 && (int)$rOrd['body']['order']['net_amount'] === $expectedNet, 'MariaDB payment create-order failed');
 $createdOrdId = $rOrd['body']['order']['order_id'];
 $rPayVer = callMdbApi('POST', '/api/payments/verify', ['order_id' => $createdOrdId, 'payment_id' => 'pay_test_mdb'], [], ['mc_session' => $tok, 'mc_csrf' => $csrf], ['X-CSRF-Token' => $csrf], '', '127.0.0.55');
 assertTrueMdb($rPayVer['status'] === 200 && $rPayVer['body']['payment']['status'] === 'captured', 'MariaDB payment verify failed');

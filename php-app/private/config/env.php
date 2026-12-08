@@ -69,13 +69,24 @@ final class Env
             static fn(string $s): string => rtrim(trim($s), '/'),
             explode(',', $raw)
         ));
-        foreach (['FRONTEND_URL', 'BACKEND_URL', 'APP_URL'] as $urlKey) {
+        foreach (['APP_BASE_URL', 'FRONTEND_URL', 'BACKEND_URL', 'APP_URL'] as $urlKey) {
             $u = rtrim(trim((string)self::get($urlKey, '')), '/');
             if ($u !== '') {
                 $parts[] = $u;
             }
         }
         return array_values(array_unique($parts));
+    }
+
+    public static function baseUrl(): string
+    {
+        foreach (['APP_BASE_URL', 'APP_URL', 'FRONTEND_URL', 'BACKEND_URL'] as $urlKey) {
+            $u = rtrim(trim((string)self::get($urlKey, '')), '/');
+            if ($u !== '') {
+                return $u;
+            }
+        }
+        return '';
     }
 
     public static function resetForTests(): void

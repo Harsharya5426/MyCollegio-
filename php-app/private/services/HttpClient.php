@@ -6,6 +6,14 @@ declare(strict_types=1);
  */
 final class HttpClient
 {
+    /** @var null|callable(string, string, array, ?string, int, array): array */
+    public static $mockHandler = null;
+
+    public static function resetForTests(): void
+    {
+        self::$mockHandler = null;
+    }
+
     public static function request(
         string $method,
         string $url,
@@ -24,6 +32,10 @@ final class HttpClient
         }
         if (count($allowedHosts) > 0 && !in_array(strtolower($parts['host']), array_map('strtolower', $allowedHosts), true)) {
             throw new RuntimeException('Blocked outbound request to untrusted host.');
+        }
+
+        if (self::$mockHandler !== null) {
+            return (self::$mockHandler)($method, $url, $headers, $body, $timeoutSec, $allowedHosts);
         }
 
         $ch = curl_init($url);

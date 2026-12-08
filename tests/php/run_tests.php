@@ -63,7 +63,8 @@ CREATE TABLE login_activity_logs (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id 
 CREATE TABLE pending_registrations (id INTEGER PRIMARY KEY AUTOINCREMENT, role TEXT NOT NULL, full_name TEXT NOT NULL, email TEXT NOT NULL, mobile_number TEXT NOT NULL, password_hash TEXT NOT NULL, dream_college TEXT, requested_code TEXT, payload_json TEXT, terms_accepted INTEGER NOT NULL DEFAULT 0, terms_version TEXT NOT NULL, privacy_version TEXT NOT NULL, terms_accepted_at DATETIME NOT NULL, verification_token_hash TEXT UNIQUE NOT NULL, otp_hash TEXT NOT NULL, otp_expires_at DATETIME NOT NULL, attempts INTEGER DEFAULT 0, max_attempts INTEGER DEFAULT 5, resend_count INTEGER DEFAULT 0, last_sent_at DATETIME DEFAULT CURRENT_TIMESTAMP, email_verified INTEGER DEFAULT 0, email_delivery_status TEXT DEFAULT 'pending', brevo_message_id TEXT, expires_at DATETIME NOT NULL, consumed_at DATETIME, created_at DATETIME DEFAULT CURRENT_TIMESTAMP);
 CREATE TABLE user_sessions (id INTEGER PRIMARY KEY AUTOINCREMENT, token_jti TEXT UNIQUE NOT NULL, user_id INTEGER NOT NULL, revoked INTEGER DEFAULT 0, expires_at DATETIME NOT NULL, last_activity_at DATETIME DEFAULT CURRENT_TIMESTAMP, remember_me INTEGER DEFAULT 0, csrf_token_hash TEXT, ip_address TEXT, user_agent TEXT, created_at DATETIME DEFAULT CURRENT_TIMESTAMP);
 CREATE TABLE colleges (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, state TEXT);
-CREATE TABLE seniors (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER, name TEXT, email TEXT UNIQUE, phone TEXT, college_name TEXT, branch TEXT, year_of_study TEXT, is_verified INTEGER DEFAULT 1, status TEXT DEFAULT 'approved');
+CREATE TABLE seniors (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER, name TEXT, email TEXT UNIQUE, phone TEXT, college_name TEXT, branch TEXT, year_of_study TEXT, session_price INTEGER DEFAULT 99, is_verified INTEGER DEFAULT 1, status TEXT DEFAULT 'approved');
+CREATE TABLE counselling_services (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, category TEXT, price INTEGER NOT NULL DEFAULT 500, is_active INTEGER DEFAULT 1);
 CREATE TABLE mentor_profiles (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER, approval_status TEXT DEFAULT 'pending');
 CREATE TABLE senior_experience_videos (id INTEGER PRIMARY KEY AUTOINCREMENT, senior_id INTEGER, senior_name TEXT, senior_email TEXT, title TEXT, college_name TEXT, category TEXT, description TEXT, video_url TEXT, status TEXT DEFAULT 'pending');
 CREATE TABLE documents (id INTEGER PRIMARY KEY AUTOINCREMENT, student_email TEXT NOT NULL, doc_type TEXT NOT NULL, original_name TEXT NOT NULL, stored_filename TEXT NOT NULL, mime_type TEXT NOT NULL, size_bytes INTEGER NOT NULL, share_with_counsellor INTEGER DEFAULT 1, status TEXT DEFAULT 'active', created_at DATETIME DEFAULT CURRENT_TIMESTAMP);
@@ -78,7 +79,7 @@ CREATE TABLE chat_messages (id INTEGER PRIMARY KEY AUTOINCREMENT, conversation_i
 CREATE TABLE ai_interactions (id INTEGER PRIMARY KEY AUTOINCREMENT, user_email TEXT, detected_domain TEXT NOT NULL, prompt TEXT NOT NULL, response TEXT NOT NULL, sources_json TEXT, created_at DATETIME DEFAULT CURRENT_TIMESTAMP);
 CREATE TABLE opportunities (id TEXT PRIMARY KEY, title TEXT NOT NULL, organizer TEXT, opportunity_type TEXT DEFAULT 'Hackathon', source_platform TEXT NOT NULL, original_registration_url TEXT NOT NULL, source_url TEXT, registration_deadline TEXT, registration_status TEXT DEFAULT 'Open', is_active INTEGER DEFAULT 1, last_verified_at DATETIME);
 CREATE TABLE opportunity_expiry_audit_logs (id INTEGER PRIMARY KEY AUTOINCREMENT, record_id TEXT NOT NULL, source_table TEXT NOT NULL, title TEXT NOT NULL, provider TEXT, registration_deadline TEXT NOT NULL, grace_period_expired_at TEXT NOT NULL, deleted_at DATETIME DEFAULT CURRENT_TIMESTAMP, reason TEXT DEFAULT 'deadline_passed_48h');
-CREATE TABLE payments (id INTEGER PRIMARY KEY AUTOINCREMENT, order_id TEXT UNIQUE NOT NULL, idempotency_key TEXT UNIQUE, gateway TEXT DEFAULT 'mock', gateway_payment_id TEXT, student_email TEXT NOT NULL, item_type TEXT NOT NULL, item_ref_id TEXT, gross_amount INTEGER NOT NULL, discount_amount INTEGER DEFAULT 0, net_amount INTEGER NOT NULL, coupon_code TEXT, currency TEXT DEFAULT 'INR', status TEXT DEFAULT 'created', refund_amount INTEGER DEFAULT 0, refund_reason TEXT, updated_at DATETIME DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE payments (id INTEGER PRIMARY KEY AUTOINCREMENT, order_id TEXT UNIQUE NOT NULL, idempotency_key TEXT UNIQUE, gateway TEXT DEFAULT 'mock', gateway_payment_id TEXT, student_email TEXT NOT NULL, item_type TEXT NOT NULL, item_ref_id TEXT, gross_amount INTEGER NOT NULL, discount_amount INTEGER DEFAULT 0, net_amount INTEGER NOT NULL, coupon_code TEXT, currency TEXT DEFAULT 'INR', status TEXT DEFAULT 'created', refund_id TEXT, refund_status TEXT DEFAULT 'none', refund_amount INTEGER DEFAULT 0, refund_reason TEXT, updated_at DATETIME DEFAULT CURRENT_TIMESTAMP);
 CREATE TABLE coupons (id INTEGER PRIMARY KEY AUTOINCREMENT, code TEXT UNIQUE NOT NULL, description TEXT, discount_type TEXT DEFAULT 'percent', discount_value INTEGER NOT NULL, min_order_amount INTEGER DEFAULT 0, max_discount INTEGER, usage_limit INTEGER DEFAULT 100, used_count INTEGER DEFAULT 0, per_user_limit INTEGER DEFAULT 1, valid_until DATE, is_active INTEGER DEFAULT 1);
 CREATE TABLE coupon_reservations (id INTEGER PRIMARY KEY AUTOINCREMENT, coupon_id INTEGER NOT NULL, coupon_code TEXT NOT NULL, student_email TEXT NOT NULL, order_id TEXT UNIQUE NOT NULL, idempotency_key TEXT, status TEXT NOT NULL DEFAULT 'reserved', expires_at DATETIME NOT NULL, redeemed_at DATETIME, released_at DATETIME, release_reason TEXT, created_at DATETIME DEFAULT CURRENT_TIMESTAMP, updated_at DATETIME DEFAULT CURRENT_TIMESTAMP);
 CREATE TABLE payment_reconciliations (id INTEGER PRIMARY KEY AUTOINCREMENT, order_id TEXT NOT NULL, gateway_payment_id TEXT NOT NULL, student_email TEXT NOT NULL, coupon_code TEXT, reservation_id INTEGER, amount INTEGER NOT NULL, currency TEXT NOT NULL DEFAULT 'INR', source TEXT NOT NULL, reason_code TEXT NOT NULL, reason_message TEXT NOT NULL, reconciliation_status TEXT NOT NULL DEFAULT 'pending_refund', refund_reference TEXT, resolved_by TEXT, resolved_at DATETIME, created_at DATETIME DEFAULT CURRENT_TIMESTAMP, updated_at DATETIME DEFAULT CURRENT_TIMESTAMP, UNIQUE(order_id, gateway_payment_id));
@@ -88,6 +89,7 @@ CREATE TABLE audit_logs (id INTEGER PRIMARY KEY AUTOINCREMENT, actor_id INTEGER,
 
 // Seed minimal test rows
 $pdo->exec("INSERT INTO counselling_authorities (code, name, official_website) VALUES ('JoSAA', 'Joint Seat Allocation Authority', 'https://josaa.nic.in')");
+$pdo->exec("INSERT INTO counselling_services (id, title, category, price, is_active) VALUES (1, 'JoSAA Pro Counselling', 'counselling', 500, 1)");
 $pdo->exec("INSERT INTO cutoff_records (authority_code, exam_code, college_name, institute_name, branch_name, category, closing_rank) VALUES ('JoSAA', 'JEE_MAIN', 'IIT Delhi', 'IIT Delhi', 'Computer Science', 'OPEN', 120), ('JoSAA', 'JEE_MAIN', 'NIT Trichy', 'NIT Trichy', 'CSE', 'OPEN', 1200)");
 
 $_ENV['NODE_ENV'] = 'test';
@@ -499,11 +501,11 @@ Database::run("UPDATE coupons SET valid_until = '2020-01-01' WHERE code = 'EXPIR
 Database::run("INSERT INTO coupons (code, discount_type, discount_value, usage_limit, used_count, is_active) VALUES ('DISABLED', 'percent', 10, 10, 0, 0)");
 Database::run("INSERT INTO coupons (code, discount_type, discount_value, usage_limit, used_count, per_user_limit, is_active) VALUES ('UNLIM', 'flat', 50, 0, 0, 0, 1)");
 
-assertTrue(callApi('POST', '/api/payments/create-order', ['amount' => 500, 'coupon_code' => 'EXPIRED'], [], ['mc_session' => $cTok, 'mc_csrf' => $cCsrf], ['X-CSRF-Token' => $cCsrf], '', '127.0.0.20')['status'] === 400, 'Expired coupon must be rejected');
-assertTrue(callApi('POST', '/api/payments/create-order', ['amount' => 500, 'coupon_code' => 'DISABLED'], [], ['mc_session' => $cTok, 'mc_csrf' => $cCsrf], ['X-CSRF-Token' => $cCsrf], '', '127.0.0.20')['status'] === 400, 'Disabled coupon must be rejected');
+assertTrue(callApi('POST', '/api/payments/create-order', ['item_type' => 'counselling_service', 'item_ref_id' => '1', 'amount' => 500, 'coupon_code' => 'EXPIRED'], [], ['mc_session' => $cTok, 'mc_csrf' => $cCsrf], ['X-CSRF-Token' => $cCsrf], '', '127.0.0.20')['status'] === 400, 'Expired coupon must be rejected');
+assertTrue(callApi('POST', '/api/payments/create-order', ['item_type' => 'counselling_service', 'item_ref_id' => '1', 'amount' => 500, 'coupon_code' => 'DISABLED'], [], ['mc_session' => $cTok, 'mc_csrf' => $cCsrf], ['X-CSRF-Token' => $cCsrf], '', '127.0.0.20')['status'] === 400, 'Disabled coupon must be rejected');
 
-$o1 = callApi('POST', '/api/payments/create-order', ['amount' => 500, 'coupon_code' => 'ONEUSE'], [], ['mc_session' => $cTok, 'mc_csrf' => $cCsrf], ['X-CSRF-Token' => $cCsrf], '', '127.0.0.20');
-$o2Blocked = callApi('POST', '/api/payments/create-order', ['amount' => 500, 'coupon_code' => 'ONEUSE'], [], ['mc_session' => $cTok, 'mc_csrf' => $cCsrf], ['X-CSRF-Token' => $cCsrf], '', '127.0.0.20');
+$o1 = callApi('POST', '/api/payments/create-order', ['item_type' => 'counselling_service', 'item_ref_id' => '1', 'amount' => 500, 'coupon_code' => 'ONEUSE'], [], ['mc_session' => $cTok, 'mc_csrf' => $cCsrf], ['X-CSRF-Token' => $cCsrf], '', '127.0.0.20');
+$o2Blocked = callApi('POST', '/api/payments/create-order', ['item_type' => 'counselling_service', 'item_ref_id' => '1', 'amount' => 500, 'coupon_code' => 'ONEUSE'], [], ['mc_session' => $cTok, 'mc_csrf' => $cCsrf], ['X-CSRF-Token' => $cCsrf], '', '127.0.0.20');
 assertTrue($o1['status'] === 201 && $o2Blocked['status'] === 400, 'First order reserves ONEUSE; second concurrent order must be blocked at createOrder');
 
 $v1 = callApi('POST', '/api/payments/verify', ['order_id' => $o1['body']['order']['order_id']], [], ['mc_session' => $cTok, 'mc_csrf' => $cCsrf], ['X-CSRF-Token' => $cCsrf], '', '127.0.0.20');
@@ -518,8 +520,8 @@ $rRow1 = Database::get('SELECT status FROM coupon_reservations WHERE order_id = 
 assertTrue((int)$cRow['used_count'] === 1 && ($rRow1['status'] ?? '') === 'redeemed', 'used_count must stay 1 and reservation redeemed');
 
 // Unlimited coupon allows multiple captures
-$u1 = callApi('POST', '/api/payments/create-order', ['amount' => 500, 'coupon_code' => 'UNLIM'], [], ['mc_session' => $cTok, 'mc_csrf' => $cCsrf], ['X-CSRF-Token' => $cCsrf], '', '127.0.0.20');
-$u2 = callApi('POST', '/api/payments/create-order', ['amount' => 500, 'coupon_code' => 'UNLIM'], [], ['mc_session' => $cTok, 'mc_csrf' => $cCsrf], ['X-CSRF-Token' => $cCsrf], '', '127.0.0.20');
+$u1 = callApi('POST', '/api/payments/create-order', ['item_type' => 'counselling_service', 'item_ref_id' => '1', 'amount' => 500, 'coupon_code' => 'UNLIM'], [], ['mc_session' => $cTok, 'mc_csrf' => $cCsrf], ['X-CSRF-Token' => $cCsrf], '', '127.0.0.20');
+$u2 = callApi('POST', '/api/payments/create-order', ['item_type' => 'counselling_service', 'item_ref_id' => '1', 'amount' => 500, 'coupon_code' => 'UNLIM'], [], ['mc_session' => $cTok, 'mc_csrf' => $cCsrf], ['X-CSRF-Token' => $cCsrf], '', '127.0.0.20');
 assertTrue(callApi('POST', '/api/payments/verify', ['order_id' => $u1['body']['order']['order_id']], [], ['mc_session' => $cTok, 'mc_csrf' => $cCsrf], ['X-CSRF-Token' => $cCsrf], '', '127.0.0.20')['status'] === 200, 'Unlimited coupon capture 1 failed');
 assertTrue(callApi('POST', '/api/payments/verify', ['order_id' => $u2['body']['order']['order_id']], [], ['mc_session' => $cTok, 'mc_csrf' => $cCsrf], ['X-CSRF-Token' => $cCsrf], '', '127.0.0.20')['status'] === 200, 'Unlimited coupon capture 2 failed');
 $pass('20. Coupon atomic reservation, usage-limit, retry/webhook idempotency, expired/disabled & unlimited verified');
@@ -533,7 +535,7 @@ assertTrue(($rRow1After['status'] ?? '') === 'redeemed', 'Already redeemed reser
 
 // 21b. Reservation expiry releases slot for another user; late payment after expiry triggers reconciliation_required
 Database::run("INSERT INTO coupons (code, discount_type, discount_value, usage_limit, used_count, per_user_limit, is_active) VALUES ('EXPREL', 'percent', 10, 1, 0, 1, 1)");
-$lateOrder = callApi('POST', '/api/payments/create-order', ['amount' => 500, 'coupon_code' => 'EXPREL'], [], ['mc_session' => $cTok, 'mc_csrf' => $cCsrf], ['X-CSRF-Token' => $cCsrf], '', '127.0.0.21');
+$lateOrder = callApi('POST', '/api/payments/create-order', ['item_type' => 'counselling_service', 'item_ref_id' => '1', 'amount' => 500, 'coupon_code' => 'EXPREL'], [], ['mc_session' => $cTok, 'mc_csrf' => $cCsrf], ['X-CSRF-Token' => $cCsrf], '', '127.0.0.21');
 assertTrue($lateOrder['status'] === 201, 'Initial reservation for EXPREL must succeed');
 $lateOid = $lateOrder['body']['order']['order_id'];
 Database::run('UPDATE coupon_reservations SET expires_at = ? WHERE order_id = ?', ['2020-01-01 00:00:00', $lateOid]);
@@ -550,7 +552,7 @@ Database::run(
     'INSERT INTO user_sessions (token_jti, user_id, revoked, expires_at, last_activity_at, csrf_token_hash) VALUES (?, ?, 0, ?, ?, ?)',
     [AuthMiddleware::hashToken($s2Tok), $stuUser['id'], gmdate('Y-m-d H:i:s', time() + 3600), gmdate('Y-m-d H:i:s'), AuthMiddleware::hashToken($s2Csrf)]
 );
-$winnerOrder = callApi('POST', '/api/payments/create-order', ['amount' => 500, 'coupon_code' => 'EXPREL'], [], ['mc_session' => $s2Tok, 'mc_csrf' => $s2Csrf], ['X-CSRF-Token' => $s2Csrf], '', '127.0.0.21');
+$winnerOrder = callApi('POST', '/api/payments/create-order', ['item_type' => 'counselling_service', 'item_ref_id' => '1', 'amount' => 500, 'coupon_code' => 'EXPREL'], [], ['mc_session' => $s2Tok, 'mc_csrf' => $s2Csrf], ['X-CSRF-Token' => $s2Csrf], '', '127.0.0.21');
 assertTrue($winnerOrder['status'] === 201, 'Second user must be able to claim expired reservation slot');
 $winnerOid = $winnerOrder['body']['order']['order_id'];
 assertTrue(callApi('POST', '/api/payments/verify', ['order_id' => $winnerOid], [], ['mc_session' => $s2Tok, 'mc_csrf' => $s2Csrf], ['X-CSRF-Token' => $s2Csrf], '', '127.0.0.21')['status'] === 200, 'Second user payment capture must succeed');
@@ -568,7 +570,7 @@ assertTrue(count($reconRows) === 1 && $reconRows[0]['reconciliation_status'] ===
 
 // 21c. Failed payment & cancelOrder release reservation cleanly
 Database::run("INSERT INTO coupons (code, discount_type, discount_value, usage_limit, used_count, per_user_limit, is_active) VALUES ('RELTEST', 'percent', 10, 1, 0, 1, 1)");
-$failOrder = callApi('POST', '/api/payments/create-order', ['amount' => 500, 'coupon_code' => 'RELTEST'], [], ['mc_session' => $cTok, 'mc_csrf' => $cCsrf], ['X-CSRF-Token' => $cCsrf], '', '127.0.0.21');
+$failOrder = callApi('POST', '/api/payments/create-order', ['item_type' => 'counselling_service', 'item_ref_id' => '1', 'amount' => 500, 'coupon_code' => 'RELTEST'], [], ['mc_session' => $cTok, 'mc_csrf' => $cCsrf], ['X-CSRF-Token' => $cCsrf], '', '127.0.0.21');
 $failOid = $failOrder['body']['order']['order_id'];
 $failWhPayload = json_encode(['event' => 'payment.failed', 'payload' => ['payment' => ['entity' => ['id' => 'pay_fail_1', 'order_id' => $failOid]]]]);
 $failWhSig = hash_hmac('sha256', $failWhPayload, $_ENV['PAYMENT_WEBHOOK_SECRET']);
@@ -576,7 +578,7 @@ assertTrue(callApi('POST', '/api/payments/webhook', [], [], [], ['X-Razorpay-Sig
 $failRes = Database::get('SELECT status FROM coupon_reservations WHERE order_id = ?', [$failOid]);
 assertTrue(($failRes['status'] ?? '') === 'released', 'Failed payment must release coupon reservation');
 
-$cancelOrder = callApi('POST', '/api/payments/create-order', ['amount' => 500, 'coupon_code' => 'RELTEST'], [], ['mc_session' => $cTok, 'mc_csrf' => $cCsrf], ['X-CSRF-Token' => $cCsrf], '', '127.0.0.21');
+$cancelOrder = callApi('POST', '/api/payments/create-order', ['item_type' => 'counselling_service', 'item_ref_id' => '1', 'amount' => 500, 'coupon_code' => 'RELTEST'], [], ['mc_session' => $cTok, 'mc_csrf' => $cCsrf], ['X-CSRF-Token' => $cCsrf], '', '127.0.0.21');
 assertTrue($cancelOrder['status'] === 201, 'Retry after failed payment must succeed');
 $cancelOid = $cancelOrder['body']['order']['order_id'];
 assertTrue(callApi('POST', '/api/payments/cancel', ['order_id' => $cancelOid], [], ['mc_session' => $cTok, 'mc_csrf' => $cCsrf], ['X-CSRF-Token' => $cCsrf], '', '127.0.0.21')['status'] === 200, 'User cancelOrder must succeed');
@@ -615,4 +617,105 @@ assertTrue($rollbackFailed && (int)(Database::get("SELECT used_count FROM coupon
 
 $pass('21. Coupon reservation expiry, failure/cancel release, late-payment reconciliation, refund & rollback safety verified');
 
-echo "\nCompleted: {$passed}/21 PHP 8.2 migration test suites passed.\n";
+// 22. Server-Side Authoritative Pricing, Validate Per-User Parity, Razorpay Refund API/Manual/Partial & Service Purchase Security
+// 22a. Authoritative pricing prevents client underpayment & rejects unknown item_types
+$tamperedOrder = callApi('POST', '/api/payments/create-order', ['item_type' => 'counselling_service', 'item_ref_id' => '1', 'amount' => 1], [], ['mc_session' => $cTok, 'mc_csrf' => $cCsrf], ['X-CSRF-Token' => $cCsrf], '', '127.0.0.22');
+assertTrue($tamperedOrder['status'] === 201 && (int)$tamperedOrder['body']['order']['gross_amount'] === 500, 'Client amount=1 must be overridden by authoritative server price 500');
+assertTrue(callApi('POST', '/api/payments/create-order', ['item_type' => 'evil_custom', 'amount' => 100], [], ['mc_session' => $cTok, 'mc_csrf' => $cCsrf], ['X-CSRF-Token' => $cCsrf], '', '127.0.0.22')['status'] === 400, 'Unsupported item_type must be rejected');
+assertTrue(callApi('POST', '/api/payments/create-order', ['item_type' => 'counselling_service', 'item_ref_id' => '99999', 'amount' => 500], [], ['mc_session' => $cTok, 'mc_csrf' => $cCsrf], ['X-CSRF-Token' => $cCsrf], '', '127.0.0.22')['status'] === 400, 'Unknown counselling_service must be rejected');
+assertTrue(callApi('POST', '/api/payments/create-order', ['item_type' => 'counselling_service', 'item_ref_id' => '1', 'amount' => -50], [], ['mc_session' => $cTok, 'mc_csrf' => $cCsrf], ['X-CSRF-Token' => $cCsrf], '', '127.0.0.22')['status'] === 400, 'Negative amount must be rejected');
+$premOrder = callApi('POST', '/api/payments/create-order', ['item_type' => 'premium_videos', 'item_ref_id' => 'senior-insider', 'amount' => 5], [], ['mc_session' => $cTok, 'mc_csrf' => $cCsrf], ['X-CSRF-Token' => $cCsrf], '', '127.0.0.22');
+assertTrue($premOrder['status'] === 201 && (int)$premOrder['body']['order']['gross_amount'] === 499, 'premium_videos must enforce canonical server price 499');
+
+// 22b. validateCoupon() per-user parity (rejects when authenticated user exhausted per_user_limit)
+Database::run("INSERT INTO coupons (code, discount_type, discount_value, usage_limit, used_count, per_user_limit, is_active) VALUES ('VALPERUSER', 'percent', 10, 10, 0, 1, 1)");
+assertTrue(callApi('POST', '/api/coupons/validate', ['coupon_code' => 'VALPERUSER', 'amount' => 500], [], ['mc_session' => $cTok, 'mc_csrf' => $cCsrf], ['X-CSRF-Token' => $cCsrf], '', '127.0.0.22')['status'] === 200, 'validateCoupon should allow before user uses coupon');
+$vpuOrd = callApi('POST', '/api/payments/create-order', ['item_type' => 'counselling_service', 'item_ref_id' => '1', 'coupon_code' => 'VALPERUSER'], [], ['mc_session' => $cTok, 'mc_csrf' => $cCsrf], ['X-CSRF-Token' => $cCsrf], '', '127.0.0.22');
+assertTrue($vpuOrd['status'] === 201, 'createOrder with VALPERUSER must succeed');
+assertTrue(callApi('POST', '/api/coupons/validate', ['coupon_code' => 'VALPERUSER', 'amount' => 500], [], ['mc_session' => $cTok, 'mc_csrf' => $cCsrf], ['X-CSRF-Token' => $cCsrf], '', '127.0.0.22')['status'] === 400, 'validateCoupon must reject once user holds active reservation');
+
+// 22c. Razorpay refund workflow (4xx fail, ambiguous -> reconciliation, pending -> webhook confirm, partial refund does NOT restore coupon, manual verify_refund_id)
+$_ENV['PAYMENT_PROVIDER'] = 'razorpay';
+$_ENV['PAYMENT_KEY_ID'] = 'rzp_test_key_id';
+$_ENV['PAYMENT_KEY_SECRET'] = 'rzp_test_key_secret_123456';
+$vpuOid = $vpuOrd['body']['order']['order_id'];
+$vpuPayId = 'pay_rzp_test_1';
+$vpuSig = hash_hmac('sha256', "{$vpuOid}|{$vpuPayId}", $_ENV['PAYMENT_KEY_SECRET']);
+HttpClient::$mockHandler = static function (string $method, string $url) use ($vpuOid, $vpuPayId): array {
+    if ($method === 'GET' && str_contains($url, '/v1/payments/' . $vpuPayId) && !str_contains($url, '/refunds/')) {
+        return ['ok' => true, 'status' => 200, 'body' => json_encode(['id' => $vpuPayId, 'order_id' => $vpuOid, 'status' => 'captured', 'amount' => 45000, 'currency' => 'INR']), 'error' => null];
+    }
+    return ['ok' => false, 'status' => 400, 'body' => json_encode(['error' => ['description' => 'Refund rejected by bank']]), 'error' => null];
+};
+$capRzp = callApi('POST', '/api/payments/verify', ['razorpay_order_id' => $vpuOid, 'razorpay_payment_id' => $vpuPayId, 'razorpay_signature' => $vpuSig], [], ['mc_session' => $cTok, 'mc_csrf' => $cCsrf], ['X-CSRF-Token' => $cCsrf], '', '127.0.0.22');
+assertTrue($capRzp['status'] === 200, 'Razorpay verify with captured gateway payment must succeed');
+$vpuDbId = (int)Database::get('SELECT id FROM payments WHERE order_id = ?', [$vpuOid])['id'];
+
+// 4xx refund failure keeps payment captured and coupon used_count=1
+$ref4xx = callApi('POST', "/api/payments/{$vpuDbId}/refund", ['reason' => 'Test 4xx'], [], ['mc_session' => $aTok, 'mc_csrf' => $aCsrf], ['X-CSRF-Token' => $aCsrf], '', '127.0.0.22');
+assertTrue($ref4xx['status'] === 502 && (int)Database::get("SELECT used_count FROM coupons WHERE code = 'VALPERUSER'")['used_count'] === 1, '4xx gateway refund failure must not restore coupon or mark refunded');
+
+// Timeout/5xx ambiguous refund -> refund_status=reconciliation_required
+HttpClient::$mockHandler = static fn(): array => ['ok' => false, 'status' => 504, 'body' => '', 'error' => 'Gateway timeout'];
+$ref504 = callApi('POST', "/api/payments/{$vpuDbId}/refund", ['reason' => 'Test timeout'], [], ['mc_session' => $aTok, 'mc_csrf' => $aCsrf], ['X-CSRF-Token' => $aCsrf], '', '127.0.0.22');
+assertTrue($ref504['status'] === 502 && Database::get('SELECT refund_status FROM payments WHERE id = ?', [$vpuDbId])['refund_status'] === 'reconciliation_required', 'Gateway timeout must flag refund_status=reconciliation_required');
+
+// Partial refund processed -> status=partially_refunded and coupon used_count REMAINS 1
+HttpClient::$mockHandler = static fn(): array => ['ok' => true, 'status' => 200, 'body' => json_encode(['id' => 'rfnd_part_1', 'payment_id' => 'pay_rzp_test_1', 'amount' => 10000, 'status' => 'processed']), 'error' => null];
+$refPartial = callApi('POST', "/api/payments/{$vpuDbId}/refund", ['refund_amount' => 100, 'reason' => 'Partial'], [], ['mc_session' => $aTok, 'mc_csrf' => $aCsrf], ['X-CSRF-Token' => $aCsrf], '', '127.0.0.22');
+assertTrue($refPartial['status'] === 200 && $refPartial['body']['payment']['status'] === 'partially_refunded' && (int)Database::get("SELECT used_count FROM coupons WHERE code = 'VALPERUSER'")['used_count'] === 1, 'Partial refund must NOT restore coupon capacity');
+
+// Pending remaining refund -> 202 pending, then refund.processed webhook completes full refund & restores coupon
+HttpClient::$mockHandler = static fn(): array => ['ok' => true, 'status' => 200, 'body' => json_encode(['id' => 'rfnd_rem_2', 'payment_id' => 'pay_rzp_test_1', 'amount' => 35000, 'status' => 'pending']), 'error' => null];
+$refPend = callApi('POST', "/api/payments/{$vpuDbId}/refund", ['refund_amount' => 350, 'reason' => 'Remaining'], [], ['mc_session' => $aTok, 'mc_csrf' => $aCsrf], ['X-CSRF-Token' => $aCsrf], '', '127.0.0.22');
+assertTrue($refPend['status'] === 202 && (int)Database::get("SELECT used_count FROM coupons WHERE code = 'VALPERUSER'")['used_count'] === 1, 'Pending refund must not restore coupon until confirmed');
+$rfndWhPayload = json_encode(['event' => 'refund.processed', 'payload' => ['refund' => ['entity' => ['id' => 'rfnd_rem_2', 'payment_id' => $vpuPayId, 'amount' => 35000]]]]);
+$rfndWhSig = hash_hmac('sha256', $rfndWhPayload, $_ENV['PAYMENT_WEBHOOK_SECRET']);
+assertTrue(callApi('POST', '/api/payments/webhook', [], [], [], ['X-Razorpay-Signature' => $rfndWhSig], $rfndWhPayload, '127.0.0.22')['status'] === 200, 'refund.processed webhook must succeed');
+assertTrue(Database::get('SELECT status FROM payments WHERE id = ?', [$vpuDbId])['status'] === 'refunded' && (int)Database::get("SELECT used_count FROM coupons WHERE code = 'VALPERUSER'")['used_count'] === 0, 'Confirmed full refund via webhook must mark refunded and restore coupon');
+
+// 22d. Service Purchase Verification Security (all edge cases)
+$spOrd1 = 'svc_sec_1';
+$spOrd2 = 'svc_sec_2';
+Database::run("INSERT INTO service_purchases (order_id, service_id, student_name, student_email, student_phone, amount_paid, payment_status) VALUES (?, 1, 'Unver', 'unver@test.com', '9999999999', 500, 'Pending Payment')", [$spOrd1]);
+Database::run("INSERT INTO payments (order_id, gateway, student_email, item_type, item_ref_id, gross_amount, net_amount, currency, status) VALUES (?, 'razorpay', 'unver@test.com', 'counselling_service', '1', 500, 500, 'INR', 'created')", [$spOrd1]);
+Database::run("INSERT INTO service_purchases (order_id, service_id, student_name, student_email, student_phone, amount_paid, payment_status) VALUES (?, 1, 'Buyer2', 'buyer2@test.com', '8888888888', 500, 'Pending Payment')", [$spOrd2]);
+Database::run("INSERT INTO payments (order_id, gateway, student_email, item_type, item_ref_id, gross_amount, net_amount, currency, status) VALUES (?, 'razorpay', 'buyer2@test.com', 'counselling_service', '1', 500, 500, 'INR', 'created')", [$spOrd2]);
+$spPay1 = 'pay_svc_1';
+$spSig1 = hash_hmac('sha256', "{$spOrd1}|{$spPay1}", $_ENV['PAYMENT_KEY_SECRET']);
+$spSig2 = hash_hmac('sha256', "{$spOrd2}|{$spPay1}", $_ENV['PAYMENT_KEY_SECRET']);
+
+// Another user's order -> 403
+assertTrue(callApi('POST', '/api/counselling-services/purchase/verify', ['order_id' => $spOrd2, 'razorpay_order_id' => $spOrd2, 'razorpay_payment_id' => $spPay1, 'razorpay_signature' => $spSig2], [], ['mc_session' => $cTok, 'mc_csrf' => $cCsrf], ['X-CSRF-Token' => $cCsrf], '', '127.0.0.22')['status'] === 403, 'Another user purchase must return 403');
+// Different razorpay_order_id -> 400
+assertTrue(callApi('POST', '/api/counselling-services/purchase/verify', ['order_id' => $spOrd1, 'razorpay_order_id' => $spOrd2, 'razorpay_payment_id' => $spPay1, 'razorpay_signature' => $spSig2], [], ['mc_session' => $cTok, 'mc_csrf' => $cCsrf], ['X-CSRF-Token' => $cCsrf], '', '127.0.0.22')['status'] === 400, 'Order ID substitution must return 400');
+// Valid signature from different purchase -> 400
+assertTrue(callApi('POST', '/api/counselling-services/purchase/verify', ['order_id' => $spOrd1, 'razorpay_payment_id' => $spPay1, 'razorpay_signature' => $spSig2], [], ['mc_session' => $cTok, 'mc_csrf' => $cCsrf], ['X-CSRF-Token' => $cCsrf], '', '127.0.0.22')['status'] === 400, 'Signature from different order must return 400');
+// Missing payment record -> 404
+Database::run("INSERT INTO service_purchases (order_id, service_id, student_name, student_email, student_phone, amount_paid, payment_status) VALUES ('svc_nopay', 1, 'Unver', 'unver@test.com', '9999999999', 500, 'Pending Payment')");
+assertTrue(callApi('POST', '/api/counselling-services/purchase/verify', ['order_id' => 'svc_nopay', 'razorpay_payment_id' => $spPay1, 'razorpay_signature' => $spSig1], [], ['mc_session' => $cTok, 'mc_csrf' => $cCsrf], ['X-CSRF-Token' => $cCsrf], '', '127.0.0.22')['status'] === 404, 'Missing payments record must return 404');
+// Authorized-only (not captured) -> 409
+HttpClient::$mockHandler = static fn(): array => ['ok' => true, 'status' => 200, 'body' => json_encode(['id' => 'pay_svc_1', 'order_id' => 'svc_sec_1', 'status' => 'authorized', 'amount' => 50000, 'currency' => 'INR']), 'error' => null];
+assertTrue(callApi('POST', '/api/counselling-services/purchase/verify', ['order_id' => $spOrd1, 'razorpay_order_id' => $spOrd1, 'razorpay_payment_id' => $spPay1, 'razorpay_signature' => $spSig1], [], ['mc_session' => $cTok, 'mc_csrf' => $cCsrf], ['X-CSRF-Token' => $cCsrf], '', '127.0.0.22')['status'] === 409, 'Authorized but uncaptured payment must return 409');
+// Wrong amount -> 400
+HttpClient::$mockHandler = static fn(): array => ['ok' => true, 'status' => 200, 'body' => json_encode(['id' => 'pay_svc_1', 'order_id' => 'svc_sec_1', 'status' => 'captured', 'amount' => 100, 'currency' => 'INR']), 'error' => null];
+assertTrue(callApi('POST', '/api/counselling-services/purchase/verify', ['order_id' => $spOrd1, 'razorpay_order_id' => $spOrd1, 'razorpay_payment_id' => $spPay1, 'razorpay_signature' => $spSig1], [], ['mc_session' => $cTok, 'mc_csrf' => $cCsrf], ['X-CSRF-Token' => $cCsrf], '', '127.0.0.22')['status'] === 400, 'Incorrect gateway amount must return 400');
+// Wrong currency -> 400
+HttpClient::$mockHandler = static fn(): array => ['ok' => true, 'status' => 200, 'body' => json_encode(['id' => 'pay_svc_1', 'order_id' => 'svc_sec_1', 'status' => 'captured', 'amount' => 50000, 'currency' => 'USD']), 'error' => null];
+assertTrue(callApi('POST', '/api/counselling-services/purchase/verify', ['order_id' => $spOrd1, 'razorpay_order_id' => $spOrd1, 'razorpay_payment_id' => $spPay1, 'razorpay_signature' => $spSig1], [], ['mc_session' => $cTok, 'mc_csrf' => $cCsrf], ['X-CSRF-Token' => $cCsrf], '', '127.0.0.22')['status'] === 400, 'Incorrect gateway currency must return 400');
+// Valid captured payment -> 200, duplicate verification -> 200 idempotent
+HttpClient::$mockHandler = static fn(): array => ['ok' => true, 'status' => 200, 'body' => json_encode(['id' => 'pay_svc_1', 'order_id' => 'svc_sec_1', 'status' => 'captured', 'amount' => 50000, 'currency' => 'INR']), 'error' => null];
+$spOk = callApi('POST', '/api/counselling-services/purchase/verify', ['order_id' => $spOrd1, 'razorpay_order_id' => $spOrd1, 'razorpay_payment_id' => $spPay1, 'razorpay_signature' => $spSig1], [], ['mc_session' => $cTok, 'mc_csrf' => $cCsrf], ['X-CSRF-Token' => $cCsrf], '', '127.0.0.22');
+$spDup = callApi('POST', '/api/counselling-services/purchase/verify', ['order_id' => $spOrd1, 'razorpay_order_id' => $spOrd1, 'razorpay_payment_id' => $spPay1, 'razorpay_signature' => $spSig1], [], ['mc_session' => $cTok, 'mc_csrf' => $cCsrf], ['X-CSRF-Token' => $cCsrf], '', '127.0.0.22');
+assertTrue($spOk['status'] === 200 && $spDup['status'] === 200 && ($spDup['body']['idempotent'] ?? false) === true, 'Valid service purchase verify and idempotent retry must succeed');
+// Failed & refunded payments -> 409
+Database::run("UPDATE payments SET status = 'failed' WHERE order_id = ?", [$spOrd2]);
+assertTrue(callApi('POST', '/api/counselling-services/purchase/verify', ['order_id' => $spOrd2, 'razorpay_order_id' => $spOrd2, 'razorpay_payment_id' => $spPay1, 'razorpay_signature' => $spSig2], [], ['mc_session' => $s2Tok, 'mc_csrf' => $s2Csrf], ['X-CSRF-Token' => $s2Csrf], '', '127.0.0.22')['status'] === 409, 'Failed payment must return 409');
+Database::run("UPDATE payments SET status = 'refunded' WHERE order_id = ?", [$spOrd2]);
+assertTrue(callApi('POST', '/api/counselling-services/purchase/verify', ['order_id' => $spOrd2, 'razorpay_order_id' => $spOrd2, 'razorpay_payment_id' => $spPay1, 'razorpay_signature' => $spSig2], [], ['mc_session' => $s2Tok, 'mc_csrf' => $s2Csrf], ['X-CSRF-Token' => $s2Csrf], '', '127.0.0.22')['status'] === 409, 'Refunded payment must return 409');
+
+HttpClient::resetForTests();
+$_ENV['PAYMENT_PROVIDER'] = 'mock';
+$pass('22. Authoritative pricing, validateCoupon parity, Razorpay refund lifecycle & service purchase security verified');
+
+echo "\nCompleted: {$passed}/22 PHP 8.2 migration test suites passed.\n";

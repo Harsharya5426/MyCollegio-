@@ -4,10 +4,10 @@
 
 ## Coverage Summary
 - **Total Unique Node.js Endpoints (`(METHOD, path)`):** 221
-- **Route-Mapped & Syntax-Checked in PHP:** 222 active (225 mapped entries; `POST /api/auth/google` intentionally decommissioned; added `POST /api/payments/cancel` and `GET /api/payments/reconciliations`)
-- **Directly Endpoint-Tested (SQLite and/or MariaDB 10.4):** 58
+- **Route-Mapped & Syntax-Checked in PHP:** 226 active (`219/220` legacy Node.js routes + `7` PHP additions/aliases; `POST /api/auth/google` intentionally decommissioned)
+- **Directly Endpoint-Tested (SQLite and/or MariaDB 10.4):** 60
 - **Directly Integration-Tested on Live MariaDB 10.4:** 40
-- **Implemented Only (Not Directly Exercised by Tests):** 164
+- **Implemented Only (Not Directly Exercised by Tests):** 166
 - **Verified Against MilesWeb Hosting (11.4 + Apache):** 0 *(prohibited until deployment approval)*
 
 ---

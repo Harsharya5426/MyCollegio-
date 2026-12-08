@@ -46,7 +46,7 @@ if (($argv[1] ?? '') === '--reserve-worker') {
         ],
     ];
     try {
-        PaymentsController::createOrder($authCtx, ['amount' => 500, 'coupon_code' => $code]);
+        PaymentsController::createOrder($authCtx, ['item_type' => 'premium_videos', 'item_ref_id' => 'senior-insider', 'coupon_code' => $code]);
         echo json_encode(['status' => 500]) . "\n";
         exit(2);
     } catch (ResponseSentException $e) {

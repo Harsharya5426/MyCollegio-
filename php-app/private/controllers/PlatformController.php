@@ -135,6 +135,31 @@ final class PlatformController
                     'reconciliation_status' => $reconciliationStatus ?? 'pending_refund',
                 ]);
             }
+        } elseif (in_array($event, ['refund.processed', 'refund.failed'], true)) {
+            $refundEntity = $payload['payload']['refund']['entity'] ?? [];
+            $gwPaymentId = (string)($refundEntity['payment_id'] ?? '');
+            $gwRefundId = (string)($refundEntity['id'] ?? '');
+            $gwRefundAmt = (int)floor(((int)($refundEntity['amount'] ?? 0)) / 100);
+            if ($gwPaymentId !== '' && $gwRefundId !== '') {
+                $payRow = Database::get('SELECT * FROM payments WHERE gateway_payment_id = ?', [$gwPaymentId]);
+                if ($payRow) {
+                    if ($event === 'refund.processed' && $gwRefundAmt > 0) {
+                        PaymentsController::finalizeConfirmedRefund(
+                            (int)$payRow['id'],
+                            $gwRefundAmt,
+                            $gwRefundId,
+                            (string)($payRow['refund_reason'] ?? 'Webhook refund.processed'),
+                            'webhook'
+                        );
+                    } elseif ($event === 'refund.failed') {
+                        Database::run(
+                            "UPDATE payments SET refund_id = ?, refund_status = 'failed', updated_at = CURRENT_TIMESTAMP WHERE id = ? AND status != 'refunded'",
+                            [$gwRefundId, $payRow['id']]
+                        );
+                    }
+                    Logger::audit(null, (string)$payRow['student_email'], 'webhook', 'payment.' . $event, 'payment', (string)$payRow['id'], 'success', ['refundId' => $gwRefundId]);
+                }
+            }
         }
 
         return Response::json(['success' => true, 'received' => true, 'event' => $event]);
@@ -152,7 +177,7 @@ final class PlatformController
     public static function verifyServicePurchase(array $authContext, array $body): mixed
     {
         $user = AuthMiddleware::requireAuth($authContext['user']);
-        $orderId = (string)($body['order_id'] ?? $body['purchase_id'] ?? '');
+        $orderId = trim((string)($body['order_id'] ?? $body['purchase_id'] ?? ''));
         if ($orderId === '') {
             return Response::error('order_id or purchase_id is required', 400);
         }
@@ -163,15 +188,58 @@ final class PlatformController
         if ($purchase['student_email'] !== $user['email'] && !in_array($user['role'] ?? '', ['admin', 'super_admin'], true)) {
             return Response::error('Unauthorized to verify this order', 403);
         }
-        $paymentId = (string)($body['razorpay_payment_id'] ?? $body['gateway_payment_id'] ?? '');
-        $signature = (string)($body['razorpay_signature'] ?? $body['signature'] ?? '');
-        $gatewayOrderId = (string)($body['razorpay_order_id'] ?? $purchase['order_id']);
-        if (!self::verifyRazorpaySignature($gatewayOrderId, $paymentId, $signature)) {
+
+        $paymentId = trim((string)($body['razorpay_payment_id'] ?? $body['gateway_payment_id'] ?? ''));
+        $signature = trim((string)($body['razorpay_signature'] ?? $body['signature'] ?? ''));
+        $suppliedGatewayOrderId = trim((string)($body['razorpay_order_id'] ?? ''));
+        if ($suppliedGatewayOrderId !== '' && $suppliedGatewayOrderId !== (string)$purchase['order_id']) {
+            return Response::error('Order ID mismatch: supplied razorpay_order_id does not belong to this purchase.', 400);
+        }
+
+        $payment = Database::get('SELECT * FROM payments WHERE order_id = ?', [$purchase['order_id']]);
+        if (!$payment) {
+            return Response::error('Corresponding payment order record not found.', 404);
+        }
+        $curPayStatus = strtolower((string)($payment['status'] ?? ''));
+        if (in_array($curPayStatus, ['failed', 'cancelled', 'refunded'], true)) {
+            return Response::error('Cannot verify a failed, cancelled, or refunded payment.', 409);
+        }
+
+        if (!self::verifyRazorpaySignature((string)$purchase['order_id'], $paymentId, $signature)) {
             return Response::error('Invalid payment signature verification.', 400);
         }
-        $ref = $paymentId !== '' ? $paymentId : ('pay_' . time());
-        Database::run("UPDATE service_purchases SET payment_status = 'Payment Successful', payment_gateway_ref = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?", [$ref, $purchase['id']]);
-        return Response::json(['success' => true, 'payment_ref' => $ref]);
+        if ($curPayStatus !== 'captured') {
+            $gwCheck = PaymentsController::fetchAndVerifyGatewayPayment(
+                (string)$purchase['order_id'],
+                $paymentId,
+                (int)$payment['net_amount'],
+                (string)($payment['currency'] ?? 'INR')
+            );
+            if (!$gwCheck['ok']) {
+                return Response::error($gwCheck['error'], (int)$gwCheck['status']);
+            }
+        }
+
+        $ref = $paymentId !== '' ? $paymentId : ('pay_' . bin2hex(random_bytes(6)));
+        $cap = PaymentsController::captureOrderAtomic((string)$purchase['order_id'], $ref, 'service_verify');
+        if (!empty($cap['reconciled'])) {
+            Database::run(
+                "UPDATE service_purchases SET payment_status = 'Reconciliation Required', payment_gateway_ref = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+                [$ref, $purchase['id']]
+            );
+            return Response::json([
+                'success' => false,
+                'code' => 'RECONCILIATION_REQUIRED',
+                'error' => 'Payment succeeded after coupon reservation expired; recorded for reconciliation.',
+                'payment' => $cap['payment'],
+            ], 409);
+        }
+
+        Database::run(
+            "UPDATE service_purchases SET payment_status = 'Payment Successful', payment_gateway_ref = COALESCE(NULLIF(?, ''), payment_gateway_ref), updated_at = CURRENT_TIMESTAMP WHERE id = ? AND payment_status != 'Payment Successful'",
+            [$ref, $purchase['id']]
+        );
+        return Response::json(['success' => true, 'payment_ref' => $ref, 'payment' => $cap['payment'], 'idempotent' => !$cap['changed']]);
     }
 
     public static function adminMonitoring(array $authContext): mixed

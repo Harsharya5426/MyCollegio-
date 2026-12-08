@@ -314,7 +314,7 @@ final class Router
 
         // Payments, Coupons, Referrals & Counselling Services
         if ($upper === 'POST' && $uriPath === '/api/coupons/validate') {
-            return PaymentsController::validateCoupon($body);
+            return PaymentsController::validateCoupon($body, $authContext);
         }
         if ($upper === 'POST' && $uriPath === '/api/payments/create-order') {
             return PaymentsController::createOrder($authContext, $body);
