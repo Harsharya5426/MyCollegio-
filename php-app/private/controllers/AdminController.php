@@ -113,14 +113,17 @@ final class AdminController
     public static function createCutoff(array $authContext, array $body): mixed
     {
         self::requireAdmin($authContext);
+        $branchName = Security::sanitizeText($body['branch_name'] ?? 'CSE', 200) ?: 'CSE';
+        $branchCode = Security::sanitizeText($body['branch_code'] ?? preg_replace('/[^A-Za-z0-9_]+/', '_', strtoupper($branchName)), 80) ?: 'GEN';
         $res = Database::run(
-            "INSERT INTO cutoff_records (authority_code, exam_code, college_name, branch_name, category, quota, academic_year, round_number, opening_rank, closing_rank, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'published')",
+            "INSERT INTO cutoff_records (authority_code, exam_code, college_name, branch_code, branch_name, category, quota, academic_year, round_number, opening_rank, closing_rank, data_source, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'published')",
             [
                 (string)($body['authority_code'] ?? 'JoSAA'), (string)($body['exam_code'] ?? 'JEE_MAIN'),
-                Security::sanitizeText($body['college_name'] ?? '', 200), Security::sanitizeText($body['branch_name'] ?? '', 200),
+                Security::sanitizeText($body['college_name'] ?? '', 200), $branchCode, $branchName,
                 (string)($body['category'] ?? 'OPEN'), (string)($body['quota'] ?? 'AI'),
                 (int)($body['academic_year'] ?? 2024), (int)($body['round_number'] ?? 1),
                 (int)($body['opening_rank'] ?? 0), (int)($body['closing_rank'] ?? 0),
+                (string)($body['data_source'] ?? 'Admin Portal'),
             ]
         );
         return Response::json(['success' => true, 'id' => $res['lastID']], 201);
@@ -136,14 +139,17 @@ final class AdminController
                 if (empty($r['college_name']) || empty($r['closing_rank'])) {
                     continue;
                 }
+                $branchName = (string)($r['branch_name'] ?? 'CSE');
+                $branchCode = (string)($r['branch_code'] ?? (preg_replace('/[^A-Za-z0-9_]+/', '_', strtoupper($branchName)) ?: 'GEN'));
                 Database::run(
-                    "INSERT INTO cutoff_records (authority_code, exam_code, college_name, branch_name, category, quota, academic_year, round_number, opening_rank, closing_rank, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'published')",
+                    "INSERT INTO cutoff_records (authority_code, exam_code, college_name, branch_code, branch_name, category, quota, academic_year, round_number, opening_rank, closing_rank, data_source, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'published')",
                     [
                         (string)($r['authority_code'] ?? 'JoSAA'), (string)($r['exam_code'] ?? 'JEE_MAIN'),
-                        (string)$r['college_name'], (string)($r['branch_name'] ?? 'CSE'),
+                        (string)$r['college_name'], $branchCode, $branchName,
                         (string)($r['category'] ?? 'OPEN'), (string)($r['quota'] ?? 'AI'),
                         (int)($r['academic_year'] ?? 2024), (int)($r['round_number'] ?? 1),
                         (int)($r['opening_rank'] ?? 0), (int)$r['closing_rank'],
+                        (string)($r['data_source'] ?? 'Admin Bulk Upload'),
                     ]
                 );
                 $inserted++;
@@ -212,9 +218,24 @@ final class AdminController
     public static function createHackathon(array $authContext, array $body): mixed
     {
         self::requireAdmin($authContext);
+        $regUrl = (string)($body['registration_url'] ?? 'https://mycollegio.in');
+        $deadline = trim((string)($body['registration_deadline'] ?? ''));
+        if ($deadline === '') {
+            $deadline = gmdate('Y-m-d', time() + 30 * 86400);
+        }
         $res = Database::run(
-            "INSERT INTO hackathons (title, organizer, category, mode, registration_deadline, registration_url, status, verification_status) VALUES (?, ?, ?, ?, ?, ?, 'Open', 'verified')",
-            [(string)($body['title'] ?? ''), (string)($body['organizer'] ?? ''), (string)($body['category'] ?? 'Hackathon'), (string)($body['mode'] ?? 'Online'), (string)($body['registration_deadline'] ?? ''), (string)($body['registration_url'] ?? '')]
+            "INSERT INTO hackathons (title, organizer, category, domain, description, mode, registration_deadline, registration_url, official_website, status, verification_status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'Open', 'verified')",
+            [
+                (string)($body['title'] ?? ''),
+                (string)($body['organizer'] ?? ''),
+                (string)($body['category'] ?? 'Hackathon'),
+                (string)($body['domain'] ?? 'Open Innovation'),
+                (string)($body['description'] ?? 'Admin-curated competition'),
+                (string)($body['mode'] ?? 'Online'),
+                $deadline,
+                $regUrl,
+                (string)($body['official_website'] ?? $regUrl),
+            ]
         );
         return Response::json(['success' => true, 'id' => $res['lastID']], 201);
     }
@@ -338,7 +359,7 @@ final class AdminController
 
     public static function integrationSeatMatrices(): mixed
     {
-        return Response::json(['success' => true, 'seatMatrices' => Database::all('SELECT * FROM seat_matrices ORDER BY id DESC LIMIT 50')]);
+        return Response::json(['success' => true, 'seatMatrices' => Database::all('SELECT * FROM counselling_seat_matrices ORDER BY id DESC LIMIT 50')]);
     }
 
     public static function integrationHistoricalCutoffs(): mixed
@@ -355,9 +376,11 @@ final class AdminController
     public static function createSource(array $authContext, array $body): mixed
     {
         self::requireAdmin($authContext);
+        $category = (string)($body['category'] ?? 'counselling');
+        $sourceType = (string)($body['source_type'] ?? $category ?: 'official_portal');
         $res = Database::run(
-            'INSERT INTO external_sources (source_key, name, category, authority_code, base_url) VALUES (?, ?, ?, ?, ?)',
-            [(string)($body['source_key'] ?? ('src_' . time())), (string)($body['name'] ?? ''), (string)($body['category'] ?? 'counselling'), (string)($body['authority_code'] ?? ''), (string)($body['base_url'] ?? '')]
+            'INSERT INTO external_sources (source_key, name, category, authority_code, base_url, source_type) VALUES (?, ?, ?, ?, ?, ?)',
+            [(string)($body['source_key'] ?? ('src_' . time())), (string)($body['name'] ?? ''), $category, (string)($body['authority_code'] ?? ''), (string)($body['base_url'] ?? ''), $sourceType]
         );
         return Response::json(['success' => true, 'id' => $res['lastID']], 201);
     }
@@ -391,27 +414,36 @@ final class AdminController
     public static function verificationQueue(array $authContext): mixed
     {
         self::requireAdmin($authContext);
-        return Response::json(['success' => true, 'queue' => Database::all('SELECT * FROM verification_queue ORDER BY id DESC LIMIT 50')]);
+        return Response::json(['success' => true, 'queue' => Database::all('SELECT * FROM data_verification_queue ORDER BY id DESC LIMIT 50')]);
     }
 
     public static function approveQueueItem(array $authContext, int $id): mixed
     {
-        self::requireAdmin($authContext);
-        Database::run("UPDATE verification_queue SET status = 'approved' WHERE id = ?", [$id]);
+        $admin = self::requireAdmin($authContext);
+        Database::run(
+            "UPDATE data_verification_queue SET status = 'approved', reviewed_by_email = ?, reviewed_at = CURRENT_TIMESTAMP WHERE id = ?",
+            [$admin['email'], $id]
+        );
         return Response::json(['success' => true]);
     }
 
     public static function rejectQueueItem(array $authContext, int $id): mixed
     {
-        self::requireAdmin($authContext);
-        Database::run("UPDATE verification_queue SET status = 'rejected' WHERE id = ?", [$id]);
+        $admin = self::requireAdmin($authContext);
+        Database::run(
+            "UPDATE data_verification_queue SET status = 'rejected', reviewed_by_email = ?, reviewed_at = CURRENT_TIMESTAMP WHERE id = ?",
+            [$admin['email'], $id]
+        );
         return Response::json(['success' => true]);
     }
 
     public static function updateQueueItem(array $authContext, int $id, array $body): mixed
     {
-        self::requireAdmin($authContext);
-        Database::run('UPDATE verification_queue SET status = COALESCE(?, status) WHERE id = ?', [$body['status'] ?? null, $id]);
+        $admin = self::requireAdmin($authContext);
+        Database::run(
+            'UPDATE data_verification_queue SET status = COALESCE(?, status), admin_notes = COALESCE(?, admin_notes), reviewed_by_email = ?, reviewed_at = CURRENT_TIMESTAMP WHERE id = ?',
+            [$body['status'] ?? null, $body['admin_notes'] ?? $body['notes'] ?? null, $admin['email'], $id]
+        );
         return Response::json(['success' => true]);
     }
 }

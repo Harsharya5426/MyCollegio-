@@ -10,5 +10,5 @@
 - **Repo Secret Scan:** `0` secrets, `0` `admin123`/dev fallbacks, `0` unsafe files committed.
 
 ## 2. Open Risks / Conditions
-- **Medium:** `166/226` active implemented routes are not yet individually exercised by automated endpoint tests (`60/226` directly tested; `POST /api/auth/google` intentionally removed).
+- **Full 226-Endpoint API Audit:** `226/226` active PHP routes + `13/13` security/RBAC/CSRF/404/405 checks passed on `10.4.32-MariaDB` (`API_FUNCTIONAL_TEST_REPORT.md`).
 - **Low / External:** MilesWeb `11.4.14-MariaDB`, Apache `mod_rewrite`, PHP 8.2 CLI path, and live external credentials (Brevo, Razorpay, Zoom, Gemini, Brabble, API.sh) require verification during approved staging/deployment.

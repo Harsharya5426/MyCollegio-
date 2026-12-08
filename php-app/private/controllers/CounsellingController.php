@@ -305,7 +305,7 @@ final class CounsellingController
             return Response::error('Choice-filling case not found.', 404);
         }
         $recs = Database::all('SELECT * FROM choice_filling_recommendations WHERE case_id = ? ORDER BY id DESC', [$id]);
-        $msgs = Database::all('SELECT * FROM choice_filling_messages WHERE request_id = ? ORDER BY id ASC', [$id]);
+        $msgs = Database::all('SELECT * FROM counselling_messages WHERE request_id = ? ORDER BY id ASC', [$id]);
         return Response::json(['success' => true, 'case' => $case, 'recommendations' => $recs, 'messages' => $msgs]);
     }
 
@@ -318,14 +318,14 @@ final class CounsellingController
 
     public static function assignedChoiceFillingCases(array $authContext): mixed
     {
-        AuthMiddleware::requireRole($authContext['user'], ['admin', 'super_admin', 'counselling_admin', 'senior']);
+        AuthMiddleware::requireRole($authContext['user'], ['admin', 'super_admin', 'counselling_admin', 'counsellor', 'senior']);
         $rows = Database::all('SELECT * FROM choice_filling_cases ORDER BY id DESC LIMIT 60');
         return Response::json(['success' => true, 'cases' => $rows]);
     }
 
     public static function addChoiceFillingRecommendation(array $authContext, int $id, array $body): mixed
     {
-        AuthMiddleware::requireRole($authContext['user'], ['admin', 'super_admin', 'counselling_admin', 'senior']);
+        AuthMiddleware::requireRole($authContext['user'], ['admin', 'super_admin', 'counselling_admin', 'counsellor', 'senior']);
         $res = Database::run(
             'INSERT INTO choice_filling_recommendations (case_id, counsellor_summary, total_choices, is_finalized) VALUES (?, ?, ?, ?)',
             [$id, Security::sanitizeText($body['counsellor_summary'] ?? '', 1000), (int)($body['total_choices'] ?? 0), (int)!empty($body['is_finalized'])]
@@ -345,8 +345,22 @@ final class CounsellingController
         if ($msg === '') {
             return Response::error('message is required.', 400);
         }
+        $reqRow = Database::get('SELECT id FROM choice_filling_requests WHERE id = ?', [$id]);
+        if (!$reqRow) {
+            $caseRow = Database::get('SELECT * FROM choice_filling_cases WHERE id = ?', [$id]);
+            if (!$caseRow) {
+                return Response::error('Choice-filling case or request not found.', 404);
+            }
+            // Bridge case messages to notifications when no legacy choice_filling_requests row shares the ID
+            $targetEmail = (string)($caseRow['assigned_counsellor_email'] ?: $caseRow['student_email']);
+            Database::run(
+                "INSERT INTO notifications (user_email, category, title, message) VALUES (?, 'counselling', ?, ?)",
+                [$targetEmail, 'Choice-Filling Case #' . $id . ' Message', $msg]
+            );
+            return Response::json(['success' => true, 'channel' => 'notification'], 201);
+        }
         $res = Database::run(
-            'INSERT INTO choice_filling_messages (request_id, sender_role, sender_name, message) VALUES (?, ?, ?, ?)',
+            'INSERT INTO counselling_messages (request_id, sender_role, sender_name, message) VALUES (?, ?, ?, ?)',
             [$id, $user['role'] ?? 'student', $user['name'] ?? 'User', $msg]
         );
         return Response::json(['success' => true, 'id' => $res['lastID']], 201);
@@ -400,8 +414,15 @@ final class CounsellingController
     public static function counsellingFeedback(array $body): mixed
     {
         $res = Database::run(
-            'INSERT INTO counselling_feedback (student_email, rating, comments) VALUES (?, ?, ?)',
-            [(string)($body['student_email'] ?? ''), min(5, max(1, (int)($body['rating'] ?? 5))), Security::sanitizeText($body['comments'] ?? '', 1000)]
+            'INSERT INTO counsellor_feedback (request_id, counsellor_email, student_name, student_email, rating, feedback_text) VALUES (?, ?, ?, ?, ?, ?)',
+            [
+                isset($body['request_id']) ? (int)$body['request_id'] : null,
+                (string)($body['counsellor_email'] ?? 'counsellor@mycollegio.in'),
+                Security::sanitizeText((string)($body['student_name'] ?? 'Student'), 120),
+                (string)($body['student_email'] ?? ''),
+                min(5, max(1, (int)($body['rating'] ?? 5))),
+                Security::sanitizeText($body['feedback_text'] ?? $body['comments'] ?? '', 1000),
+            ]
         );
         return Response::json(['success' => true, 'id' => $res['lastID']], 201);
     }
@@ -409,9 +430,20 @@ final class CounsellingController
     public static function createReportingAssistance(array $authContext, array $body): mixed
     {
         $user = AuthMiddleware::requireAuth($authContext['user']);
+        $repDate = trim((string)($body['expected_reporting_date'] ?? $body['reporting_date'] ?? ''));
+        if ($repDate === '') {
+            $repDate = gmdate('Y-m-d', time() + 14 * 86400);
+        }
         $res = Database::run(
-            "INSERT INTO reporting_assistance (student_name, student_email, student_phone, allotted_college, allotted_branch, reporting_date, status) VALUES (?, ?, ?, ?, ?, ?, 'pending')",
-            [$user['name'] ?? 'Student', $user['email'], $user['phone'] ?? '', Security::sanitizeText($body['allotted_college'] ?? '', 200), Security::sanitizeText($body['allotted_branch'] ?? '', 120), (string)($body['reporting_date'] ?? '')]
+            "INSERT INTO reporting_assistance_requests (student_name, student_email, student_phone, allotted_college, allotted_branch, expected_reporting_date, status) VALUES (?, ?, ?, ?, ?, ?, 'pending')",
+            [
+                $user['name'] ?? 'Student',
+                $user['email'],
+                $user['phone'] ?? '9999999999',
+                Security::sanitizeText($body['allotted_college'] ?? $body['college_name'] ?? '', 200),
+                Security::sanitizeText($body['allotted_branch'] ?? 'General', 120),
+                $repDate,
+            ]
         );
         return Response::json(['success' => true, 'id' => $res['lastID']], 201);
     }
@@ -421,15 +453,23 @@ final class CounsellingController
         $user = AuthMiddleware::requireAuth($authContext['user']);
         $isAdmin = in_array($user['role'] ?? '', ['admin', 'super_admin', 'counselling_admin'], true);
         $rows = $isAdmin
-            ? Database::all('SELECT * FROM reporting_assistance ORDER BY id DESC LIMIT 50')
-            : Database::all('SELECT * FROM reporting_assistance WHERE student_email = ? ORDER BY id DESC', [$user['email']]);
+            ? Database::all('SELECT * FROM reporting_assistance_requests ORDER BY id DESC LIMIT 50')
+            : Database::all('SELECT * FROM reporting_assistance_requests WHERE student_email = ? ORDER BY id DESC', [$user['email']]);
         return Response::json(['success' => true, 'requests' => $rows]);
     }
 
     public static function assignReportingAssistance(array $authContext, int $id, array $body): mixed
     {
         AuthMiddleware::requireRole($authContext['user'], ['admin', 'super_admin', 'counselling_admin']);
-        Database::run('UPDATE reporting_assistance SET assigned_mentor = ?, status = ? WHERE id = ?', [(string)($body['assigned_mentor'] ?? ''), 'assigned', $id]);
+        Database::run(
+            'UPDATE reporting_assistance_requests SET assigned_senior_id = ?, assigned_senior_name = ?, status = ? WHERE id = ?',
+            [
+                isset($body['assigned_senior_id']) ? (int)$body['assigned_senior_id'] : null,
+                (string)($body['assigned_senior_name'] ?? $body['assigned_mentor'] ?? $body['counsellor_email'] ?? 'Assigned Counsellor'),
+                'assigned',
+                $id,
+            ]
+        );
         return Response::json(['success' => true]);
     }
 

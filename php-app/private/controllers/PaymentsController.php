@@ -942,7 +942,7 @@ final class PaymentsController
     {
         $user = AuthMiddleware::requireAuth($authContext['user']);
         $rows = Database::all(
-            'SELECT sp.*, cs.title AS service_title, cs.category AS service_category FROM service_purchases sp JOIN counselling_services cs ON sp.service_id = cs.id WHERE sp.student_email = ? ORDER BY sp.id DESC',
+            'SELECT sp.*, cs.title AS service_title, cs.assigned_expert_type AS service_category FROM service_purchases sp JOIN counselling_services cs ON sp.service_id = cs.id WHERE sp.student_email = ? ORDER BY sp.id DESC',
             [$user['email']]
         );
         return Response::json(['success' => true, 'purchases' => $rows]);

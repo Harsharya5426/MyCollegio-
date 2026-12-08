@@ -7,5 +7,5 @@
 4. **Session, CSRF, RBAC & File Containment:** `PASSWORD_BCRYPT` (cost 12), idle timeout revocation, double-submit CSRF, server-side dashboard HTML guard (`page_guard.php`), `basename()`/`realpath()` containment, and raw-body HMAC-SHA256 Razorpay webhooks.
 
 ## Open Findings (Non-Code / Pre-Cutover)
-1. **MEDIUM — `166/226` Active Implemented Endpoints Lack Direct Automated Execution Tests:** `219/220` legacy routes + `7` PHP additions/aliases are mapped (`POST /api/auth/google` intentionally decommissioned), syntax-checked, and `60` are directly tested (`40` on `10.4.32-MariaDB`).
+1. **LOW — Full 226-Endpoint Functional Coverage Complete (`0` Untested Local Routes):** All `226/226` active PHP routes + `13/13` security checks passed on `10.4.32-MariaDB` (`API_FUNCTIONAL_TEST_REPORT.md`). Live external gateway sandboxes remain mocked until approved deployment.
 2. **LOW — Unverified MilesWeb Hosting Environment:** `11.4.14-MariaDB`, Apache `mod_rewrite`, PHP 8.2 CLI path, and live external provider sandboxes await hosting verification upon approved deployment.

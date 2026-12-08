@@ -14,7 +14,7 @@
   - **`219/220`** Node.js routes implemented in PHP.
   - **`1/220`** intentionally retired per owner decision: `POST /api/auth/google` (returns `404`; `users.google_id` retained as unused legacy column).
   - **`7`** PHP additions/aliases: `GET /api/announcements/refresh`, `GET /api/auth/profile`, `PATCH /api/auth/profile`, `POST /api/predictor/advanced`, `POST /api/predictor/predict`, `POST /api/payments/cancel`, `GET /api/payments/reconciliations`.
-- **Direct Automated Test Coverage (`ENDPOINT_TEST_COVERAGE.md`):** `60/226` routes directly exercised by SQLite/MariaDB suites (`22/22` SQLite + `10/10` MariaDB integration + `6/6` multi-process MariaDB concurrency); `166/226` routes are implemented and syntax-checked (`php -l`) without individual automated endpoint tests.
+- **Direct Automated Test Coverage (`API_FUNCTIONAL_TEST_REPORT.md` & `ENDPOINT_TEST_COVERAGE.md`):** **`226/226`** active PHP routes directly executed against live `10.4.32-MariaDB` (`226` PASS, `0` FAIL, `0` UNTESTED, `13/13` security/RBAC/CSRF/404/405 checks PASS), plus `22/22` SQLite suites, `10/10` MariaDB integration suites, and `6/6` multi-process MariaDB concurrency suites. `114/114` frontend API calls match active PHP routes (`0` broken).
 
 ---
 
@@ -35,7 +35,7 @@
 
 | Domain | Item | Status | Evidence / Blocker |
 | :--- | :--- | :---: | :--- |
-| **App** | PHP syntax (`php -l`) | **PASS** | `29/29` PHP files checked, `0` errors |
+| **App** | Complete 226-Endpoint API Parity & Functional Execution | **PASS** | `226/226` active routes + `13/13` security checks passed on `10.4.32-MariaDB` (`API_FUNCTIONAL_TEST_REPORT.md`) |
 | **App** | Authentication (Email+Password, OTP, 2FA, RBAC, Google removed) | **PASS** | SQLite Suites `2-4, 9-10, 12-19`, MariaDB Suite `4-5` |
 | **App** | Payments, Coupons, Refunds & Service Verification | **PASS** | SQLite Suites `7, 11, 20-22`, MariaDB Suite `7`, Concurrency `6/6` |
 | **App** | Database Schema (`86` InnoDB tables, `28` FKs, `61` indexes) | **PASS** | Verified on `10.4.32-MariaDB` (`mariadb_integration_test.php`) |

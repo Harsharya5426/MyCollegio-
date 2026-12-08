@@ -210,7 +210,7 @@ final class AdmissionsController
             $sql .= ' AND (name LIKE ? OR university_code LIKE ? OR state LIKE ?)';
             array_push($params, $term, $term, $term);
         }
-        $rows = Database::all($sql . ' ORDER BY name ASC', $params);
+        $rows = Database::all($sql . ' ORDER BY university_name ASC', $params);
         return Response::json(['success' => true, 'count' => count($rows), 'universities' => $rows]);
     }
 

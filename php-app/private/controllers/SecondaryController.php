@@ -86,7 +86,7 @@ final class SecondaryController
         if (!$video) {
             return Response::error('Video not found.', 404);
         }
-        Database::run('UPDATE senior_experience_videos SET views_count = COALESCE(views_count, 0) + 1 WHERE id = ?', [$id]);
+        Database::run('UPDATE senior_experience_videos SET views = COALESCE(views, 0) + 1 WHERE id = ?', [$id]);
         return Response::json(['success' => true, 'video' => $video]);
     }
 
