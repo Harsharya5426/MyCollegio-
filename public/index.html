@@ -1841,14 +1841,12 @@
       window.location.replace(defaultTarget);
     }
 
-    async function loginWithGoogleAccount(email, password, e) {
+    async function loginWithGoogleCredential(idToken, e) {
       if (e) createSparkleBurst(e);
       const role = currentSelectedRole;
       const profileData = getProfileData(role);
-      const cleanEmail = String(email || '').trim();
-
-      if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
-        alert('Please enter a valid Google email address.');
+      if (!idToken) {
+        alert('Google Sign-In did not return a verified ID token.');
         return;
       }
 
@@ -1857,9 +1855,7 @@
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            email: cleanEmail,
-            name: cleanEmail.split('@')[0],
-            password: password || undefined,
+            idToken,
             role,
             profileData
           })
@@ -1875,42 +1871,58 @@
       }
     }
 
-    function handleGoogleEmailPasswordLogin(e) {
+    async function handleGoogleEmailPasswordLogin(e) {
       if (e) e.preventDefault();
       const email = document.getElementById('googleEmail')?.value.trim();
       const password = document.getElementById('googlePassword')?.value;
-      if (!email) {
-        alert('Please enter your Google email address.');
+      if (!email || !password) {
+        alert('Please enter your registered email and password.');
         return;
       }
-      if (!password) {
-        alert('Please enter your password.');
-        return;
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password, role: currentSelectedRole })
+      });
+      const data = await res.json();
+      if (data.success) {
+        saveAuthAndRedirect(data);
+      } else {
+        alert(data.error || 'Sign in failed.');
       }
-      loginWithGoogleAccount(email, password, e);
     }
 
-    function handleContinueWithGoogle(e) {
+    async function handleContinueWithGoogle(e) {
       if (e) createSparkleBurst(e);
-      const typedEmail = document.getElementById('googleEmail')?.value.trim();
-      if (typedEmail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(typedEmail)) {
-        loginWithGoogleAccount(typedEmail, '', e);
-        return;
-      }
-      const chosen = window.prompt('Continue with Google \u2014 Enter your Google profile email:', '');
-      if (chosen && chosen.trim()) {
-        const email = chosen.trim();
-        if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-          if (document.getElementById('googleEmail')) document.getElementById('googleEmail').value = email;
-          loginWithGoogleAccount(email, '', e);
-        } else {
-          alert('Please enter a valid Google email address.');
+      try {
+        const cfgRes = await fetch('/api/auth/google/config');
+        const cfg = await cfgRes.json();
+        if (!cfg.configured || !cfg.clientId) {
+          alert('Google Sign-In is not configured on this server yet. Please sign in with your registered email and password.');
+          return;
         }
+        if (!window.google || !window.google.accounts || !window.google.accounts.id) {
+          await new Promise((resolve, reject) => {
+            const s = document.createElement('script');
+            s.src = 'https://accounts.google.com/gsi/client';
+            s.async = true;
+            s.onload = resolve;
+            s.onerror = () => reject(new Error('Failed to load Google Sign-In script.'));
+            document.head.appendChild(s);
+          });
+        }
+        window.google.accounts.id.initialize({
+          client_id: cfg.clientId,
+          callback: (resp) => loginWithGoogleCredential(resp?.credential || '', e)
+        });
+        window.google.accounts.id.prompt();
+      } catch (err) {
+        alert('Google Sign-In unavailable: ' + err.message);
       }
     }
 
     async function handleGoogleLogin() {
-      handleContinueWithGoogle();
+      return handleContinueWithGoogle();
     }
 
     // Initialize role selector & email verification/reset query params on load

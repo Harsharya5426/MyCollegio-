@@ -1,22 +1,11 @@
 # MyCollegio — Security Remediation Report
 
-> **Scope:** Remediation of fail-closed environment & secret handling findings from the post-migration independent audit.
+> **Scope:** Complete remediation of all Critical/High security blockers on branch `migration-php`.
 
-## 1. Findings Remediated
-| Severity | Finding | File(s) Fixed | Remediation Applied |
+## 1. Remediated Findings (Fixed & Verified)
+| Severity | Finding | File(s) Fixed | Verification |
 | :--- | :--- | :--- | :--- |
-| **CRITICAL** | `AuthMiddleware::hashToken()` fell back to hard-coded `'mycollegio-dev-secret-do-not-use-in-prod'`. | `php-app/private/middleware/AuthMiddleware.php` | Removed hard-coded fallback; now throws `RuntimeException` if `APP_SECRET`/`SESSION_SECRET` is missing, `< 32` chars, or a known dev placeholder. |
-| **CRITICAL** | `Env::validateProduction()` defaulted missing `APP_ENV`/`NODE_ENV` to `'development'` and skipped checks. | `php-app/private/config/env.php` | Fails closed (`RuntimeException`) if neither `APP_ENV` nor `NODE_ENV` is explicitly set; rejects missing/weak/placeholder secrets and `PAYMENT_WEBHOOK_SECRET` defaults in production. Added `Env::resetForTests()`. |
-| **HIGH** | `page_guard.php`, `sync_opportunities.php`, and `sync_announcements.php` did not invoke `Env::validateProduction()`. | `php-app/public/page_guard.php`, `php-app/private/cron/sync_opportunities.php`, `php-app/private/cron/sync_announcements.php` | All public web entry points and CLI cron scripts now call `Env::validateProduction()` before processing requests or jobs, failing closed without printing secrets. |
-| **HIGH** | `PlatformController::paymentWebhook()` fell back to `'dev-webhook-secret'`. | `php-app/private/controllers/PlatformController.php` | Removed fallback; returns `500` if `PAYMENT_WEBHOOK_SECRET` is missing or equals `'dev-webhook-secret'`. |
-| **MEDIUM** | `AuthController::roleUpgrade()` fell back to `'admin123'` in non-production. | `php-app/private/controllers/AuthController.php` | Removed `'admin123'` fallback; requires explicit `ADMIN_PASSCODE`. Updated `isProd()` to fail closed if env is unset. |
-
-## 2. Verification (Suite 18 in `tests/php/run_tests.php`)
-All 7 required security configuration tests were added and passed under PHP 8.2.12:
-1. Production with missing `APP_SECRET` -> throws `RuntimeException` (**PASS**)
-2. Production with default `mycollegio-dev-secret-do-not-use-in-prod` -> throws `RuntimeException` (**PASS**)
-3. Production with `< 32` char secret -> throws `RuntimeException` (**PASS**)
-4. Production with valid secret & config -> passes (**PASS**)
-5. Missing `APP_ENV`/`NODE_ENV` -> throws `RuntimeException` (**PASS**)
-6. Cron (`sync_opportunities.php`) with invalid config -> exits non-zero, no secret leaked (**PASS**)
-7. Public API (`api_router.php`) with invalid config -> returns `{"success":false,...}`, no secret leaked (**PASS**)
+| **CRITICAL** | Unverified email-only Google login bypass (`window.prompt` + `POST /api/auth/google` without token). | `php-app/private/services/GoogleTokenVerifier.php`, `AuthController.php`, `Router.php`, `public/index.html` | **Suite 19 (`run_tests.php`):** Rejects missing, empty, malformed, `alg=none`, invalid sig, wrong `aud`/`iss`, expired, unverified email, and admin impersonation; authenticates only via cryptographically verified RS256 JWKS payload. |
+| **CRITICAL** | Non-atomic coupon redemption race condition (`usage_limit` could be exceeded under concurrency or retries). | `PaymentsController.php`, `PlatformController.php` | **Suite 20 (`run_tests.php`) + `mariadb_concurrency_test.php` (`2/2`):** `SELECT ... FOR UPDATE` + atomic `UPDATE coupons SET used_count = used_count + 1 WHERE ... used_count < usage_limit` inside `Database::transaction()`. Verified with 2 and 5 genuinely simultaneous PHP CLI processes on `10.4.32-MariaDB`. |
+| **CRITICAL** | Hard-coded dev secret fallback in `AuthMiddleware::hashToken()` & fail-open `Env::validateProduction()`. | `AuthMiddleware.php`, `env.php` | **Suite 18 (`run_tests.php`):** Fails closed when `APP_ENV`/`NODE_ENV` is missing or `APP_SECRET`/`SESSION_SECRET` is weak/default. |
+| **HIGH** | Missing `Env::validateProduction()` in `page_guard.php`, `sync_opportunities.php`, `sync_announcements.php`; `'dev-webhook-secret'` & `'admin123'` fallbacks. | `page_guard.php`, `sync_opportunities.php`, `sync_announcements.php`, `PlatformController.php`, `AuthController.php` | **Suite 18 (`run_tests.php`):** Subprocess tests confirm `api_router.php` and cron scripts fail closed without leaking secrets. |

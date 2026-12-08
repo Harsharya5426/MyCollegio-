@@ -81,54 +81,49 @@ final class PlatformController
         $paymentId = (string)($paymentEntity['id'] ?? '');
 
         if ($orderId !== '' && in_array($event, ['payment.captured', 'order.paid', 'payment.failed'], true)) {
-            $stateChanged = Database::transaction(static function () use ($event, $orderId, $paymentId): bool {
+            if (in_array($event, ['payment.captured', 'order.paid'], true)) {
+                try {
+                    $cap = PaymentsController::captureOrderAtomic($orderId, $paymentId);
+                    $stateChanged = $cap['changed'];
+                } catch (RuntimeException $e) {
+                    return Response::error($e->getMessage(), 409);
+                }
+            } else {
+                $stateChanged = false;
+            }
+            $purchaseChanged = Database::transaction(static function () use ($event, $orderId, $paymentId): bool {
                 $changed = false;
-                $payment = Database::get('SELECT id, status FROM payments WHERE order_id = ?', [$orderId]);
-                if ($payment) {
-                    $curStatus = strtolower((string)($payment['status'] ?? ''));
-                    if (in_array($event, ['payment.captured', 'order.paid'], true)) {
-                        if (!in_array($curStatus, ['captured', 'refunded'], true)) {
-                            Database::run(
-                                "UPDATE payments SET status = 'captured', gateway_payment_id = COALESCE(NULLIF(?, ''), gateway_payment_id), updated_at = CURRENT_TIMESTAMP WHERE id = ?",
-                                [$paymentId, $payment['id']]
-                            );
-                            $changed = true;
-                        }
-                    } elseif ($event === 'payment.failed') {
-                        if (!in_array($curStatus, ['captured', 'refunded', 'failed'], true)) {
-                            Database::run(
-                                "UPDATE payments SET status = 'failed', gateway_payment_id = COALESCE(NULLIF(?, ''), gateway_payment_id), updated_at = CURRENT_TIMESTAMP WHERE id = ?",
-                                [$paymentId, $payment['id']]
-                            );
-                            $changed = true;
-                        }
+                if ($event === 'payment.failed') {
+                    $payment = Database::get('SELECT id, status FROM payments WHERE order_id = ?', [$orderId]);
+                    if ($payment && !in_array(strtolower((string)($payment['status'] ?? '')), ['captured', 'refunded', 'failed'], true)) {
+                        Database::run(
+                            "UPDATE payments SET status = 'failed', gateway_payment_id = COALESCE(NULLIF(?, ''), gateway_payment_id), updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+                            [$paymentId, $payment['id']]
+                        );
+                        $changed = true;
                     }
                 }
 
                 $purchase = Database::get('SELECT id, payment_status FROM service_purchases WHERE order_id = ?', [$orderId]);
                 if ($purchase) {
                     $curPurchase = (string)($purchase['payment_status'] ?? '');
-                    if (in_array($event, ['payment.captured', 'order.paid'], true)) {
-                        if ($curPurchase !== 'Payment Successful') {
-                            Database::run(
-                                "UPDATE service_purchases SET payment_status = 'Payment Successful', payment_gateway_ref = COALESCE(NULLIF(?, ''), payment_gateway_ref), updated_at = CURRENT_TIMESTAMP WHERE id = ?",
-                                [$paymentId, $purchase['id']]
-                            );
-                            $changed = true;
-                        }
-                    } elseif ($event === 'payment.failed') {
-                        if ($curPurchase === 'Pending Payment') {
-                            Database::run(
-                                "UPDATE service_purchases SET payment_status = 'Payment Failed', payment_gateway_ref = COALESCE(NULLIF(?, ''), payment_gateway_ref), updated_at = CURRENT_TIMESTAMP WHERE id = ?",
-                                [$paymentId, $purchase['id']]
-                            );
-                            $changed = true;
-                        }
+                    if (in_array($event, ['payment.captured', 'order.paid'], true) && $curPurchase !== 'Payment Successful') {
+                        Database::run(
+                            "UPDATE service_purchases SET payment_status = 'Payment Successful', payment_gateway_ref = COALESCE(NULLIF(?, ''), payment_gateway_ref), updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+                            [$paymentId, $purchase['id']]
+                        );
+                        $changed = true;
+                    } elseif ($event === 'payment.failed' && $curPurchase === 'Pending Payment') {
+                        Database::run(
+                            "UPDATE service_purchases SET payment_status = 'Payment Failed', payment_gateway_ref = COALESCE(NULLIF(?, ''), payment_gateway_ref), updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+                            [$paymentId, $purchase['id']]
+                        );
+                        $changed = true;
                     }
                 }
                 return $changed;
             });
-            if ($stateChanged) {
+            if ($stateChanged || $purchaseChanged) {
                 Logger::audit(null, null, 'webhook', 'payment.webhook_' . $event, 'order', $orderId, 'success', ['paymentId' => $paymentId]);
             }
         }

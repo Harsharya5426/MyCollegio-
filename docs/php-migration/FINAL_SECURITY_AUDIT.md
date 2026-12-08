@@ -1,14 +1,14 @@
 # MyCollegio — Final Security Audit (PHP 8.2 + MariaDB)
 
-## Verified Security Controls
-1. **Password Hashing & Legacy Recovery:** `PASSWORD_BCRYPT` (cost 12) for PHP accounts; legacy Node.js `scrypt` (`salt:128hex`) safely flagged (`LEGACY_SCRYPT_RESET_REQUIRED`) with Brevo OTP password recovery (`password_reset_tokens`, 30m TTL, single-use atomic `used_at IS NULL`, all-session revocation).
-2. **Sessions, Idle Timeout & CSRF:** `mc_session` (`HttpOnly`, `SameSite=Lax`, `Secure` on HTTPS), `ADMIN_IDLE_MINUTES=30` & `SESSION_IDLE_MINUTES=120` idle revocation, double-submit `mc_csrf` + `X-CSRF-Token` verified against `csrf_token_hash`.
-3. **Server-Side Dashboard HTML Guard:** `php-app/public/.htaccess` + `php-app/public/page_guard.php` + `AuthMiddleware::checkDashboardAccess()` protect `dashboard.html`, `mentor-dashboard.html`, `admin.html`, and all clean URLs server-side.
-4. **SQL Injection & File Security:** PDO prepared statements (`PDO::ATTR_EMULATE_PREPARES => false`); `documents` and `senior-videos` enforce ownership/role checks, MIME/extension allowlists, `basename()` + `realpath()` containment inside `private/storage/`, and `X-Content-Type-Options: nosniff`.
-5. **Payment & Webhook Security:** Raw-body HMAC-SHA256 `x-razorpay-signature` (`hash_equals`), transactional state transitions (`payments`, `service_purchases`), duplicate replay idempotency, and out-of-order `payment.failed` rejection.
-6. **Outbound HTTP / Secrets:** `HttpClient` enforces TLS (`CURLOPT_SSL_VERIFYPEER => true`, `CURLOPT_SSL_VERIFYHOST => 2`), host allowlists (`api.brevo.com`, `generativelanguage.googleapis.com`, `api.razorpay.com`, `zoom.us`, `api.zoom.us`, `oauth2.googleapis.com`), and `.env` lives outside public web root.
-7. **Secret Scan:** Automated scan of all tracked/modified migration files returned **0 exposed secrets** and **0 unsafe files**.
+**Verdict:** **PASS WITH CONDITIONS (No Critical/High Code Vulnerabilities Remaining; Hosting Verification Pending)**
 
-## Remaining Security Considerations
-- **Google OAuth `idToken`:** Both Node.js and PHP preserve `{ email }` compatibility for `public/index.html`; enforcing signed Google Identity Services JWTs requires a coordinated frontend update.
-- **Apache `mod_rewrite` Verification:** Confirm `.htaccess` rewrite rules and `<FilesMatch>` blocks are active on MilesWeb before exposing the domain publicly.
+## 1. Fixed & Verified Security Controls
+- **Google OAuth ID-Token Verification:** Cryptographic RS256 JWKS verification (`GoogleTokenVerifier.php`) + frontend Google Identity Services flow (`public/index.html`). Tested against forged, expired, wrong `aud`/`iss`, unverified email, and admin impersonation attacks (`Suite 19`).
+- **Coupon Concurrency & Idempotency:** InnoDB `SELECT ... FOR UPDATE` + atomic `used_count < usage_limit` conditional update (`PaymentsController::captureOrderAtomic()`). Tested under genuine multi-process concurrency on `10.4.32-MariaDB` (`2/2` suites) + SQLite (`Suite 20`).
+- **Fail-Closed Secrets & Config:** Zero hardcoded dev secret fallbacks; enforced on `api_router.php`, `page_guard.php`, `sync_opportunities.php`, `sync_announcements.php` (`Suite 18`).
+- **Auth, Sessions, CSRF, Files & Webhooks:** `bcrypt` cost 12, idle-timeout revocation, Admin 2FA, double-submit CSRF, server-side dashboard HTML guard, `realpath()` file containment, and constant-time HMAC-SHA256 webhooks.
+- **Repo Secret Scan:** `0` secrets, `0` `admin123`/dev fallbacks, `0` unsafe files committed.
+
+## 2. Open Risks / Conditions
+- **Medium:** `163/221` implemented routes are not yet individually exercised by automated endpoint tests (`58/221` directly tested).
+- **Low / External:** MilesWeb `11.4.14-MariaDB`, Apache `mod_rewrite`, PHP 8.2 CLI path, and live external credentials (Brevo, Razorpay, Zoom, Google, Gemini, Brabble, API.sh) require verification during approved staging/deployment.

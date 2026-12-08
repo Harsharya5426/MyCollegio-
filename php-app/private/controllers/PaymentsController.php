@@ -20,7 +20,8 @@ final class PaymentsController
         if (!empty($coupon['valid_until']) && strtotime((string)$coupon['valid_until'] . ' 23:59:59 UTC') < time()) {
             return Response::error('This coupon has expired.', 400);
         }
-        if ((int)$coupon['used_count'] >= (int)$coupon['usage_limit']) {
+        $usageLimit = isset($coupon['usage_limit']) ? (int)$coupon['usage_limit'] : 0;
+        if ($usageLimit > 0 && (int)$coupon['used_count'] >= $usageLimit) {
             return Response::error('Coupon usage limit reached.', 400);
         }
         if ($amount > 0 && $amount < (int)$coupon['min_order_amount']) {
@@ -74,14 +75,44 @@ final class PaymentsController
 
         $discount = 0;
         if ($couponCode !== '') {
-            $c = Database::get('SELECT * FROM coupons WHERE UPPER(code) = ? AND is_active = 1', [$couponCode]);
-            if ($c && (int)$c['used_count'] < (int)$c['usage_limit']) {
-                $discount = ($c['discount_type'] ?? 'percent') === 'percent'
-                    ? (int)floor(($grossAmount * (int)$c['discount_value']) / 100)
-                    : min($grossAmount, (int)$c['discount_value']);
-                if (!empty($c['max_discount'])) {
-                    $discount = min($discount, (int)$c['max_discount']);
-                }
+            $forUpdate = Database::driver() === 'mysql' ? ' FOR UPDATE' : '';
+            try {
+                $c = Database::transaction(static function () use ($couponCode, $grossAmount, $user, $forUpdate): array {
+                    $row = Database::get("SELECT * FROM coupons WHERE UPPER(code) = ?{$forUpdate}", [$couponCode]);
+                    if (!$row || (int)($row['is_active'] ?? 0) !== 1) {
+                        throw new InvalidArgumentException('Invalid or disabled coupon code.');
+                    }
+                    if (!empty($row['valid_until']) && strtotime((string)$row['valid_until'] . ' 23:59:59 UTC') < time()) {
+                        throw new InvalidArgumentException('This coupon has expired.');
+                    }
+                    $limit = isset($row['usage_limit']) ? (int)$row['usage_limit'] : 0;
+                    if ($limit > 0 && (int)$row['used_count'] >= $limit) {
+                        throw new InvalidArgumentException('Coupon usage limit reached.');
+                    }
+                    if ($grossAmount < (int)($row['min_order_amount'] ?? 0)) {
+                        throw new InvalidArgumentException('Minimum order amount not met for this coupon.');
+                    }
+                    $perUserLimit = isset($row['per_user_limit']) ? (int)$row['per_user_limit'] : 0;
+                    if ($perUserLimit > 0) {
+                        $userUses = Database::get(
+                            "SELECT COUNT(*) AS cnt FROM payments WHERE student_email = ? AND UPPER(coupon_code) = ? AND status = 'captured'",
+                            [$user['email'], $couponCode]
+                        );
+                        if ((int)($userUses['cnt'] ?? 0) >= $perUserLimit) {
+                            throw new InvalidArgumentException('Per-user coupon redemption limit reached.');
+                        }
+                    }
+                    return $row;
+                });
+            } catch (InvalidArgumentException $e) {
+                return Response::error($e->getMessage(), 400);
+            }
+
+            $discount = ($c['discount_type'] ?? 'percent') === 'percent'
+                ? (int)floor(($grossAmount * (int)$c['discount_value']) / 100)
+                : min($grossAmount, (int)$c['discount_value']);
+            if (!empty($c['max_discount'])) {
+                $discount = min($discount, (int)$c['max_discount']);
             }
         }
         $netAmount = max(1, $grossAmount - $discount);
@@ -105,12 +136,70 @@ final class PaymentsController
             }
         }
 
-        Database::run(
-            "INSERT INTO payments (order_id, idempotency_key, gateway, student_email, item_type, item_ref_id, gross_amount, discount_amount, net_amount, coupon_code, currency, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'INR', 'created')",
-            [$orderId, $idemKey !== '' ? $idemKey : null, $provider, $user['email'], $itemType, $itemRefId ?: null, $grossAmount, $discount, $netAmount, $couponCode ?: null]
-        );
+        try {
+            Database::run(
+                "INSERT INTO payments (order_id, idempotency_key, gateway, student_email, item_type, item_ref_id, gross_amount, discount_amount, net_amount, coupon_code, currency, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'INR', 'created')",
+                [$orderId, $idemKey !== '' ? $idemKey : null, $provider, $user['email'], $itemType, $itemRefId ?: null, $grossAmount, $discount, $netAmount, $couponCode ?: null]
+            );
+        } catch (PDOException $e) {
+            if ($idemKey !== '') {
+                $existing = Database::get('SELECT * FROM payments WHERE idempotency_key = ? AND student_email = ?', [$idemKey, $user['email']]);
+                if ($existing) {
+                    return Response::json(['success' => true, 'order' => $existing, 'idempotent' => true]);
+                }
+            }
+            throw $e;
+        }
         $order = Database::get('SELECT * FROM payments WHERE order_id = ?', [$orderId]);
         return Response::json(['success' => true, 'order' => $order, 'keyId' => Env::get('PAYMENT_KEY_ID', '')], 201);
+    }
+
+    /**
+     * Atomically captures an order and redeems any attached coupon under InnoDB row locks.
+     * Prevents concurrent requests or duplicate callbacks from exceeding usage_limit.
+     */
+    public static function captureOrderAtomic(string $orderId, string $paymentRef): array
+    {
+        $forUpdate = Database::driver() === 'mysql' ? ' FOR UPDATE' : '';
+        return Database::transaction(static function () use ($orderId, $paymentRef, $forUpdate): array {
+            $payment = Database::get("SELECT * FROM payments WHERE order_id = ?{$forUpdate}", [$orderId]);
+            if (!$payment) {
+                return ['found' => false, 'changed' => false, 'payment' => null];
+            }
+            if (in_array(strtolower((string)$payment['status']), ['captured', 'refunded'], true)) {
+                return ['found' => true, 'changed' => false, 'payment' => $payment];
+            }
+
+            $upd = Database::run(
+                "UPDATE payments SET status = 'captured', gateway_payment_id = COALESCE(NULLIF(?, ''), gateway_payment_id), updated_at = CURRENT_TIMESTAMP WHERE id = ? AND status NOT IN ('captured', 'refunded')",
+                [$paymentRef, $payment['id']]
+            );
+            if ($upd['changes'] !== 1) {
+                $fresh = Database::get('SELECT * FROM payments WHERE id = ?', [$payment['id']]);
+                return ['found' => true, 'changed' => false, 'payment' => $fresh];
+            }
+
+            if (!empty($payment['coupon_code'])) {
+                $code = strtoupper((string)$payment['coupon_code']);
+                $coupon = Database::get("SELECT * FROM coupons WHERE UPPER(code) = ?{$forUpdate}", [$code]);
+                if (!$coupon || (int)($coupon['is_active'] ?? 0) !== 1) {
+                    throw new RuntimeException('Coupon is inactive or unavailable.');
+                }
+                if (!empty($coupon['valid_until']) && strtotime((string)$coupon['valid_until'] . ' 23:59:59 UTC') < time()) {
+                    throw new RuntimeException('Coupon expired before payment capture.');
+                }
+                $cUpd = Database::run(
+                    'UPDATE coupons SET used_count = used_count + 1 WHERE id = ? AND is_active = 1 AND (usage_limit IS NULL OR usage_limit <= 0 OR used_count < usage_limit)',
+                    [$coupon['id']]
+                );
+                if ($cUpd['changes'] !== 1) {
+                    throw new RuntimeException('Coupon usage limit exhausted during concurrent checkout.');
+                }
+            }
+
+            $fresh = Database::get('SELECT * FROM payments WHERE id = ?', [$payment['id']]);
+            return ['found' => true, 'changed' => true, 'payment' => $fresh];
+        });
     }
 
     public static function verifyPayment(array $authContext, array $body): mixed
@@ -133,16 +222,12 @@ final class PaymentsController
             return Response::error('Invalid payment signature.', 400);
         }
         $ref = $paymentId !== '' ? $paymentId : ('pay_' . bin2hex(random_bytes(6)));
-        Database::transaction(static function () use ($payment, $ref): void {
-            if (!in_array(strtolower((string)$payment['status']), ['captured', 'refunded'], true)) {
-                Database::run("UPDATE payments SET status = 'captured', gateway_payment_id = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?", [$ref, $payment['id']]);
-            }
-            if (!empty($payment['coupon_code'])) {
-                Database::run('UPDATE coupons SET used_count = used_count + 1 WHERE UPPER(code) = ?', [strtoupper((string)$payment['coupon_code'])]);
-            }
-        });
-        $updated = Database::get('SELECT * FROM payments WHERE id = ?', [$payment['id']]);
-        return Response::json(['success' => true, 'payment' => $updated]);
+        try {
+            $res = self::captureOrderAtomic($orderId, $ref);
+        } catch (RuntimeException $e) {
+            return Response::error($e->getMessage(), 409);
+        }
+        return Response::json(['success' => true, 'payment' => $res['payment'], 'idempotent' => !$res['changed']]);
     }
 
     public static function refundPayment(array $authContext, int $id, array $body): mixed

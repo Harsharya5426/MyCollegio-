@@ -36,7 +36,7 @@
 | `POST /api/auth/resend-registration-otp` | `Security::checkRateLimit('auth_strict', $ip, 15, 60)` | Public | None | Aligned | SQLite Suite 12 | **Tested (SQLite)** | Run against MariaDB & MilesWeb 11.4 |
 | `POST /api/auth/forgot-password` | `Security::checkRateLimit('auth_strict', $ip, 15, 60)` | Public | None | Aligned | SQLite Suite 13, 17; MariaDB Suite 5 | **Tested (SQLite + MariaDB)** | Verify on MilesWeb MariaDB 11.4 |
 | `POST /api/auth/reset-password` | `Security::checkRateLimit('auth_strict', $ip, 15, 60)` | Public | None | Aligned | SQLite Suite 13; MariaDB Suite 5 | **Tested (SQLite + MariaDB)** | Verify on MilesWeb MariaDB 11.4 |
-| `POST /api/auth/google` | `AuthController::googleLogin($body, $server)` | Public | None | Aligned | SQLite Suite 17 | **Tested (SQLite)** | Run against MariaDB & MilesWeb 11.4 |
+| `POST /api/auth/google` | `AuthController::googleLogin($body, $server)` | Public | None | Aligned | SQLite Suite 17, 19 | **Tested (SQLite)** | Run against MariaDB & MilesWeb 11.4 |
 | `POST /api/auth/demo-login` | `AuthController::demoLogin($body, $server)` | Public | None | Aligned | SQLite Suite 17 | **Tested (SQLite)** | Run against MariaDB & MilesWeb 11.4 |
 | `GET /api/auth/me` | `AuthController::me($authContext)` | Required | Owner / Auth user | Aligned | SQLite Suite 9, 13, 15, 17 | **Tested (SQLite)** | Run against MariaDB & MilesWeb 11.4 |
 | `PUT /api/auth/dream-college` | `AuthController::updateDreamCollege($authContext, $body, $server)` | Required | Owner / Auth user | Aligned | SQLite Suite 15 | **Tested (SQLite)** | Run against MariaDB & MilesWeb 11.4 |
@@ -55,9 +55,9 @@
 | `GET /api/documents` | `SecondaryController::listDocuments($authContext)` | Required | Owner / Auth user | Aligned | — | **Implemented (Untested)** | Add dedicated PHP + MariaDB test |
 | `GET /api/documents/:id/download` | `SecondaryController::downloadDocument($authContext, (int)$m[1])` | Required | Owner / Auth user | Aligned | MariaDB Suite 9 | **Tested (MariaDB)** | Verify on MilesWeb MariaDB 11.4 |
 | `DELETE /api/documents/:id` | `SecondaryController::deleteDocument($authContext, (int)$m[1])` | Required | Owner / Auth user | Aligned | SQLite Suite 8; MariaDB Suite 9 | **Tested (SQLite + MariaDB)** | Verify on MilesWeb MariaDB 11.4 |
-| `POST /api/coupons/validate` | `PaymentsController::validateCoupon($body)` | Public | None | Aligned | MariaDB Suite 7 | **Tested (MariaDB)** | Verify on MilesWeb MariaDB 11.4 |
-| `POST /api/payments/create-order` | `PaymentsController::createOrder($authContext, $body)` | Required | Owner / Auth user | Aligned | MariaDB Suite 7 | **Tested (MariaDB)** | Verify on MilesWeb MariaDB 11.4 |
-| `POST /api/payments/verify` | `PaymentsController::verifyPayment($authContext, $body)` | Required | Owner / Auth user | Aligned | MariaDB Suite 7 | **Tested (MariaDB)** | Verify on MilesWeb MariaDB 11.4 |
+| `POST /api/coupons/validate` | `PaymentsController::validateCoupon($body)` | Public | None | Aligned | SQLite Suite 20; MariaDB Suite 7 | **Tested (SQLite + MariaDB)** | Verify on MilesWeb MariaDB 11.4 |
+| `POST /api/payments/create-order` | `PaymentsController::createOrder($authContext, $body)` | Required | Owner / Auth user | Aligned | SQLite Suite 20; MariaDB Suite 7 | **Tested (SQLite + MariaDB)** | Verify on MilesWeb MariaDB 11.4 |
+| `POST /api/payments/verify` | `PaymentsController::verifyPayment($authContext, $body)` | Required | Owner / Auth user | Aligned | SQLite Suite 20; MariaDB Suite 7 | **Tested (SQLite + MariaDB)** | Verify on MilesWeb MariaDB 11.4 |
 | `POST /api/payments/webhook` | `PlatformController::paymentWebhook($lowerHeaders, $rawBody)` | Public | None | Aligned | SQLite Suite 7, 11; MariaDB Suite 5 | **Tested (SQLite + MariaDB)** | Verify on MilesWeb MariaDB 11.4 |
 | `GET /api/payments/history` | `PlatformController::paymentHistory($authContext, $query)` | Required | Owner / Auth user | Aligned | — | **Implemented (Untested)** | Add dedicated PHP + MariaDB test |
 | `POST /api/payments/:id/refund` | `PaymentsController::refundPayment($authContext, (int)$m[1], $body)` | Required | Role-restricted | Aligned | MariaDB Suite 7 | **Tested (MariaDB)** | Verify on MilesWeb MariaDB 11.4 |

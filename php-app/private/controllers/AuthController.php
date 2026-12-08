@@ -643,40 +643,39 @@ final class AuthController
         ]);
     }
 
+    public static function googleConfig(): mixed
+    {
+        $clientId = trim((string)Env::get('GOOGLE_CLIENT_ID', ''));
+        return Response::json([
+            'success' => true,
+            'configured' => $clientId !== '',
+            'clientId' => $clientId,
+        ]);
+    }
+
     public static function googleLogin(array $body, array $server = []): mixed
     {
-        $email = strtolower(trim((string)($body['email'] ?? '')));
-        $googleId = trim((string)($body['googleId'] ?? $body['google_id'] ?? ''));
         $idToken = trim((string)($body['idToken'] ?? $body['credential'] ?? ''));
         $role = isset($body['role']) && $body['role'] !== '' ? (string)$body['role'] : null;
 
-        if ($idToken !== '') {
-            $resp = HttpClient::request(
-                'GET',
-                'https://oauth2.googleapis.com/tokeninfo?id_token=' . rawurlencode($idToken),
-                ['Accept' => 'application/json'],
-                null,
-                10,
-                ['oauth2.googleapis.com']
-            );
-            if (!$resp['ok']) {
-                return Response::error('Invalid Google ID token.', 401);
-            }
-            $info = json_decode($resp['body'], true);
-            if (!is_array($info) || empty($info['email']) || ($info['email_verified'] ?? '') !== 'true') {
-                return Response::error('Google account email could not be verified.', 401);
-            }
-            $clientId = (string)Env::get('GOOGLE_CLIENT_ID', '');
-            if ($clientId !== '' && ($info['aud'] ?? '') !== $clientId) {
-                return Response::error('Google token audience mismatch.', 401);
-            }
-            $email = strtolower(trim((string)$info['email']));
-            $googleId = (string)($info['sub'] ?? $googleId);
+        if ($idToken === '') {
+            Logger::audit(null, null, 'unknown', 'auth.google_login_rejected', 'auth', 'missing_id_token', 'failure', [], $server['REMOTE_ADDR'] ?? null);
+            return Response::error('Google ID token is required.', 400);
         }
 
-        if ($email === '') {
-            return Response::error('Google account email is required.', 400);
+        try {
+            $verified = GoogleTokenVerifier::verify($idToken);
+        } catch (InvalidArgumentException $e) {
+            Logger::audit(null, null, 'unknown', 'auth.google_login_rejected', 'auth', 'malformed_id_token', 'failure', ['reason' => $e->getMessage()], $server['REMOTE_ADDR'] ?? null);
+            return Response::error($e->getMessage(), 400);
+        } catch (Throwable $e) {
+            Logger::audit(null, null, 'unknown', 'auth.google_login_rejected', 'auth', 'invalid_id_token', 'failure', ['reason' => $e->getMessage()], $server['REMOTE_ADDR'] ?? null);
+            return Response::error('Google authentication failed: ' . $e->getMessage(), 401);
         }
+
+        // Identity comes strictly from the cryptographically verified Google token payload
+        $email = $verified['email'];
+        $googleId = $verified['sub'];
 
         $user = Database::get(
             "SELECT * FROM users WHERE status != 'deleted' AND (LOWER(email) = ? OR (google_id IS NOT NULL AND google_id = ?))",
@@ -700,6 +699,11 @@ final class AuthController
         }
         if (($user['role'] ?? '') === 'senior' && ($user['approval_status'] ?? 'approved') !== 'approved') {
             return Response::error('Your mentor account is awaiting administrator approval.', 403, ['pendingApproval' => true]);
+        }
+
+        if (empty($user['google_id'])) {
+            Database::run('UPDATE users SET google_id = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND google_id IS NULL', [$googleId, $user['id']]);
+            $user['google_id'] = $googleId;
         }
 
         Logger::audit((int)$user['id'], (string)$user['email'], (string)$user['role'], 'auth.google_login', 'user', (string)$user['id'], 'success', [], $server['REMOTE_ADDR'] ?? null);

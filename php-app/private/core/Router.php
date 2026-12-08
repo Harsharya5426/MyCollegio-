@@ -19,6 +19,7 @@ final class Router
         require_once $base . '/middleware/AuthMiddleware.php';
         require_once $base . '/services/HttpClient.php';
         require_once $base . '/services/OtpDeliveryService.php';
+        require_once $base . '/services/GoogleTokenVerifier.php';
         require_once $base . '/services/OpportunitySyncService.php';
         require_once $base . '/services/AnnouncementsSyncService.php';
         require_once $base . '/services/ZoomService.php';
@@ -122,6 +123,9 @@ final class Router
         if ($upper === 'POST' && $uriPath === '/api/auth/admin/verify-2fa') {
             Security::checkRateLimit('auth_strict', $ip, 15, 60);
             return AuthController::verifyAdminTwoFactor($body, $server);
+        }
+        if ($upper === 'GET' && $uriPath === '/api/auth/google/config') {
+            return AuthController::googleConfig();
         }
         if ($upper === 'POST' && $uriPath === '/api/auth/google') {
             return AuthController::googleLogin($body, $server);

@@ -78,7 +78,8 @@ CREATE TABLE chat_messages (id INTEGER PRIMARY KEY AUTOINCREMENT, conversation_i
 CREATE TABLE ai_interactions (id INTEGER PRIMARY KEY AUTOINCREMENT, user_email TEXT, detected_domain TEXT NOT NULL, prompt TEXT NOT NULL, response TEXT NOT NULL, sources_json TEXT, created_at DATETIME DEFAULT CURRENT_TIMESTAMP);
 CREATE TABLE opportunities (id TEXT PRIMARY KEY, title TEXT NOT NULL, organizer TEXT, opportunity_type TEXT DEFAULT 'Hackathon', source_platform TEXT NOT NULL, original_registration_url TEXT NOT NULL, source_url TEXT, registration_deadline TEXT, registration_status TEXT DEFAULT 'Open', is_active INTEGER DEFAULT 1, last_verified_at DATETIME);
 CREATE TABLE opportunity_expiry_audit_logs (id INTEGER PRIMARY KEY AUTOINCREMENT, record_id TEXT NOT NULL, source_table TEXT NOT NULL, title TEXT NOT NULL, provider TEXT, registration_deadline TEXT NOT NULL, grace_period_expired_at TEXT NOT NULL, deleted_at DATETIME DEFAULT CURRENT_TIMESTAMP, reason TEXT DEFAULT 'deadline_passed_48h');
-CREATE TABLE payments (id INTEGER PRIMARY KEY AUTOINCREMENT, order_id TEXT UNIQUE NOT NULL, gateway_payment_id TEXT, student_email TEXT NOT NULL, item_type TEXT NOT NULL, gross_amount INTEGER NOT NULL, net_amount INTEGER NOT NULL, status TEXT DEFAULT 'created', updated_at DATETIME DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE payments (id INTEGER PRIMARY KEY AUTOINCREMENT, order_id TEXT UNIQUE NOT NULL, idempotency_key TEXT UNIQUE, gateway TEXT DEFAULT 'mock', gateway_payment_id TEXT, student_email TEXT NOT NULL, item_type TEXT NOT NULL, item_ref_id TEXT, gross_amount INTEGER NOT NULL, discount_amount INTEGER DEFAULT 0, net_amount INTEGER NOT NULL, coupon_code TEXT, currency TEXT DEFAULT 'INR', status TEXT DEFAULT 'created', refund_amount INTEGER DEFAULT 0, refund_reason TEXT, updated_at DATETIME DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE coupons (id INTEGER PRIMARY KEY AUTOINCREMENT, code TEXT UNIQUE NOT NULL, description TEXT, discount_type TEXT DEFAULT 'percent', discount_value INTEGER NOT NULL, min_order_amount INTEGER DEFAULT 0, max_discount INTEGER, usage_limit INTEGER DEFAULT 100, used_count INTEGER DEFAULT 0, per_user_limit INTEGER DEFAULT 1, valid_until DATE, is_active INTEGER DEFAULT 1);
 CREATE TABLE service_purchases (id INTEGER PRIMARY KEY AUTOINCREMENT, order_id TEXT UNIQUE NOT NULL, service_id INTEGER NOT NULL, student_name TEXT NOT NULL, student_email TEXT NOT NULL, student_phone TEXT NOT NULL, amount_paid INTEGER NOT NULL, payment_status TEXT NOT NULL DEFAULT 'Pending Payment', payment_gateway_ref TEXT, updated_at DATETIME DEFAULT CURRENT_TIMESTAMP);
 CREATE TABLE audit_logs (id INTEGER PRIMARY KEY AUTOINCREMENT, actor_id INTEGER, actor_email TEXT, actor_role TEXT, action TEXT NOT NULL, target_type TEXT, target_id TEXT, outcome TEXT DEFAULT 'success', metadata TEXT, ip_address TEXT, created_at DATETIME DEFAULT CURRENT_TIMESTAMP);
 ");
@@ -369,10 +370,9 @@ Database::run("UPDATE email_verification_tokens SET otp_hash = ? WHERE email = '
 $rVerEmail = callApi('POST', '/api/auth/verify-email', ['email' => 'unver@test.com', 'otp' => $verOtp], [], [], [], '', '127.0.0.17');
 assertTrue($rVerEmail['status'] === 200 && (int)$rVerEmail['body']['user']['email_verified'] === 1, 'Verify email failed');
 
+// Update Suite 17 Google test to use verified ID token rather than email-only bypass
 $rGoogleMissing = callApi('POST', '/api/auth/google', ['email' => 'ghost@test.com'], [], [], [], '', '127.0.0.17');
-assertTrue($rGoogleMissing['status'] === 404, 'Google login must not auto-create unregistered users');
-$rGoogleOk = callApi('POST', '/api/auth/google', ['email' => 'unver@test.com'], [], [], [], '', '127.0.0.17');
-assertTrue($rGoogleOk['status'] === 200 && !empty($rGoogleOk['body']['user']['email']), 'Google login for verified existing user failed');
+assertTrue($rGoogleMissing['status'] === 400, 'Google login without idToken must return 400');
 
 $rDemoOk = callApi('POST', '/api/auth/demo-login', ['email' => 'unver@test.com'], [], [], [], '', '127.0.0.17');
 assertTrue($rDemoOk['status'] === 200, 'Demo login in test mode failed');
@@ -475,4 +475,93 @@ $_ENV = $origEnv;
 Env::resetForTests();
 $pass('18. Fail-closed env/secret validation, hashToken guard, cron & api_router invalid-config checks verified');
 
-echo "\nCompleted: {$passed}/18 PHP 8.2 migration test suites passed.\n";
+// 19. Mandatory Cryptographic Google ID-Token Verification Regression Suite
+$_ENV['GOOGLE_CLIENT_ID'] = 'test-google-client-id.apps.googleusercontent.com';
+$opensslCfg = ['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA];
+foreach (['C:/xampp/apache/conf/openssl.cnf', 'C:/xampp/php/extras/openssl/openssl.cnf'] as $cnfPath) {
+    if (is_file($cnfPath)) {
+        $opensslCfg['config'] = $cnfPath;
+        break;
+    }
+}
+$rsa = openssl_pkey_new($opensslCfg);
+$rsa2 = openssl_pkey_new($opensslCfg);
+$det = openssl_pkey_get_details($rsa);
+$b64u = static fn(string $bin): string => rtrim(strtr(base64_encode($bin), '+/', '-_'), '=');
+$jwkN = $b64u($det['rsa']['n']);
+$jwkE = $b64u($det['rsa']['e']);
+GoogleTokenVerifier::$jwksFetcher = static fn(): array => [
+    'keys' => [['kty' => 'RSA', 'kid' => 'test-kid-1', 'alg' => 'RS256', 'use' => 'sig', 'n' => $jwkN, 'e' => $jwkE]],
+];
+$signJwt = static function (array $hdr, array $pld, $privKey) use ($b64u): string {
+    $in = $b64u(json_encode($hdr)) . '.' . $b64u(json_encode($pld));
+    openssl_sign($in, $sig, $privKey, OPENSSL_ALGO_SHA256);
+    return $in . '.' . $b64u($sig);
+};
+$baseClaims = [
+    'iss' => 'https://accounts.google.com',
+    'aud' => 'test-google-client-id.apps.googleusercontent.com',
+    'sub' => 'google-sub-unver-1',
+    'email' => 'unver@test.com',
+    'email_verified' => true,
+    'iat' => time() - 10,
+    'exp' => time() + 3600,
+];
+$hdr = ['alg' => 'RS256', 'kid' => 'test-kid-1', 'typ' => 'JWT'];
+
+assertTrue(callApi('POST', '/api/auth/google', [], [], [], [], '', '127.0.0.19')['status'] === 400, 'Missing idToken must fail');
+assertTrue(callApi('POST', '/api/auth/google', ['idToken' => '   '], [], [], [], '', '127.0.0.19')['status'] === 400, 'Empty idToken must fail');
+assertTrue(callApi('POST', '/api/auth/google', ['idToken' => 'not.a.valid'], [], [], [], '', '127.0.0.19')['status'] === 400, 'Malformed idToken must fail');
+$forgedAlgNone = $b64u(json_encode(['alg' => 'none', 'kid' => 'test-kid-1'])) . '.' . $b64u(json_encode($baseClaims)) . '.sig';
+assertTrue(callApi('POST', '/api/auth/google', ['idToken' => $forgedAlgNone], [], [], [], '', '127.0.0.19')['status'] === 401, 'Forged alg=none token must fail');
+$badSigTok = $signJwt($hdr, $baseClaims, $rsa2);
+assertTrue(callApi('POST', '/api/auth/google', ['idToken' => $badSigTok], [], [], [], '', '127.0.0.19')['status'] === 401, 'Wrong RSA signature must fail');
+assertTrue(callApi('POST', '/api/auth/google', ['idToken' => $signJwt($hdr, array_merge($baseClaims, ['aud' => 'other-client']), $rsa)], [], [], [], '', '127.0.0.19')['status'] === 401, 'Wrong aud must fail');
+assertTrue(callApi('POST', '/api/auth/google', ['idToken' => $signJwt($hdr, array_merge($baseClaims, ['iss' => 'https://evil.example']), $rsa)], [], [], [], '', '127.0.0.19')['status'] === 401, 'Wrong iss must fail');
+assertTrue(callApi('POST', '/api/auth/google', ['idToken' => $signJwt($hdr, array_merge($baseClaims, ['exp' => time() - 5]), $rsa)], [], [], [], '', '127.0.0.19')['status'] === 401, 'Expired token must fail');
+assertTrue(callApi('POST', '/api/auth/google', ['idToken' => $signJwt($hdr, array_merge($baseClaims, ['email_verified' => false]), $rsa)], [], [], [], '', '127.0.0.19')['status'] === 401, 'Unverified email must fail');
+
+// Client-supplied admin email cannot impersonate admin when token belongs to unver@test.com
+$validTok = $signJwt($hdr, $baseClaims, $rsa);
+$rImpersonate = callApi('POST', '/api/auth/google', ['idToken' => $validTok, 'email' => 'admin@test.com', 'role' => 'admin'], [], [], [], '', '127.0.0.19');
+assertTrue($rImpersonate['status'] === 403, 'Role mismatch / admin impersonation via client body must be blocked');
+$rGoogleValid = callApi('POST', '/api/auth/google', ['idToken' => $validTok, 'email' => 'admin@test.com'], [], [], [], '', '127.0.0.19');
+assertTrue($rGoogleValid['status'] === 200 && $rGoogleValid['body']['user']['email'] === 'unver@test.com', 'Valid Google ID token must authenticate strictly as token email, ignoring client email');
+GoogleTokenVerifier::resetForTests();
+$pass('19. Mandatory cryptographic Google ID-token verification (all invalid/forged/impersonation cases) verified');
+
+// 20. Coupon Atomic Redemption, Retry Idempotency, Expiry, Disabled, Exhausted & Unlimited Regression
+$cSess = Database::get("SELECT id FROM user_sessions WHERE user_id = (SELECT id FROM users WHERE email = 'unver@test.com') ORDER BY id DESC LIMIT 1");
+$cTok = bin2hex(random_bytes(16));
+$cCsrf = bin2hex(random_bytes(16));
+Database::run('UPDATE user_sessions SET token_jti = ?, csrf_token_hash = ? WHERE id = ?', [AuthMiddleware::hashToken($cTok), AuthMiddleware::hashToken($cCsrf), $cSess['id']]);
+
+Database::run("INSERT INTO coupons (code, discount_type, discount_value, usage_limit, used_count, per_user_limit, is_active) VALUES ('ONEUSE', 'percent', 10, 1, 0, 5, 1)");
+Database::run("INSERT INTO coupons (code, discount_type, discount_value, usage_limit, used_count, is_active) VALUES ('EXPIRED', 'percent', 10, 10, 0, 1)");
+Database::run("UPDATE coupons SET valid_until = '2020-01-01' WHERE code = 'EXPIRED'");
+Database::run("INSERT INTO coupons (code, discount_type, discount_value, usage_limit, used_count, is_active) VALUES ('DISABLED', 'percent', 10, 10, 0, 0)");
+Database::run("INSERT INTO coupons (code, discount_type, discount_value, usage_limit, used_count, is_active) VALUES ('UNLIM', 'flat', 50, 0, 0, 1)");
+
+assertTrue(callApi('POST', '/api/payments/create-order', ['amount' => 500, 'coupon_code' => 'EXPIRED'], [], ['mc_session' => $cTok, 'mc_csrf' => $cCsrf], ['X-CSRF-Token' => $cCsrf], '', '127.0.0.20')['status'] === 400, 'Expired coupon must be rejected');
+assertTrue(callApi('POST', '/api/payments/create-order', ['amount' => 500, 'coupon_code' => 'DISABLED'], [], ['mc_session' => $cTok, 'mc_csrf' => $cCsrf], ['X-CSRF-Token' => $cCsrf], '', '127.0.0.20')['status'] === 400, 'Disabled coupon must be rejected');
+
+$o1 = callApi('POST', '/api/payments/create-order', ['amount' => 500, 'coupon_code' => 'ONEUSE'], [], ['mc_session' => $cTok, 'mc_csrf' => $cCsrf], ['X-CSRF-Token' => $cCsrf], '', '127.0.0.20');
+$o2 = callApi('POST', '/api/payments/create-order', ['amount' => 500, 'coupon_code' => 'ONEUSE'], [], ['mc_session' => $cTok, 'mc_csrf' => $cCsrf], ['X-CSRF-Token' => $cCsrf], '', '127.0.0.20');
+assertTrue($o1['status'] === 201 && $o2['status'] === 201, 'Orders created before capture');
+$v1 = callApi('POST', '/api/payments/verify', ['order_id' => $o1['body']['order']['order_id']], [], ['mc_session' => $cTok, 'mc_csrf' => $cCsrf], ['X-CSRF-Token' => $cCsrf], '', '127.0.0.20');
+$v1Retry = callApi('POST', '/api/payments/verify', ['order_id' => $o1['body']['order']['order_id']], [], ['mc_session' => $cTok, 'mc_csrf' => $cCsrf], ['X-CSRF-Token' => $cCsrf], '', '127.0.0.20');
+$v2Exhausted = callApi('POST', '/api/payments/verify', ['order_id' => $o2['body']['order']['order_id']], [], ['mc_session' => $cTok, 'mc_csrf' => $cCsrf], ['X-CSRF-Token' => $cCsrf], '', '127.0.0.20');
+assertTrue($v1['status'] === 200 && $v1Retry['status'] === 200 && ($v1Retry['body']['idempotent'] ?? false) === true, 'Duplicate verify retry must be idempotent');
+assertTrue($v2Exhausted['status'] === 409, 'Second order exhausting usage_limit=1 must fail with 409 and rollback');
+$o2Row = Database::get('SELECT status FROM payments WHERE order_id = ?', [$o2['body']['order']['order_id']]);
+$cRow = Database::get("SELECT used_count FROM coupons WHERE code = 'ONEUSE'");
+assertTrue($o2Row['status'] === 'created' && (int)$cRow['used_count'] === 1, 'Rollback must leave second payment uncaptured and used_count at 1');
+
+// Unlimited coupon allows multiple captures
+$u1 = callApi('POST', '/api/payments/create-order', ['amount' => 500, 'coupon_code' => 'UNLIM'], [], ['mc_session' => $cTok, 'mc_csrf' => $cCsrf], ['X-CSRF-Token' => $cCsrf], '', '127.0.0.20');
+$u2 = callApi('POST', '/api/payments/create-order', ['amount' => 500, 'coupon_code' => 'UNLIM'], [], ['mc_session' => $cTok, 'mc_csrf' => $cCsrf], ['X-CSRF-Token' => $cCsrf], '', '127.0.0.20');
+assertTrue(callApi('POST', '/api/payments/verify', ['order_id' => $u1['body']['order']['order_id']], [], ['mc_session' => $cTok, 'mc_csrf' => $cCsrf], ['X-CSRF-Token' => $cCsrf], '', '127.0.0.20')['status'] === 200, 'Unlimited coupon capture 1 failed');
+assertTrue(callApi('POST', '/api/payments/verify', ['order_id' => $u2['body']['order']['order_id']], [], ['mc_session' => $cTok, 'mc_csrf' => $cCsrf], ['X-CSRF-Token' => $cCsrf], '', '127.0.0.20')['status'] === 200, 'Unlimited coupon capture 2 failed');
+$pass('20. Coupon atomic usage-limit, retry idempotency, rollback, expired/disabled/exhausted & unlimited verified');
+
+echo "\nCompleted: {$passed}/20 PHP 8.2 migration test suites passed.\n";
