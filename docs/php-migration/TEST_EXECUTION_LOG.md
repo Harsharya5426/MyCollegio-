@@ -30,3 +30,12 @@
 | :--- | :--- | :--- | :--- | :--- | :--- | :---: |
 | **P2-MDB-SCHEMA** | Import `database/schema.sql` & `001_baseline_seed.sql` into disposable local MariaDB | `mysql.exe -h 127.0.0.1 -P 3307 mycollegio_test < ...` | `10.4.32-MariaDB` (isolated XAMPP datadir) | 84 tables, 28 FKs, 58 indexes, 0 errors | 84 tables, 28 FKs, 58 indexes, 0 errors | **PASS** |
 | **P2-MDB-INTEG** | Real `pdo_mysql` integration suite (schema, rollback, FK, Auth/OTP, Profile, Docs, AI, Expiry, Webhook) | `C:\xampp\php\php.exe tests/php/mariadb_integration_test.php` | PHP 8.2.12 + `pdo_mysql` + `10.4.32-MariaDB` | 5/5 suites pass | `Completed: 5/5 MariaDB integration test suites passed on 10.4.32-MariaDB.` | **PASS** |
+
+---
+
+## Phase 3 — Authentication, Sessions & Security Foundation (2026-12-08)
+
+| Test ID | Description | Command | Environment | Expected | Actual | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- | :---: |
+| **P3-AUTH-01** | `verify-email`, `resend-verification`, `google`, `demo-login`, `role-upgrade`, rate-limit `429` | `C:\xampp\php\php.exe tests/php/run_tests.php` (Suite 17) | PHP 8.2.12, SQLite `:memory:` | All 17/17 suites pass | `Completed: 17/17 PHP 8.2 migration test suites passed.` | **PASS** |
+| **P3-MDB-01** | Auth/OTP, Profile, Legacy Recovery & Security on live MariaDB | `C:\xampp\php\php.exe tests/php/mariadb_integration_test.php` | PHP 8.2.12 + `10.4.32-MariaDB` | 5/5 suites pass | `Completed: 5/5 MariaDB integration test suites passed on 10.4.32-MariaDB.` | **PASS** |

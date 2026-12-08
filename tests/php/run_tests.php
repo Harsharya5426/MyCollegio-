@@ -63,7 +63,7 @@ CREATE TABLE login_activity_logs (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id 
 CREATE TABLE pending_registrations (id INTEGER PRIMARY KEY AUTOINCREMENT, role TEXT NOT NULL, full_name TEXT NOT NULL, email TEXT NOT NULL, mobile_number TEXT NOT NULL, password_hash TEXT NOT NULL, dream_college TEXT, requested_code TEXT, payload_json TEXT, terms_accepted INTEGER NOT NULL DEFAULT 0, terms_version TEXT NOT NULL, privacy_version TEXT NOT NULL, terms_accepted_at DATETIME NOT NULL, verification_token_hash TEXT UNIQUE NOT NULL, otp_hash TEXT NOT NULL, otp_expires_at DATETIME NOT NULL, attempts INTEGER DEFAULT 0, max_attempts INTEGER DEFAULT 5, resend_count INTEGER DEFAULT 0, last_sent_at DATETIME DEFAULT CURRENT_TIMESTAMP, email_verified INTEGER DEFAULT 0, email_delivery_status TEXT DEFAULT 'pending', brevo_message_id TEXT, expires_at DATETIME NOT NULL, consumed_at DATETIME, created_at DATETIME DEFAULT CURRENT_TIMESTAMP);
 CREATE TABLE user_sessions (id INTEGER PRIMARY KEY AUTOINCREMENT, token_jti TEXT UNIQUE NOT NULL, user_id INTEGER NOT NULL, revoked INTEGER DEFAULT 0, expires_at DATETIME NOT NULL, last_activity_at DATETIME DEFAULT CURRENT_TIMESTAMP, remember_me INTEGER DEFAULT 0, csrf_token_hash TEXT, ip_address TEXT, user_agent TEXT, created_at DATETIME DEFAULT CURRENT_TIMESTAMP);
 CREATE TABLE colleges (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, state TEXT);
-CREATE TABLE seniors (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER, name TEXT, email TEXT UNIQUE, is_verified INTEGER DEFAULT 1, status TEXT DEFAULT 'approved');
+CREATE TABLE seniors (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER, name TEXT, email TEXT UNIQUE, phone TEXT, college_name TEXT, branch TEXT, year_of_study TEXT, is_verified INTEGER DEFAULT 1, status TEXT DEFAULT 'approved');
 CREATE TABLE mentor_profiles (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER, approval_status TEXT DEFAULT 'pending');
 CREATE TABLE senior_experience_videos (id INTEGER PRIMARY KEY AUTOINCREMENT, senior_id INTEGER, senior_name TEXT, senior_email TEXT, title TEXT, college_name TEXT, category TEXT, description TEXT, video_url TEXT, status TEXT DEFAULT 'pending');
 CREATE TABLE documents (id INTEGER PRIMARY KEY AUTOINCREMENT, student_email TEXT NOT NULL, doc_type TEXT NOT NULL, original_name TEXT NOT NULL, stored_filename TEXT NOT NULL, mime_type TEXT NOT NULL, size_bytes INTEGER NOT NULL, share_with_counsellor INTEGER DEFAULT 1, status TEXT DEFAULT 'active', created_at DATETIME DEFAULT CURRENT_TIMESTAMP);
@@ -360,4 +360,48 @@ $rGuardDirect = AuthMiddleware::checkDashboardAccess('/page_guard.php', $adminUs
 assertTrue($rGuardDirect['action'] === 'not_found' && $rGuardDirect['status'] === 404, 'Direct page_guard.php access must return 404');
 $pass('16. Router 404/405 handling, JSON error contract & page_guard direct access check verified');
 
-echo "\nCompleted: {$passed}/16 PHP 8.2 migration test suites passed.\n";
+// 17. Phase 3 Auth Parity: verify-email, resend-verification, google, demo-login, role-upgrade & rate-limit
+Database::run("INSERT INTO users (name, email, password_hash, role, email_verified, status) VALUES ('UnverifiedUser', 'unver@test.com', ?, 'student', 0, 'active')", [PasswordService::hash('Pass@1234')]);
+$rResendVer = callApi('POST', '/api/auth/resend-verification', ['email' => 'unver@test.com'], [], [], [], '', '127.0.0.17');
+assertTrue($rResendVer['status'] === 200, 'Resend verification failed');
+$verOtp = '889900';
+Database::run("UPDATE email_verification_tokens SET otp_hash = ? WHERE email = 'unver@test.com'", [AuthMiddleware::hashToken($verOtp)]);
+$rVerEmail = callApi('POST', '/api/auth/verify-email', ['email' => 'unver@test.com', 'otp' => $verOtp], [], [], [], '', '127.0.0.17');
+assertTrue($rVerEmail['status'] === 200 && (int)$rVerEmail['body']['user']['email_verified'] === 1, 'Verify email failed');
+
+$rGoogleMissing = callApi('POST', '/api/auth/google', ['email' => 'ghost@test.com'], [], [], [], '', '127.0.0.17');
+assertTrue($rGoogleMissing['status'] === 404, 'Google login must not auto-create unregistered users');
+$rGoogleOk = callApi('POST', '/api/auth/google', ['email' => 'unver@test.com'], [], [], [], '', '127.0.0.17');
+assertTrue($rGoogleOk['status'] === 200 && !empty($rGoogleOk['body']['user']['email']), 'Google login for verified existing user failed');
+
+$rDemoOk = callApi('POST', '/api/auth/demo-login', ['email' => 'unver@test.com'], [], [], [], '', '127.0.0.17');
+assertTrue($rDemoOk['status'] === 200, 'Demo login in test mode failed');
+$_ENV['NODE_ENV'] = 'production';
+$rDemoProd = callApi('POST', '/api/auth/demo-login', ['email' => 'unver@test.com'], [], [], [], '', '127.0.0.17');
+assertTrue($rDemoProd['status'] === 403, 'Demo login must be blocked in production');
+$_ENV['NODE_ENV'] = 'test';
+
+$unverSess = Database::get("SELECT id FROM user_sessions WHERE user_id = (SELECT id FROM users WHERE email = 'unver@test.com') ORDER BY id DESC LIMIT 1");
+$uTok = bin2hex(random_bytes(16));
+$uCsrf = bin2hex(random_bytes(16));
+Database::run('UPDATE user_sessions SET token_jti = ?, csrf_token_hash = ? WHERE id = ?', [AuthMiddleware::hashToken($uTok), AuthMiddleware::hashToken($uCsrf), $unverSess['id']]);
+$rUpBad = callApi('POST', '/api/auth/role-upgrade', ['role' => 'admin', 'passcode' => 'wrong'], [], ['mc_session' => $uTok, 'mc_csrf' => $uCsrf], ['X-CSRF-Token' => $uCsrf], '', '127.0.0.17');
+assertTrue($rUpBad['status'] === 403, 'Role upgrade with wrong passcode must return 403');
+$rUpOk = callApi('POST', '/api/auth/role-upgrade', ['role' => 'senior', 'profileData' => ['college_name' => 'IIT Madras']], [], ['mc_session' => $uTok, 'mc_csrf' => $uCsrf], ['X-CSRF-Token' => $uCsrf], '', '127.0.0.17');
+assertTrue($rUpOk['status'] === 200 && $rUpOk['body']['user']['role'] === 'senior', 'Role upgrade to senior failed');
+$rOldRevoked = callApi('GET', '/api/auth/me', [], [], ['mc_session' => $uTok], [], '', '127.0.0.17');
+assertTrue($rOldRevoked['status'] === 401, 'Old session must be rotated/revoked after role upgrade');
+
+// Rate limit enforcement (16th call in 60s to strict endpoint from same IP -> 429)
+$hit429 = false;
+for ($i = 0; $i < 18; $i++) {
+    $rl = callApi('POST', '/api/auth/forgot-password', ['email' => 'nobody@test.com'], [], [], [], '', '127.0.0.18');
+    if ($rl['status'] === 429) {
+        $hit429 = true;
+        break;
+    }
+}
+assertTrue($hit429, 'Auth strict rate limiter must trigger 429');
+$pass('17. Full Auth parity (verify-email, resend-verification, google, demo-login, role-upgrade, rate-limit) verified');
+
+echo "\nCompleted: {$passed}/17 PHP 8.2 migration test suites passed.\n";
