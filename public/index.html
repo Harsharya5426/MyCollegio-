@@ -1814,12 +1814,15 @@
 
       if (role === 'admin') {
         if (tabRegister) tabRegister.style.display = 'none';
-        if (authTabBar) authTabBar.style.gridTemplateColumns = '1fr';
+        if (authTabBar) authTabBar.style.display = 'none';
         if (regLink) regLink.style.display = 'none';
         switchAuthTab('password');
       } else {
         if (tabRegister) tabRegister.style.display = '';
-        if (authTabBar) authTabBar.style.gridTemplateColumns = 'repeat(2, 1fr)';
+        if (authTabBar) {
+          authTabBar.style.display = 'grid';
+          authTabBar.style.gridTemplateColumns = 'repeat(2, 1fr)';
+        }
         if (regLink) regLink.style.display = '';
         if (studentFields) studentFields.style.display = role === 'student' ? 'block' : 'none';
         if (mentorFields) mentorFields.style.display = role === 'senior' ? 'block' : 'none';
