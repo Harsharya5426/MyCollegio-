@@ -39,3 +39,13 @@
 | :--- | :--- | :--- | :--- | :--- | :--- | :---: |
 | **P3-AUTH-01** | `verify-email`, `resend-verification`, `google`, `demo-login`, `role-upgrade`, rate-limit `429` | `C:\xampp\php\php.exe tests/php/run_tests.php` (Suite 17) | PHP 8.2.12, SQLite `:memory:` | All 17/17 suites pass | `Completed: 17/17 PHP 8.2 migration test suites passed.` | **PASS** |
 | **P3-MDB-01** | Auth/OTP, Profile, Legacy Recovery & Security on live MariaDB | `C:\xampp\php\php.exe tests/php/mariadb_integration_test.php` | PHP 8.2.12 + `10.4.32-MariaDB` | 5/5 suites pass | `Completed: 5/5 MariaDB integration test suites passed on 10.4.32-MariaDB.` | **PASS** |
+
+---
+
+## Phases 4–10 — Complete Platform, Integrations, Cron, Regression & Release Readiness (2026-12-08)
+
+| Test ID | Description | Command | Environment | Expected | Actual | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- | :---: |
+| **P4-P9-LINT** | PHP 8.2 syntax check across all 26 PHP files | `Get-ChildItem php-app,tests,scripts \| php.exe -l` | PHP 8.2.12 | 0 syntax errors | 26/26 files clean | **PASS** |
+| **P4-P9-UNIT** | Full 17-suite SQLite regression suite | `C:\xampp\php\php.exe tests/php/run_tests.php` | PHP 8.2.12, SQLite `:memory:` | 17/17 suites pass | `Completed: 17/17 PHP 8.2 migration test suites passed.` | **PASS** |
+| **P4-P9-MDB** | Full 10-suite live MariaDB integration suite (Predictor, Admissions, CMS, Opportunities, Payments/Coupons/Refunds, Seniors/Zoom Double-Booking, Choice-Filling, Docs Download, Videos, AI Feedback, Admin/Integration, Announcements) | `C:\xampp\php\php.exe tests/php/mariadb_integration_test.php` | PHP 8.2.12 + `10.4.32-MariaDB` (`127.0.0.1:3307`) | 10/10 suites pass | `Completed: 10/10 MariaDB integration test suites passed on 10.4.32-MariaDB.` | **PASS** |

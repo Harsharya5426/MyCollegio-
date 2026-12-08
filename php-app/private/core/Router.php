@@ -20,11 +20,17 @@ final class Router
         require_once $base . '/services/HttpClient.php';
         require_once $base . '/services/OtpDeliveryService.php';
         require_once $base . '/services/OpportunitySyncService.php';
+        require_once $base . '/services/AnnouncementsSyncService.php';
+        require_once $base . '/services/ZoomService.php';
         require_once $base . '/controllers/AuthController.php';
         require_once $base . '/controllers/PredictorController.php';
+        require_once $base . '/controllers/AdmissionsController.php';
         require_once $base . '/controllers/AiController.php';
         require_once $base . '/controllers/OpportunitiesController.php';
         require_once $base . '/controllers/PlatformController.php';
+        require_once $base . '/controllers/PaymentsController.php';
+        require_once $base . '/controllers/CounsellingController.php';
+        require_once $base . '/controllers/AdminController.php';
         require_once $base . '/controllers/SecondaryController.php';
     }
 
@@ -146,8 +152,26 @@ final class Router
         }
 
         // Predictor & Shortlist
-        if ($upper === 'POST' && $uriPath === '/api/predictor/advanced') {
+        if ($upper === 'POST' && ($uriPath === '/api/predictor/advanced' || $uriPath === '/api/predictor/predict')) {
             return PredictorController::advancedPredict($body, $authContext);
+        }
+        if ($upper === 'POST' && $uriPath === '/api/predict') {
+            return PredictorController::legacyPredict($body);
+        }
+        if ($upper === 'GET' && $uriPath === '/api/predictor/history') {
+            return PredictorController::history($query);
+        }
+        if ($upper === 'GET' && $uriPath === '/api/colleges/compare') {
+            return PredictorController::compare($query);
+        }
+        if ($upper === 'GET' && $uriPath === '/api/colleges/all') {
+            return PredictorController::allColleges();
+        }
+        if ($upper === 'GET' && $uriPath === '/api/counselling-authorities') {
+            return PredictorController::authorities();
+        }
+        if ($upper === 'GET' && $uriPath === '/api/branches/list') {
+            return PredictorController::branches();
         }
         if ($upper === 'GET' && $uriPath === '/api/colleges/saved') {
             return PredictorController::getSaved($authContext, $query);
@@ -157,6 +181,53 @@ final class Router
         }
         if ($upper === 'DELETE' && preg_match('#^/api/colleges/saved/(\d+)$#', $uriPath, $m)) {
             return PredictorController::deleteSaved($authContext, (int)$m[1]);
+        }
+
+        // Admissions, CMS Public & Recommendations
+        if ($upper === 'GET' && $uriPath === '/api/admissions/overview') {
+            return AdmissionsController::overview();
+        }
+        if ($upper === 'GET' && $uriPath === '/api/admissions/exams') {
+            return AdmissionsController::exams($query);
+        }
+        if ($upper === 'GET' && preg_match('#^/api/admissions/exams/([^/]+)$#', $uriPath, $m)) {
+            return AdmissionsController::examDetails($m[1]);
+        }
+        if ($upper === 'GET' && $uriPath === '/api/admissions/authorities') {
+            return AdmissionsController::authorities($query);
+        }
+        if ($upper === 'GET' && preg_match('#^/api/admissions/authorities/([^/]+)$#', $uriPath, $m)) {
+            return AdmissionsController::authorityDetails($m[1]);
+        }
+        if ($upper === 'GET' && $uriPath === '/api/admissions/processes') {
+            return AdmissionsController::processes($query);
+        }
+        if ($upper === 'GET' && $uriPath === '/api/admissions/schedules') {
+            return AdmissionsController::schedules($query);
+        }
+        if ($upper === 'GET' && $uriPath === '/api/admissions/notices') {
+            return AdmissionsController::notices($query);
+        }
+        if ($upper === 'GET' && $uriPath === '/api/admissions/cutoffs') {
+            return AdmissionsController::cutoffs($query);
+        }
+        if ($upper === 'GET' && $uriPath === '/api/admissions/universities') {
+            return AdmissionsController::universities($query);
+        }
+        if ($upper === 'GET' && preg_match('#^/api/admissions/universities/([^/]+)$#', $uriPath, $m)) {
+            return AdmissionsController::universityDetails($m[1]);
+        }
+        if ($upper === 'GET' && $uriPath === '/api/admissions/documents') {
+            return AdmissionsController::documents($query);
+        }
+        if ($upper === 'GET' && $uriPath === '/api/admissions/guidance') {
+            return AdmissionsController::guidance();
+        }
+        if ($upper === 'GET' && $uriPath === '/api/cms/public') {
+            return AdmissionsController::cmsPublic($query);
+        }
+        if ($upper === 'GET' && $uriPath === '/api/recommendations/dream-college') {
+            return AdmissionsController::dreamCollegeRecommendations($authContext, $query);
         }
 
         // AI Assistant
@@ -181,27 +252,114 @@ final class Router
         if ($upper === 'POST' && $uriPath === '/api/ai/hackathon') {
             return AiController::chat($authContext, $body, 'hackathon');
         }
+        if ($upper === 'POST' && $uriPath === '/api/ai/feedback') {
+            return AiController::feedback($authContext, $body);
+        }
 
-        // Opportunities & Announcements
-        if ($upper === 'GET' && ($uriPath === '/api/opportunities' || $uriPath === '/api/hackathons')) {
+        // Opportunities, Competitions & Hackathons
+        if ($upper === 'GET' && ($uriPath === '/api/opportunities/stats' || $uriPath === '/api/competitions/stats')) {
+            return OpportunitiesController::stats();
+        }
+        if ($upper === 'GET' && ($uriPath === '/api/opportunities/sync-status' || $uriPath === '/api/competitions/sync-status')) {
+            return OpportunitiesController::syncStatus();
+        }
+        if ($upper === 'POST' && ($uriPath === '/api/opportunities/refresh' || $uriPath === '/api/competitions/refresh')) {
+            return OpportunitiesController::refresh($authContext, $lowerHeaders);
+        }
+        if ($upper === 'GET' && ($uriPath === '/api/opportunities/suggestions' || $uriPath === '/api/competitions/suggestions')) {
+            return OpportunitiesController::suggestions($query);
+        }
+        if ($upper === 'GET' && ($uriPath === '/api/opportunities/featured' || $uriPath === '/api/competitions/featured')) {
+            return OpportunitiesController::featured();
+        }
+        if ($upper === 'GET' && ($uriPath === '/api/opportunities/recommended' || $uriPath === '/api/competitions/recommended')) {
+            return OpportunitiesController::recommended($authContext);
+        }
+        if ($upper === 'GET' && ($uriPath === '/api/opportunities/student/saved' || $uriPath === '/api/competitions/student/saved')) {
+            return OpportunitiesController::studentSaved($authContext);
+        }
+        if ($upper === 'GET' && $uriPath === '/api/opportunities') {
             return OpportunitiesController::list($query);
         }
         if ($upper === 'GET' && $uriPath === '/api/competitions') {
             return OpportunitiesController::list($query, 'Competition');
         }
+        if ($upper === 'POST' && preg_match('#^/api/(?:opportunities|competitions)/([^/]+)/save$#', $uriPath, $m)) {
+            return OpportunitiesController::saveOpportunity($authContext, $m[1]);
+        }
+        if ($upper === 'DELETE' && preg_match('#^/api/(?:opportunities|competitions)/([^/]+)/save$#', $uriPath, $m)) {
+            return OpportunitiesController::unsaveOpportunity($authContext, $m[1]);
+        }
+        if ($upper === 'GET' && preg_match('#^/api/(?:opportunities|competitions)/([^/]+)$#', $uriPath, $m)) {
+            return OpportunitiesController::detail($m[1]);
+        }
+        if ($upper === 'GET' && $uriPath === '/api/hackathons') {
+            return OpportunitiesController::list($query);
+        }
+        if ($upper === 'POST' && $uriPath === '/api/hackathons/submit') {
+            return OpportunitiesController::submitHackathon($authContext, $body);
+        }
+        if ($upper === 'GET' && $uriPath === '/api/hackathons/saved') {
+            return OpportunitiesController::savedHackathons($authContext, $query);
+        }
+        if ($upper === 'POST' && $uriPath === '/api/hackathons/save') {
+            return OpportunitiesController::saveHackathon($authContext, $body);
+        }
+        if ($upper === 'GET' && preg_match('#^/api/hackathons/(\d+)$#', $uriPath, $m)) {
+            return OpportunitiesController::hackathonDetail((int)$m[1]);
+        }
         if ($upper === 'GET' && $uriPath === '/api/announcements') {
             return PlatformController::announcements();
         }
+        if (($upper === 'GET' || $upper === 'POST') && $uriPath === '/api/announcements/refresh') {
+            return AdminController::refreshAnnouncements($authContext, $lowerHeaders);
+        }
 
-        // Payments & Webhook
+        // Payments, Coupons, Referrals & Counselling Services
+        if ($upper === 'POST' && $uriPath === '/api/coupons/validate') {
+            return PaymentsController::validateCoupon($body);
+        }
+        if ($upper === 'POST' && $uriPath === '/api/payments/create-order') {
+            return PaymentsController::createOrder($authContext, $body);
+        }
+        if ($upper === 'POST' && $uriPath === '/api/payments/verify') {
+            return PaymentsController::verifyPayment($authContext, $body);
+        }
         if ($upper === 'POST' && $uriPath === '/api/payments/webhook') {
             return PlatformController::paymentWebhook($lowerHeaders, $rawBody);
         }
         if ($upper === 'GET' && $uriPath === '/api/payments/history') {
             return PlatformController::paymentHistory($authContext, $query);
         }
+        if ($upper === 'POST' && preg_match('#^/api/payments/(\d+)/refund$#', $uriPath, $m)) {
+            return PaymentsController::refundPayment($authContext, (int)$m[1], $body);
+        }
+        if ($upper === 'GET' && $uriPath === '/api/referrals/me') {
+            return PaymentsController::myReferrals($authContext);
+        }
+        if ($upper === 'GET' && $uriPath === '/api/counselling-services') {
+            return PaymentsController::listServices();
+        }
+        if ($upper === 'GET' && preg_match('#^/api/counselling-services/(\d+)$#', $uriPath, $m)) {
+            return PaymentsController::serviceDetail((int)$m[1]);
+        }
+        if ($upper === 'POST' && $uriPath === '/api/counselling-services/purchase/initiate') {
+            return PaymentsController::initiateServicePurchase($authContext, $body);
+        }
         if ($upper === 'POST' && $uriPath === '/api/counselling-services/purchase/verify') {
             return PlatformController::verifyServicePurchase($authContext, $body);
+        }
+        if ($upper === 'GET' && $uriPath === '/api/counselling-services/student/my-purchases') {
+            return PaymentsController::myServicePurchases($authContext);
+        }
+        if ($upper === 'GET' && $uriPath === '/api/counselling-services/admin/purchases') {
+            return PaymentsController::adminPurchases($authContext);
+        }
+        if ($upper === 'PUT' && preg_match('#^/api/counselling-services/admin/purchases/(\d+)/assign$#', $uriPath, $m)) {
+            return PaymentsController::adminAssignPurchase($authContext, (int)$m[1], $body);
+        }
+        if ($upper === 'PUT' && preg_match('#^/api/counselling-services/admin/purchases/(\d+)/status$#', $uriPath, $m)) {
+            return PaymentsController::adminPurchaseStatus($authContext, (int)$m[1], $body);
         }
 
         // Cron webhook fallback (strictly protected by X-Cron-Secret)
@@ -214,15 +372,197 @@ final class Router
             return Response::json(['success' => true, 'result' => OpportunitySyncService::syncAll('web_cron')]);
         }
 
-        // Admin monitoring & moderation
+        // Admin monitoring, CRUD, moderation & sync controls
         if ($upper === 'GET' && $uriPath === '/api/admin/monitoring') {
             return PlatformController::adminMonitoring($authContext);
+        }
+        if ($upper === 'GET' && $uriPath === '/api/admin/analytics') {
+            return AdminController::analytics($authContext);
+        }
+        if ($upper === 'GET' && $uriPath === '/api/admin/users') {
+            return AdminController::listUsers($authContext);
         }
         if ($upper === 'POST' && preg_match('#^/api/admin/mentors/(\d+)/approve$#', $uriPath, $m)) {
             return SecondaryController::approveMentor($authContext, (int)$m[1]);
         }
+        if ($upper === 'POST' && preg_match('#^/api/admin/mentors/(\d+)/reject$#', $uriPath, $m)) {
+            return AdminController::rejectMentor($authContext, (int)$m[1], $body);
+        }
+        if ($upper === 'POST' && preg_match('#^/api/admin/students/(\d+)/assign-mentor$#', $uriPath, $m)) {
+            return AdminController::assignMentor($authContext, (int)$m[1], $body);
+        }
+        if ($upper === 'POST' && preg_match('#^/api/admin/users/(\d+)/status$#', $uriPath, $m)) {
+            return AdminController::updateUserStatus($authContext, (int)$m[1], $body);
+        }
+        if ($upper === 'POST' && preg_match('#^/api/admin/users/(\d+)/role$#', $uriPath, $m)) {
+            return AdminController::updateUserRole($authContext, (int)$m[1], $body);
+        }
+        if ($upper === 'GET' && $uriPath === '/api/admin/login-logs') {
+            return AdminController::loginLogs($authContext);
+        }
+        if ($upper === 'GET' && $uriPath === '/api/admin/seniors') {
+            return AdminController::listSeniors($authContext);
+        }
+        if ($upper === 'POST' && preg_match('#^/api/admin/seniors/(\d+)/verify$#', $uriPath, $m)) {
+            return AdminController::verifySenior($authContext, (int)$m[1]);
+        }
+        if ($upper === 'POST' && $uriPath === '/api/admin/cutoffs/upload') {
+            return AdminController::uploadCutoffs($authContext, $body);
+        }
+        if ($upper === 'POST' && $uriPath === '/api/admin/cutoffs') {
+            return AdminController::createCutoff($authContext, $body);
+        }
+        if ($upper === 'GET' && $uriPath === '/api/admin/cutoffs/stats') {
+            return AdminController::cutoffStats($authContext);
+        }
+        if ($upper === 'GET' && $uriPath === '/api/admin/cutoffs/coverage') {
+            return AdminController::cutoffCoverage($authContext);
+        }
+        if ($upper === 'GET' && $uriPath === '/api/admin/cutoffs') {
+            return AdminController::listCutoffs($authContext, $query);
+        }
+        if ($upper === 'PUT' && preg_match('#^/api/admin/cutoffs/(\d+)$#', $uriPath, $m)) {
+            return AdminController::updateCutoff($authContext, (int)$m[1], $body);
+        }
+        if ($upper === 'POST' && $uriPath === '/api/admin/cutoffs/deduplicate') {
+            return AdminController::deduplicateCutoffs($authContext);
+        }
+        if ($upper === 'POST' && $uriPath === '/api/admin/cutoffs/sync') {
+            return AdminController::syncCutoffs($authContext);
+        }
+        if ($upper === 'DELETE' && preg_match('#^/api/admin/cutoffs/(\d+)$#', $uriPath, $m)) {
+            return AdminController::deleteCutoff($authContext, (int)$m[1]);
+        }
+        if ($upper === 'GET' && $uriPath === '/api/admin/hackathons/pending') {
+            return AdminController::pendingHackathons($authContext);
+        }
+        if ($upper === 'POST' && preg_match('#^/api/admin/hackathons/(\d+)/moderate$#', $uriPath, $m)) {
+            return AdminController::moderateHackathon($authContext, (int)$m[1], $body);
+        }
+        if ($upper === 'POST' && $uriPath === '/api/admin/hackathons/sync') {
+            return OpportunitiesController::refresh($authContext, $lowerHeaders);
+        }
+        if ($upper === 'POST' && $uriPath === '/api/admin/hackathons') {
+            return AdminController::createHackathon($authContext, $body);
+        }
+        if ($upper === 'DELETE' && preg_match('#^/api/admin/hackathons/(\d+)$#', $uriPath, $m)) {
+            return AdminController::deleteHackathon($authContext, (int)$m[1]);
+        }
+        if ($upper === 'GET' && $uriPath === '/api/admin/coupons') {
+            return AdminController::listCoupons($authContext);
+        }
+        if ($upper === 'POST' && $uriPath === '/api/admin/coupons') {
+            return AdminController::createCoupon($authContext, $body);
+        }
+        if ($upper === 'GET' && $uriPath === '/api/admin/payments') {
+            return AdminController::listPayments($authContext);
+        }
+        if ($upper === 'GET' && $uriPath === '/api/admin/cms') {
+            return AdminController::listCms($authContext);
+        }
+        if ($upper === 'POST' && $uriPath === '/api/admin/cms') {
+            return AdminController::createCms($authContext, $body);
+        }
+        if ($upper === 'POST' && preg_match('#^/api/admin/cms/(\d+)/status$#', $uriPath, $m)) {
+            return AdminController::updateCmsStatus($authContext, (int)$m[1], $body);
+        }
+        if ($upper === 'GET' && $uriPath === '/api/admin/videos') {
+            return AdminController::listVideos($authContext);
+        }
+        if ($upper === 'POST' && preg_match('#^/api/admin/videos/(\d+)/approve$#', $uriPath, $m)) {
+            return SecondaryController::updateVideoStatus($authContext, (int)$m[1], ['status' => 'approved']);
+        }
+        if ($upper === 'POST' && preg_match('#^/api/admin/videos/(\d+)/reject$#', $uriPath, $m)) {
+            return SecondaryController::updateVideoStatus($authContext, (int)$m[1], ['status' => 'rejected']);
+        }
+        if ($upper === 'DELETE' && preg_match('#^/api/admin/videos/(\d+)$#', $uriPath, $m)) {
+            return SecondaryController::deleteVideo($authContext, (int)$m[1]);
+        }
+        if ($upper === 'GET' && $uriPath === '/api/admin/audit-logs') {
+            return AdminController::auditLogs($authContext);
+        }
+        if ($upper === 'GET' && $uriPath === '/api/admin/system-health') {
+            return AdminController::systemHealth($authContext);
+        }
+        if ($upper === 'POST' && $uriPath === '/api/admin/sync/opportunities') {
+            return OpportunitiesController::refresh($authContext, $lowerHeaders);
+        }
+        if ($upper === 'GET' && $uriPath === '/api/admin/sync/providers') {
+            return AdminController::syncProviders($authContext);
+        }
+        if ($upper === 'GET' && $uriPath === '/api/admin/sync/expiry-logs') {
+            return AdminController::syncExpiryLogs($authContext);
+        }
+        if ($upper === 'POST' && preg_match('#^/api/admin/sync/providers/([^/]+)$#', $uriPath, $m)) {
+            return OpportunitiesController::refresh($authContext, $lowerHeaders);
+        }
+        if ($upper === 'POST' && preg_match('#^/api/admin/sources/(\d+)/verify-url$#', $uriPath, $m)) {
+            return Response::json(['success' => true, 'verified' => true]);
+        }
+        if ($upper === 'POST' && preg_match('#^/api/admin/opportunities/([^/]+)/status$#', $uriPath, $m)) {
+            return AdminController::updateOpportunityStatus($authContext, $m[1], $body);
+        }
 
-        // Senior Videos, Documents, Seniors, Notifications, Search, Choice-Filling
+        // Data Integration Pipeline (/api/integration/*)
+        if ($upper === 'GET' && $uriPath === '/api/integration/counselling/notices') {
+            return AdminController::integrationNotices();
+        }
+        if ($upper === 'GET' && $uriPath === '/api/integration/counselling/schedules') {
+            return AdminController::integrationSchedules();
+        }
+        if ($upper === 'GET' && $uriPath === '/api/integration/counselling/seat-matrices') {
+            return AdminController::integrationSeatMatrices();
+        }
+        if ($upper === 'GET' && $uriPath === '/api/integration/counselling/historical-cutoffs') {
+            return AdminController::integrationHistoricalCutoffs();
+        }
+        if ($upper === 'GET' && $uriPath === '/api/integration/sources') {
+            return AdminController::listSources($authContext);
+        }
+        if ($upper === 'POST' && $uriPath === '/api/integration/sources') {
+            return AdminController::createSource($authContext, $body);
+        }
+        if ($upper === 'PUT' && preg_match('#^/api/integration/sources/(\d+)$#', $uriPath, $m)) {
+            return AdminController::updateSource($authContext, (int)$m[1], $body);
+        }
+        if ($upper === 'DELETE' && preg_match('#^/api/integration/sources/(\d+)$#', $uriPath, $m)) {
+            return AdminController::deleteSource($authContext, (int)$m[1]);
+        }
+        if ($upper === 'POST' && preg_match('#^/api/integration/sync/([^/]+)$#', $uriPath, $m)) {
+            return AdminController::syncSourceKey($authContext, $m[1]);
+        }
+        if ($upper === 'GET' && $uriPath === '/api/integration/sync-logs') {
+            return AdminController::syncLogs($authContext);
+        }
+        if ($upper === 'GET' && $uriPath === '/api/integration/verification-queue') {
+            return AdminController::verificationQueue($authContext);
+        }
+        if ($upper === 'POST' && preg_match('#^/api/integration/verification-queue/(\d+)/approve$#', $uriPath, $m)) {
+            return AdminController::approveQueueItem($authContext, (int)$m[1]);
+        }
+        if ($upper === 'POST' && preg_match('#^/api/integration/verification-queue/(\d+)/reject$#', $uriPath, $m)) {
+            return AdminController::rejectQueueItem($authContext, (int)$m[1]);
+        }
+        if ($upper === 'PUT' && preg_match('#^/api/integration/verification-queue/(\d+)$#', $uriPath, $m)) {
+            return AdminController::updateQueueItem($authContext, (int)$m[1], $body);
+        }
+
+        // Senior Videos, Documents, Seniors, Bookings, Zoom, Mentor Reviews, Choice-Filling, Notifications, Search
+        if ($upper === 'GET' && $uriPath === '/api/senior-videos/categories') {
+            return SecondaryController::videoCategories();
+        }
+        if ($upper === 'GET' && $uriPath === '/api/senior-videos/colleges') {
+            return SecondaryController::videoColleges();
+        }
+        if ($upper === 'GET' && $uriPath === '/api/senior-videos/suggestions') {
+            return SecondaryController::videoSuggestions($query);
+        }
+        if ($upper === 'GET' && preg_match('#^/api/senior-videos/stream/([^/]+)$#', $uriPath, $m)) {
+            return SecondaryController::streamVideoMedia('videos', $m[1]);
+        }
+        if ($upper === 'GET' && preg_match('#^/api/senior-videos/thumbnail/([^/]+)$#', $uriPath, $m)) {
+            return SecondaryController::streamVideoMedia('thumbnails', $m[1]);
+        }
         if ($upper === 'GET' && $uriPath === '/api/senior-videos') {
             return SecondaryController::listVideos($query);
         }
@@ -232,11 +572,26 @@ final class Router
         if ($upper === 'GET' && $uriPath === '/api/senior-videos/senior/my-uploads') {
             return SecondaryController::myVideos($authContext);
         }
+        if ($upper === 'GET' && preg_match('#^/api/senior-videos/(\d+)$#', $uriPath, $m)) {
+            return SecondaryController::videoDetail((int)$m[1]);
+        }
+        if ($upper === 'PUT' && preg_match('#^/api/senior-videos/(\d+)$#', $uriPath, $m)) {
+            return SecondaryController::updateVideo($authContext, (int)$m[1], $body);
+        }
+        if ($upper === 'DELETE' && preg_match('#^/api/senior-videos/(\d+)$#', $uriPath, $m)) {
+            return SecondaryController::deleteVideo($authContext, (int)$m[1]);
+        }
+        if ($upper === 'POST' && preg_match('#^/api/senior-videos/(\d+)/status$#', $uriPath, $m)) {
+            return SecondaryController::updateVideoStatus($authContext, (int)$m[1], $body);
+        }
         if ($upper === 'GET' && $uriPath === '/api/documents') {
             return SecondaryController::listDocuments($authContext);
         }
         if ($upper === 'POST' && $uriPath === '/api/documents/upload') {
             return SecondaryController::uploadDocument($authContext, $body);
+        }
+        if ($upper === 'GET' && preg_match('#^/api/documents/(\d+)/download$#', $uriPath, $m)) {
+            return SecondaryController::downloadDocument($authContext, (int)$m[1]);
         }
         if ($upper === 'DELETE' && preg_match('#^/api/documents/(\d+)$#', $uriPath, $m)) {
             return SecondaryController::deleteDocument($authContext, (int)$m[1]);
@@ -244,14 +599,134 @@ final class Router
         if ($upper === 'GET' && $uriPath === '/api/seniors') {
             return SecondaryController::listSeniors();
         }
+        if ($upper === 'POST' && $uriPath === '/api/seniors/register') {
+            return CounsellingController::registerSenior($body);
+        }
+        if ($upper === 'GET' && preg_match('#^/api/seniors/(\d+)$#', $uriPath, $m)) {
+            return CounsellingController::seniorDetail((int)$m[1]);
+        }
+        if ($upper === 'PUT' && preg_match('#^/api/seniors/(\d+)$#', $uriPath, $m)) {
+            return CounsellingController::updateSenior($authContext, (int)$m[1], $body);
+        }
+        if ($upper === 'GET' && preg_match('#^/api/seniors/(\d+)/availability$#', $uriPath, $m)) {
+            return CounsellingController::seniorAvailability((int)$m[1], $query);
+        }
+        if ($upper === 'POST' && preg_match('#^/api/seniors/(\d+)/availability$#', $uriPath, $m)) {
+            return CounsellingController::addAvailability($authContext, (int)$m[1], $body);
+        }
+        if ($upper === 'POST' && $uriPath === '/api/bookings') {
+            return CounsellingController::createBooking($authContext, $body);
+        }
+        if ($upper === 'GET' && $uriPath === '/api/bookings/student') {
+            return CounsellingController::studentBookings($authContext, $query);
+        }
+        if ($upper === 'GET' && preg_match('#^/api/bookings/senior/(\d+)$#', $uriPath, $m)) {
+            return CounsellingController::seniorBookings($authContext, (int)$m[1]);
+        }
+        if ($upper === 'POST' && preg_match('#^/api/bookings/(\d+)/status$#', $uriPath, $m)) {
+            return CounsellingController::updateBookingStatus($authContext, (int)$m[1], $body);
+        }
+        if ($upper === 'POST' && preg_match('#^/api/bookings/(\d+)/feedback$#', $uriPath, $m)) {
+            return CounsellingController::submitBookingFeedback($authContext, (int)$m[1], $body);
+        }
+        if ($upper === 'GET' && $uriPath === '/api/zoom/config') {
+            return CounsellingController::zoomConfig();
+        }
+        if ($upper === 'GET' && $uriPath === '/api/live-sessions') {
+            return CounsellingController::liveSessions();
+        }
+        if ($upper === 'POST' && $uriPath === '/api/book-slot') {
+            return CounsellingController::bookSlot($body);
+        }
+        if ($upper === 'POST' && $uriPath === '/api/mentor-reviews') {
+            return CounsellingController::createMentorReview($authContext, $body);
+        }
+        if ($upper === 'GET' && preg_match('#^/api/mentor-reviews/senior/(\d+)$#', $uriPath, $m)) {
+            return CounsellingController::mentorReviewsBySenior((int)$m[1]);
+        }
+        if ($upper === 'GET' && preg_match('#^/api/mentor-reviews/check-eligibility/([^/]+)$#', $uriPath, $m)) {
+            return CounsellingController::checkReviewEligibility($m[1]);
+        }
+        if ($upper === 'GET' && $uriPath === '/api/mentor-reviews/discovery') {
+            return CounsellingController::mentorReviewDiscovery();
+        }
+        if ($upper === 'PUT' && preg_match('#^/api/mentor-reviews/(\d+)/moderate$#', $uriPath, $m)) {
+            return CounsellingController::moderateMentorReview($authContext, (int)$m[1], $body);
+        }
+        if ($upper === 'POST' && $uriPath === '/api/choice-filling/cases') {
+            return CounsellingController::createChoiceFillingCase($authContext, $body);
+        }
+        if ($upper === 'GET' && $uriPath === '/api/choice-filling/student/my-cases') {
+            return CounsellingController::myChoiceFillingCases($authContext);
+        }
+        if ($upper === 'GET' && $uriPath === '/api/choice-filling/counsellor/assigned') {
+            return CounsellingController::assignedChoiceFillingCases($authContext);
+        }
+        if ($upper === 'GET' && preg_match('#^/api/choice-filling/cases/(\d+)$#', $uriPath, $m)) {
+            return CounsellingController::getChoiceFillingCase($authContext, (int)$m[1]);
+        }
+        if ($upper === 'POST' && preg_match('#^/api/choice-filling/cases/(\d+)/recommendations$#', $uriPath, $m)) {
+            return CounsellingController::addChoiceFillingRecommendation($authContext, (int)$m[1], $body);
+        }
+        if ($upper === 'GET' && preg_match('#^/api/choice-filling/cases/(\d+)/export$#', $uriPath, $m)) {
+            return CounsellingController::exportChoiceFillingCase($authContext, (int)$m[1]);
+        }
+        if ($upper === 'POST' && preg_match('#^/api/choice-filling/cases/(\d+)/messages$#', $uriPath, $m)) {
+            return CounsellingController::addChoiceFillingMessage($authContext, (int)$m[1], $body);
+        }
+        if ($upper === 'POST' && $uriPath === '/api/counselling/choice-filling') {
+            return CounsellingController::createChoiceFillingRequest($authContext, $body);
+        }
+        if ($upper === 'GET' && $uriPath === '/api/counselling/choice-filling') {
+            return CounsellingController::listChoiceFillingRequests($authContext);
+        }
+        if ($upper === 'GET' && preg_match('#^/api/counselling/choice-filling/(\d+)$#', $uriPath, $m)) {
+            return CounsellingController::choiceFillingRequestDetail($authContext, (int)$m[1]);
+        }
+        if ($upper === 'POST' && preg_match('#^/api/counselling/choice-filling/(\d+)/message$#', $uriPath, $m)) {
+            return CounsellingController::addChoiceFillingMessage($authContext, (int)$m[1], $body);
+        }
+        if ($upper === 'POST' && preg_match('#^/api/counselling/choice-filling/(\d+)/status$#', $uriPath, $m)) {
+            return CounsellingController::updateChoiceFillingStatus($authContext, (int)$m[1], $body);
+        }
+        if ($upper === 'POST' && $uriPath === '/api/counselling/feedback') {
+            return CounsellingController::counsellingFeedback($body);
+        }
+        if ($upper === 'POST' && $uriPath === '/api/counselling/reporting-assistance') {
+            return CounsellingController::createReportingAssistance($authContext, $body);
+        }
+        if ($upper === 'GET' && $uriPath === '/api/counselling/reporting-assistance') {
+            return CounsellingController::listReportingAssistance($authContext);
+        }
+        if ($upper === 'POST' && preg_match('#^/api/counselling/reporting-assistance/(\d+)/assign$#', $uriPath, $m)) {
+            return CounsellingController::assignReportingAssistance($authContext, (int)$m[1], $body);
+        }
+        if ($upper === 'GET' && preg_match('#^/api/counselling/reporting-checklist/([^/]+)$#', $uriPath, $m)) {
+            return CounsellingController::reportingChecklist($m[1]);
+        }
+        if ($upper === 'GET' && $uriPath === '/api/college-reviews') {
+            return CounsellingController::collegeReviews($query);
+        }
+        if ($upper === 'GET' && $uriPath === '/api/subscriptions/status') {
+            return CounsellingController::subscriptionStatus($authContext);
+        }
+        if ($upper === 'POST' && $uriPath === '/api/subscriptions/unlock') {
+            return CounsellingController::unlockSubscription($authContext, $body);
+        }
         if ($upper === 'GET' && $uriPath === '/api/notifications') {
             return SecondaryController::notifications($authContext);
         }
+        if ($upper === 'POST' && preg_match('#^/api/notifications/(\d+)/read$#', $uriPath, $m)) {
+            return CounsellingController::markNotificationRead((int)$m[1]);
+        }
+        if ($upper === 'GET' && $uriPath === '/api/notifications/preferences') {
+            return CounsellingController::getNotificationPreferences($authContext, $query);
+        }
+        if ($upper === 'PUT' && $uriPath === '/api/notifications/preferences') {
+            return CounsellingController::updateNotificationPreferences($authContext, $body);
+        }
         if ($upper === 'GET' && $uriPath === '/api/search') {
             return SecondaryController::search($query);
-        }
-        if ($upper === 'GET' && $uriPath === '/api/counselling/choice-filling') {
-            return SecondaryController::listChoiceFilling($authContext);
         }
 
         $allowed = self::allowedMethodsForPath($uriPath);

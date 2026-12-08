@@ -57,6 +57,135 @@ final class SecondaryController
         return Response::json(['success' => true, 'count' => count($rows), 'videos' => $rows]);
     }
 
+    public static function videoCategories(): mixed
+    {
+        $rows = Database::all("SELECT category, COUNT(*) AS count FROM senior_experience_videos WHERE (status = 'approved' OR status IS NULL) GROUP BY category ORDER BY count DESC");
+        return Response::json(['success' => true, 'categories' => $rows]);
+    }
+
+    public static function videoColleges(): mixed
+    {
+        $rows = Database::all("SELECT college_name, COUNT(*) AS count FROM senior_experience_videos WHERE (status = 'approved' OR status IS NULL) GROUP BY college_name ORDER BY count DESC");
+        return Response::json(['success' => true, 'colleges' => $rows]);
+    }
+
+    public static function videoSuggestions(array $query): mixed
+    {
+        $q = trim((string)($query['q'] ?? ''));
+        if (strlen($q) < 2) {
+            return Response::json(['success' => true, 'suggestions' => []]);
+        }
+        $term = "%{$q}%";
+        $rows = Database::all("SELECT id, title, college_name, senior_name FROM senior_experience_videos WHERE (status = 'approved' OR status IS NULL) AND (title LIKE ? OR college_name LIKE ? OR senior_name LIKE ?) LIMIT 8", [$term, $term, $term]);
+        return Response::json(['success' => true, 'suggestions' => $rows]);
+    }
+
+    public static function videoDetail(int $id): mixed
+    {
+        $video = Database::get('SELECT * FROM senior_experience_videos WHERE id = ?', [$id]);
+        if (!$video) {
+            return Response::error('Video not found.', 404);
+        }
+        Database::run('UPDATE senior_experience_videos SET views_count = COALESCE(views_count, 0) + 1 WHERE id = ?', [$id]);
+        return Response::json(['success' => true, 'video' => $video]);
+    }
+
+    public static function updateVideo(array $authContext, int $id, array $body): mixed
+    {
+        $user = AuthMiddleware::requireAuth($authContext['user']);
+        $video = Database::get('SELECT * FROM senior_experience_videos WHERE id = ?', [$id]);
+        if (!$video) {
+            return Response::error('Video not found.', 404);
+        }
+        $isAdmin = in_array($user['role'] ?? '', ['admin', 'super_admin', 'mentorship_admin'], true);
+        if (!$isAdmin && $video['senior_email'] !== $user['email']) {
+            return Response::error('Forbidden.', 403);
+        }
+        Database::run(
+            'UPDATE senior_experience_videos SET title = COALESCE(?, title), college_name = COALESCE(?, college_name), category = COALESCE(?, category), description = COALESCE(?, description) WHERE id = ?',
+            [$body['title'] ?? null, $body['college_name'] ?? null, $body['category'] ?? null, $body['description'] ?? null, $id]
+        );
+        return Response::json(['success' => true]);
+    }
+
+    public static function deleteVideo(array $authContext, int $id): mixed
+    {
+        $user = AuthMiddleware::requireAuth($authContext['user']);
+        $video = Database::get('SELECT * FROM senior_experience_videos WHERE id = ?', [$id]);
+        if (!$video) {
+            return Response::error('Video not found.', 404);
+        }
+        $isAdmin = in_array($user['role'] ?? '', ['admin', 'super_admin', 'mentorship_admin'], true);
+        if (!$isAdmin && $video['senior_email'] !== $user['email']) {
+            return Response::error('Forbidden.', 403);
+        }
+        Database::run('DELETE FROM senior_experience_videos WHERE id = ?', [$id]);
+        return Response::json(['success' => true]);
+    }
+
+    public static function updateVideoStatus(array $authContext, int $id, array $body): mixed
+    {
+        AuthMiddleware::requireRole($authContext['user'], ['admin', 'super_admin', 'mentorship_admin']);
+        $status = Security::sanitizeText($body['status'] ?? 'approved', 30);
+        Database::run('UPDATE senior_experience_videos SET status = ? WHERE id = ?', [$status, $id]);
+        return Response::json(['success' => true, 'status' => $status]);
+    }
+
+    public static function streamVideoMedia(string $subdir, string $filename): mixed
+    {
+        $safe = basename($filename);
+        if ($safe === '' || $safe !== $filename || str_contains($safe, '..')) {
+            return Response::error('Invalid filename.', 400);
+        }
+        $baseDir = realpath(dirname(__DIR__) . '/storage/' . $subdir);
+        $target = $baseDir ? realpath($baseDir . '/' . $safe) : false;
+        if (!$baseDir || !$target || !str_starts_with($target, $baseDir) || !is_file($target)) {
+            return Response::error('Media file not found.', 404);
+        }
+        if (Response::$testMode) {
+            return Response::json(['success' => true, 'file' => $safe, 'size' => filesize($target)]);
+        }
+        header('X-Content-Type-Options: nosniff');
+        header('Content-Type: ' . ($subdir === 'thumbnails' ? 'image/jpeg' : 'video/mp4'));
+        header('Accept-Ranges: bytes');
+        header('Content-Length: ' . filesize($target));
+        readfile($target);
+        exit;
+    }
+
+    public static function downloadDocument(array $authContext, int $id): mixed
+    {
+        $user = AuthMiddleware::requireAuth($authContext['user']);
+        $doc = Database::get('SELECT * FROM documents WHERE id = ?', [$id]);
+        if (!$doc) {
+            return Response::error('Document not found.', 404);
+        }
+        $isAdmin = in_array($user['role'] ?? '', ['admin', 'super_admin', 'counselling_admin'], true);
+        if (!$isAdmin && $doc['student_email'] !== $user['email']) {
+            return Response::error('Forbidden: cannot download another user document.', 403);
+        }
+        $baseDir = realpath(dirname(__DIR__) . '/storage/documents');
+        $safe = basename((string)$doc['stored_filename']);
+        $path = $baseDir ? realpath($baseDir . '/' . $safe) : false;
+        if (!$baseDir || !$path || !str_starts_with($path, $baseDir) || !is_file($path)) {
+            return Response::error('Stored document file not found.', 404);
+        }
+        if (Response::$testMode) {
+            return Response::json([
+                'success' => true,
+                'original_name' => $doc['original_name'],
+                'mime_type' => $doc['mime_type'],
+                'size_bytes' => (int)$doc['size_bytes'],
+            ]);
+        }
+        header('X-Content-Type-Options: nosniff');
+        header('Content-Type: ' . ($doc['mime_type'] ?: 'application/octet-stream'));
+        header('Content-Disposition: attachment; filename="' . str_replace('"', '', basename((string)$doc['original_name'])) . '"');
+        header('Content-Length: ' . filesize($path));
+        readfile($path);
+        exit;
+    }
+
     public static function listDocuments(array $authContext): mixed
     {
         $user = AuthMiddleware::requireAuth($authContext['user']);
@@ -69,7 +198,13 @@ final class SecondaryController
         $user = AuthMiddleware::requireAuth($authContext['user']);
         $docType = Security::sanitizeText($body['docType'] ?? 'general', 60);
         $origName = basename((string)($body['originalName'] ?? 'document.pdf'));
-        $mime = Security::sanitizeText($body['mimeType'] ?? 'application/pdf', 80);
+        $mime = strtolower(Security::sanitizeText($body['mimeType'] ?? 'application/pdf', 80));
+        $allowedMimes = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp', 'text/plain'];
+        $ext = strtolower(pathinfo($origName, PATHINFO_EXTENSION));
+        $allowedExts = ['pdf', 'jpg', 'jpeg', 'png', 'webp', 'txt'];
+        if (!in_array($mime, $allowedMimes, true) || ($ext !== '' && !in_array($ext, $allowedExts, true))) {
+            return Response::error('Unsupported document type or extension.', 400);
+        }
         $b64 = (string)($body['base64Data'] ?? '');
         if ($b64 === '') {
             return Response::error('Document data is required.', 400);
@@ -152,8 +287,6 @@ final class SecondaryController
 
     public static function listChoiceFilling(array $authContext): mixed
     {
-        AuthMiddleware::requireRole($authContext['user'], ['admin', 'super_admin', 'counselling_admin']);
-        $rows = Database::all('SELECT * FROM choice_filling_requests ORDER BY id DESC LIMIT 50');
-        return Response::json(['success' => true, 'requests' => $rows]);
+        return CounsellingController::listChoiceFillingRequests($authContext);
     }
 }

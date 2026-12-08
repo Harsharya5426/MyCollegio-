@@ -120,4 +120,24 @@ final class AiController
             'disclaimer' => 'Historical cutoffs are indicative and do not guarantee admission.',
         ]);
     }
+
+    public static function feedback(array $authContext, array $body): mixed
+    {
+        $user = AuthMiddleware::requireAuth($authContext['user']);
+        $id = (int)($body['interactionId'] ?? $body['interaction_id'] ?? 0);
+        $rating = Security::sanitizeText((string)($body['rating'] ?? $body['feedback_rating'] ?? ''), 30);
+        $comment = Security::sanitizeText((string)($body['comment'] ?? $body['feedback_comment'] ?? ''), 1000);
+        if ($id <= 0 || $rating === '') {
+            return Response::error('interactionId and rating are required.', 400);
+        }
+        $row = Database::get('SELECT id, user_email FROM ai_interactions WHERE id = ?', [$id]);
+        if (!$row) {
+            return Response::error('AI interaction not found.', 404);
+        }
+        if ($row['user_email'] !== $user['email'] && !in_array($user['role'] ?? '', ['admin', 'super_admin'], true)) {
+            return Response::error('Forbidden.', 403);
+        }
+        Database::run('UPDATE ai_interactions SET feedback_rating = ?, feedback_comment = ? WHERE id = ?', [$rating, $comment, $id]);
+        return Response::json(['success' => true, 'message' => 'Feedback recorded.']);
+    }
 }

@@ -71,7 +71,7 @@ CREATE TABLE notifications (id INTEGER PRIMARY KEY AUTOINCREMENT, user_email TEX
 CREATE TABLE choice_filling_requests (id INTEGER PRIMARY KEY AUTOINCREMENT, student_name TEXT, status TEXT);
 CREATE TABLE counselling_authorities (id INTEGER PRIMARY KEY AUTOINCREMENT, code TEXT UNIQUE, name TEXT, official_website TEXT);
 CREATE TABLE official_announcements (id INTEGER PRIMARY KEY AUTOINCREMENT, authority_code TEXT, title TEXT, official_source_url TEXT);
-CREATE TABLE cutoff_records (id INTEGER PRIMARY KEY AUTOINCREMENT, authority_code TEXT, institute_name TEXT, branch_name TEXT, category TEXT, closing_rank INTEGER, status TEXT DEFAULT 'published');
+CREATE TABLE cutoff_records (id INTEGER PRIMARY KEY AUTOINCREMENT, authority_code TEXT, exam_code TEXT DEFAULT 'JEE_MAIN', college_name TEXT, institute_name TEXT, branch_name TEXT, category TEXT, quota TEXT, state TEXT, college_type TEXT, academic_year INTEGER DEFAULT 2024, round_number INTEGER DEFAULT 1, opening_rank INTEGER, closing_rank INTEGER, status TEXT DEFAULT 'published');
 CREATE TABLE saved_colleges (id INTEGER PRIMARY KEY AUTOINCREMENT, student_email TEXT, college_name TEXT, branch_name TEXT, chance_level TEXT, notes TEXT, created_at DATETIME DEFAULT CURRENT_TIMESTAMP);
 CREATE TABLE chat_conversations (id INTEGER PRIMARY KEY AUTOINCREMENT, session_key TEXT UNIQUE, user_id INTEGER, user_email TEXT, title TEXT, domain TEXT DEFAULT 'general', updated_at DATETIME DEFAULT CURRENT_TIMESTAMP);
 CREATE TABLE chat_messages (id INTEGER PRIMARY KEY AUTOINCREMENT, conversation_id INTEGER, sender TEXT NOT NULL, message TEXT NOT NULL);
@@ -85,7 +85,7 @@ CREATE TABLE audit_logs (id INTEGER PRIMARY KEY AUTOINCREMENT, actor_id INTEGER,
 
 // Seed minimal test rows
 $pdo->exec("INSERT INTO counselling_authorities (code, name, official_website) VALUES ('JoSAA', 'Joint Seat Allocation Authority', 'https://josaa.nic.in')");
-$pdo->exec("INSERT INTO cutoff_records (authority_code, institute_name, branch_name, category, closing_rank) VALUES ('JoSAA', 'IIT Delhi', 'Computer Science', 'OPEN', 120), ('JoSAA', 'NIT Trichy', 'CSE', 'OPEN', 1200)");
+$pdo->exec("INSERT INTO cutoff_records (authority_code, exam_code, college_name, institute_name, branch_name, category, closing_rank) VALUES ('JoSAA', 'JEE_MAIN', 'IIT Delhi', 'IIT Delhi', 'Computer Science', 'OPEN', 120), ('JoSAA', 'JEE_MAIN', 'NIT Trichy', 'NIT Trichy', 'CSE', 'OPEN', 1200)");
 
 $_ENV['NODE_ENV'] = 'test';
 $_ENV['EMAIL_PROVIDER'] = 'mock';

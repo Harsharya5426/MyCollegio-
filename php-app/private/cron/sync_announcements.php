@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /**
- * CLI Cron Job: 12-Hour Official Admission Announcements Check
+ * CLI Cron Job: 12-Hour Official Admission Announcements Synchronization
  * Schedule: every 12 hours (cron expression: 0 [star]/12 * * *)
  */
 if (PHP_SAPI !== 'cli') {
@@ -16,15 +16,9 @@ Router::loadCore();
 Env::load($privateRoot . '/.env');
 
 try {
-    $lock = 'mycollegio_sync_announcements';
-    if (!Database::advisoryLock($lock, 1)) {
-        echo json_encode(['success' => true, 'skipped' => true]) . PHP_EOL;
-        exit(0);
-    }
-    $count = Database::get('SELECT COUNT(*) AS cnt FROM official_announcements');
-    Logger::log('info', '12h announcements sync check completed', ['cached_count' => $count['cnt'] ?? 0]);
-    Database::advisoryUnlock($lock);
-    echo json_encode(['success' => true, 'cached_count' => (int)($count['cnt'] ?? 0)]) . PHP_EOL;
+    $result = AnnouncementsSyncService::syncAll('cpanel_cron_12h');
+    Logger::log('info', '12h announcements sync completed', $result);
+    echo json_encode(['success' => true, 'result' => $result]) . PHP_EOL;
 } catch (Throwable $e) {
     Logger::log('error', '12h announcements sync failed', ['error' => $e->getMessage()]);
     fwrite(STDERR, 'Error: ' . $e->getMessage() . PHP_EOL);
