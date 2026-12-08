@@ -21,6 +21,7 @@
 | **Frontend API Calls Verified** | **114** | Across `89` unique routes in `public/*.html` and `public/js/*.js` |
 | **Frontend API Calls Broken / Unmatched** | **0** | `100%` of frontend calls match active PHP backend endpoints |
 | **Security / Negative / RBAC / CSRF Checks** | **13/13** | Verified `401`, `403`, `404`, `405`, CSRF, Webhook HMAC, and Cron secret |
+| **MariaDB Write-Effect & State Integrity Checks** | **10/10** | Verified persisted DB row creation, updates, deletions, cancellations, and refund coupon restoration |
 
 ---
 

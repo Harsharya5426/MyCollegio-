@@ -674,6 +674,26 @@ $rfndWhSig = hash_hmac('sha256', $rfndWhPayload, $_ENV['PAYMENT_WEBHOOK_SECRET']
 assertTrue(callApi('POST', '/api/payments/webhook', [], [], [], ['X-Razorpay-Signature' => $rfndWhSig], $rfndWhPayload, '127.0.0.22')['status'] === 200, 'refund.processed webhook must succeed');
 assertTrue(Database::get('SELECT status FROM payments WHERE id = ?', [$vpuDbId])['status'] === 'refunded' && (int)Database::get("SELECT used_count FROM coupons WHERE code = 'VALPERUSER'")['used_count'] === 0, 'Confirmed full refund via webhook must mark refunded and restore coupon');
 
+// Manual Razorpay Dashboard refund verification (verify_refund_id)
+Database::run("INSERT INTO coupons (code, discount_type, discount_value, usage_limit, used_count, per_user_limit, is_active) VALUES ('MANRFND', 'percent', 10, 5, 0, 5, 1)");
+$mrOrd = callApi('POST', '/api/payments/create-order', ['item_type' => 'counselling_service', 'item_ref_id' => '1', 'coupon_code' => 'MANRFND'], [], ['mc_session' => $cTok, 'mc_csrf' => $cCsrf], ['X-CSRF-Token' => $cCsrf], '', '127.0.0.22');
+$mrOid = $mrOrd['body']['order']['order_id'];
+$mrPayId = 'pay_man_1';
+$mrSig = hash_hmac('sha256', "{$mrOid}|{$mrPayId}", $_ENV['PAYMENT_KEY_SECRET']);
+HttpClient::$mockHandler = static fn(string $m, string $u): array => ['ok' => true, 'status' => 200, 'body' => json_encode(['id' => $mrPayId, 'order_id' => $mrOid, 'status' => 'captured', 'amount' => 45000, 'currency' => 'INR']), 'error' => null];
+assertTrue(callApi('POST', '/api/payments/verify', ['razorpay_order_id' => $mrOid, 'razorpay_payment_id' => $mrPayId, 'razorpay_signature' => $mrSig], [], ['mc_session' => $cTok, 'mc_csrf' => $cCsrf], ['X-CSRF-Token' => $cCsrf], '', '127.0.0.22')['status'] === 200, 'Manual refund order capture must succeed');
+$mrDbId = (int)Database::get('SELECT id FROM payments WHERE order_id = ?', [$mrOid])['id'];
+
+// Fabricated verify_refund_id rejected by Razorpay -> 502, coupon remains used_count=1
+HttpClient::$mockHandler = static fn(): array => ['ok' => false, 'status' => 404, 'body' => json_encode(['error' => ['description' => 'Refund not found']]), 'error' => null];
+$mrBad = callApi('POST', "/api/payments/{$mrDbId}/refund", ['verify_refund_id' => 'rfnd_fake_999'], [], ['mc_session' => $aTok, 'mc_csrf' => $aCsrf], ['X-CSRF-Token' => $aCsrf], '', '127.0.0.22');
+assertTrue($mrBad['status'] === 502 && (int)Database::get("SELECT used_count FROM coupons WHERE code = 'MANRFND'")['used_count'] === 1, 'Unverified manual refund ref must fail with 502 and preserve coupon used_count');
+
+// Verified manual verify_refund_id -> 200, refund_id stored, coupon restored to 0
+HttpClient::$mockHandler = static fn(string $m, string $u): array => ['ok' => true, 'status' => 200, 'body' => json_encode(['id' => 'rfnd_manual_real_1', 'payment_id' => $mrPayId, 'amount' => 45000, 'status' => 'processed']), 'error' => null];
+$mrGood = callApi('POST', "/api/payments/{$mrDbId}/refund", ['verify_refund_id' => 'rfnd_manual_real_1', 'reason' => 'Manual dashboard refund verified'], [], ['mc_session' => $aTok, 'mc_csrf' => $aCsrf], ['X-CSRF-Token' => $aCsrf], '', '127.0.0.22');
+assertTrue($mrGood['status'] === 200 && $mrGood['body']['payment']['refund_id'] === 'rfnd_manual_real_1' && (int)Database::get("SELECT used_count FROM coupons WHERE code = 'MANRFND'")['used_count'] === 0, 'Verified manual dashboard refund must complete refund and restore coupon');
+
 // 22d. Service Purchase Verification Security (all edge cases)
 $spOrd1 = 'svc_sec_1';
 $spOrd2 = 'svc_sec_2';

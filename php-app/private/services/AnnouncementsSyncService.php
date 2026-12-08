@@ -47,9 +47,10 @@ final class AnnouncementsSyncService
                                 [$item['url'], $existing['id']]
                             );
                         } else {
+                            $checksum = hash('sha256', $code . '|' . $item['title'] . '|' . $item['url']);
                             Database::run(
-                                "INSERT INTO official_announcements (authority_code, exam_code, title, summary, official_source_url, category, published_date, is_active, last_verified_at) VALUES (?, ?, ?, ?, ?, 'Counselling Update', CURDATE(), 1, CURRENT_TIMESTAMP)",
-                                [$code, $code, $item['title'], $item['summary'], $item['url']]
+                                "INSERT INTO official_announcements (source_key, source_name, authority_code, exam_or_counselling, title, description, announcement_category, published_date, official_source_url, checksum, last_verified_at) VALUES (?, ?, ?, ?, ?, ?, 'Counselling Update', CURDATE(), ?, ?, CURRENT_TIMESTAMP)",
+                                [strtolower($code), $code . ' Official Portal', $code, $code, $item['title'], $item['summary'], $item['url'], $checksum]
                             );
                         }
                         $upserted++;

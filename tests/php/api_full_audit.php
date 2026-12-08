@@ -422,7 +422,7 @@ $record('POST', '/api/seniors/:param/availability', hit('POST', "/api/seniors/{$
 $record('GET', '/api/seniors/:param/availability', hit('GET', "/api/seniors/{$seniorId}/availability"), [200]);
 $rBk = hit('POST', '/api/bookings', ['senior_id' => $seniorId, 'student_name' => 'Audit Stu', 'student_email' => $stu['user']['email'], 'session_date' => '2027-01-15', 'session_time' => '16:00'], [], $sC, $sH);
 $record('POST', '/api/bookings', $rBk, [201]);
-$bkId = (int)($rBk['body']['booking']['id'] ?? $rBk['body']['id'] ?? (Database::get('SELECT id FROM bookings ORDER BY id DESC LIMIT 1')['id'] ?? 1));
+$bkId = (int)($rBk['body']['booking']['id'] ?? $rBk['body']['id'] ?? (Database::get('SELECT id FROM senior_bookings ORDER BY id DESC LIMIT 1')['id'] ?? 1));
 $record('GET', '/api/bookings/student', hit('GET', '/api/bookings/student', [], [], $sC), [200]);
 $record('GET', '/api/bookings/senior/:param', hit('GET', "/api/bookings/senior/{$seniorId}", [], [], $nC), [200]);
 $record('POST', '/api/bookings/:param/status', hit('POST', "/api/bookings/{$bkId}/status", ['status' => 'completed'], [], $nC, $nH), [200]);
@@ -502,6 +502,27 @@ foreach ($secChecks as [$label, $res, $allowed]) {
     $secPassed++;
 }
 
+// --- MARIADB WRITE-EFFECT & STATE INTEGRITY VERIFICATION ---
+$dbChecks = [
+    ['Profile & dream-college persisted', (Database::get('SELECT name, target_college FROM users WHERE id = ?', [$stu['user']['id']])['target_college'] ?? '') === 'IIT Delhi'],
+    ['Deleted account status=deleted', (Database::get('SELECT status FROM users WHERE id = ?', [$delUser['user']['id']])['status'] ?? '') === 'deleted'],
+    ['Saved college deleted cleanly', Database::get('SELECT id FROM saved_colleges WHERE id = ?', [$savedColId]) === null],
+    ['AI conversation deleted cleanly', Database::get('SELECT id FROM chat_conversations WHERE id = ?', [$convId]) === null],
+    ['Refunded payment status=refunded', (Database::get('SELECT status FROM payments WHERE id = ?', [$payDbId1])['status'] ?? '') === 'refunded'],
+    ['Coupon used_count restored to 0 after full refund', (int)(Database::get('SELECT used_count FROM coupons WHERE code = ?', [$auditCpn])['used_count'] ?? -1) === 0],
+    ['Cancelled order status=cancelled', (Database::get('SELECT status FROM payments WHERE order_id = ?', [$rOrdCan['body']['order']['order_id'] ?? ''])['status'] ?? '') === 'cancelled'],
+    ['Admin cutoff deleted cleanly', Database::get('SELECT id FROM cutoff_records WHERE id = ?', [$cutId]) === null],
+    ['External source deleted cleanly', Database::get('SELECT id FROM external_sources WHERE id = ?', [$srcId]) === null],
+    ['Booking status updated to completed', (Database::get('SELECT status FROM senior_bookings WHERE id = ?', [$bkId])['status'] ?? '') === 'completed'],
+];
+$dbPassed = 0;
+foreach ($dbChecks as [$label, $ok]) {
+    if (!$ok) {
+        throw new RuntimeException("DB state verification failed: {$label}");
+    }
+    $dbPassed++;
+}
+
 // Summary & compare against api_inventory.json
 $invPath = 'C:/Users/Harsh Arya/.gemini/antigravity/brain/352c9f49-fa20-42bf-8266-653d230d48a6/scratch/api_inventory.json';
 $inv = json_decode((string)file_get_contents($invPath), true);
@@ -534,7 +555,7 @@ file_put_contents($outJson, json_encode([
     'results' => array_values($results),
 ], JSON_PRETTY_PRINT));
 
-echo "Executed: " . count($results) . " | Passed: {$passed} | Failed: {$failed} | Missing: " . count($missingExec) . " | SecurityChecks: {$secPassed}/" . count($secChecks) . "\n";
+echo "Executed: " . count($results) . " | Passed: {$passed} | Failed: {$failed} | Missing: " . count($missingExec) . " | SecurityChecks: {$secPassed}/" . count($secChecks) . " | DbChecks: {$dbPassed}/" . count($dbChecks) . "\n";
 if ($missingExec) {
     echo "Missing: " . implode(', ', $missingExec) . "\n";
 }

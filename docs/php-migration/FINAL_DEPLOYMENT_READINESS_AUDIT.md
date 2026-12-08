@@ -35,7 +35,9 @@
 
 | Domain | Item | Status | Evidence / Blocker |
 | :--- | :--- | :---: | :--- |
-| **App** | Complete 226-Endpoint API Parity & Functional Execution | **PASS** | `226/226` active routes + `13/13` security checks passed on `10.4.32-MariaDB` (`API_FUNCTIONAL_TEST_REPORT.md`) |
+| **App** | Complete 226-Endpoint API Parity & Functional Execution | **PASS** | `226/226` active routes + `13/13` security checks + `10/10` MariaDB write-effect DB checks passed on `10.4.32-MariaDB` (`API_FUNCTIONAL_TEST_REPORT.md`) |
+| **App** | Live Chrome Browser UI Testing | **BLOCKED / UNVERIFIED** | `chrome_devtools` MCP timed out waiting for Chrome remote-debugging approval (`localhost:8000` PHP 8.2 server started cleanly) |
+| **DB** | MariaDB `11.4.14` Live Compatibility | **UNVERIFIED** | Tested locally on `10.4.32-MariaDB` (`10/10` integration + `6/6` concurrency); `11.4.14-MariaDB` unavailable locally |
 | **App** | Authentication (Email+Password, OTP, 2FA, RBAC, Google removed) | **PASS** | SQLite Suites `2-4, 9-10, 12-19`, MariaDB Suite `4-5` |
 | **App** | Payments, Coupons, Refunds & Service Verification | **PASS** | SQLite Suites `7, 11, 20-22`, MariaDB Suite `7`, Concurrency `6/6` |
 | **App** | Database Schema (`86` InnoDB tables, `28` FKs, `61` indexes) | **PASS** | Verified on `10.4.32-MariaDB` (`mariadb_integration_test.php`) |
@@ -70,3 +72,38 @@
   4. Verify Brevo sender/domain SPF+DKIM records if using the new domain's sender address.
   5. Switch Razorpay from `rzp_test_*` to live `rzp_live_*` keys and register `https://<permanent-domain>/api/payments/webhook` in Razorpay Dashboard.
   6. Run smoke tests (`/api/health`, `/admin.html` `302` guard, registration/OTP/login, predictor, and ₹1 test checkout/refund) and keep `ROLLBACK_AND_RECOVERY_PLAN.md` ready.
+
+---
+
+## 5. Cron Schedule Mapping & CLI Verification
+
+| Script | Purpose | Intended Schedule | CLI Test Result |
+| :--- | :--- | :---: | :--- |
+| `php-app/private/cron/sync_opportunities.php` | Syncs competitions, hackathons, and opportunities (`OpportunitySyncService::syncAll`) + strict `> 48h` UTC expiry cleanup | `0 */6 * * *` (Every 6 hours) | **PASS** (`{"success":true,"result":{"triggeredBy":"cpanel_cron_6h","brabble":0,"apish":0,"errors":[],"expiredDeleted":0}}`) |
+| `php-app/private/cron/sync_announcements.php` | Syncs official counselling notices (`AnnouncementsSyncService::syncAll`) with safe fallback on source failure | `0 */12 * * *` (Every 12 hours) | **PASS** (`{"success":true,"result":{"triggeredBy":"cpanel_cron_12h","sourcesChecked":6,"upserted":17,"cachedCount":17,"errors":["UPTAC: HTTP 0","JAC_DELHI: HTTP 0"]}}`) — fixed `official_announcements` column mismatch in `AnnouncementsSyncService.php` |
+
+> **WordPress Cron Protection:** Both existing WordPress cron jobs (`justbin.info` at `6 * * * *` and `public_html` at `42 * * * *`) remain completely untouched.
+
+---
+
+## 6. External Integrations Status (Mocked vs Live)
+
+| Integration | Local Verification | Live Hosting Status |
+| :--- | :--- | :--- |
+| **Brevo Email OTP** | **PASS (Mocked)** — `EMAIL_PROVIDER=mock` verified in Suites `2`, `3`, `12`, `13`, `14`, `17` | **UNVERIFIED** (requires live `BREVO_API_KEY` + verified sender) |
+| **Razorpay Checkout, Webhooks & Refunds** | **PASS (Mocked / Test Fixtures)** — HMAC signatures, `HttpClient::$mockHandler` (`captured`, `authorized`, `4xx`, `504`, `pending`, `partial`, `verify_refund_id`, `refund.processed` webhook) verified in Suites `7`, `11`, `20`, `21`, `22` | **UNVERIFIED** (use `rzp_test_*` first on temporary URL) |
+| **Google Gemini AI** | **PASS (Local DB Fallback)** — DB-grounded synthesizer verified in Suite `5` & `api_full_audit.php` | **UNVERIFIED** (requires live `GEMINI_API_KEY`) |
+| **Zoom Server-to-Server OAuth** | **PASS (Config/Fallback)** — `GET /api/zoom/config` + booking lock verified in MariaDB Suite `8` | **UNVERIFIED** (requires live `ZOOM_*` credentials) |
+| **Document Storage** | **PASS (Local Storage)** — `upload`, `download`, `delete` + `realpath()` containment verified in Suite `8` & `api_full_audit.php` | **UNVERIFIED** on MilesWeb `chmod 750` filesystem |
+
+---
+
+## 7. MilesWeb Hosting Readiness Checklist (All Hosting Items `UNVERIFIED`)
+
+- [ ] Confirm PHP `8.2` selected and extensions enabled: `pdo_mysql`, `curl`, `openssl`, `mbstring`, `json`, `fileinfo`.
+- [ ] Confirm `11.4.14-MariaDB` version and dedicated database creation + import (`database/schema.sql`, `001_baseline_seed.sql`) after owner approval.
+- [ ] Confirm Apache `mod_rewrite` + `php-app/public/.htaccess` (`/api/*` -> `api_router.php`, dashboards -> `page_guard.php`, `<FilesMatch>` active).
+- [ ] Confirm `private/` uploaded outside public document root with `logs/` & `storage/documents/` `chmod 750` and `private/.env` `chmod 600`.
+- [ ] Confirm exact PHP 8.2 CLI binary path and configure `sync_opportunities.php` (`0 */6 * * *`) and `sync_announcements.php` (`0 */12 * * *`).
+- [ ] Confirm temporary/preview or staging subdomain URL, AutoSSL HTTPS, and outbound HTTPS firewall access (`api.brevo.com`, `api.razorpay.com`, `zoom.us`, `api.zoom.us`, `generativelanguage.googleapis.com`).
+
