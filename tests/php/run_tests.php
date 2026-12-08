@@ -114,13 +114,25 @@ $rNoTerms = callApi('POST', '/api/auth/register/student', ['name' => 'Aarav', 'e
 assertTrue($rNoTerms['status'] === 400, 'Expected 400 when terms not accepted');
 
 $rReg = callApi('POST', '/api/auth/register/student', ['name' => 'Aarav', 'email' => 'aarav@test.com', 'mobile_number' => '9876543210', 'password' => 'Pass@1234', 'accepted_terms' => true]);
-assertTrue($rReg['status'] === 201 && $rReg['body']['email_delivery']['status'] === 'mocked', 'Pending registration failed');
+assertTrue(
+    $rReg['status'] === 201
+    && $rReg['body']['email_delivery']['status'] === 'mocked'
+    && !empty($rReg['body']['otpChallenge']['maskedEmail'])
+    && ($rReg['body']['otpChallenge']['resendCooldownSeconds'] ?? 0) === 60
+    && !empty($rReg['body']['otpChallenge']['resendAvailableAt']),
+    'Pending registration or otpChallenge contract failed'
+);
+$rResendEarly = callApi('POST', '/api/auth/resend-registration-otp', ['email' => 'aarav@test.com']);
+assertTrue($rResendEarly['status'] === 429 && ($rResendEarly['body']['retryAfterSeconds'] ?? 0) > 0, 'Early resend must return 429 with retryAfterSeconds');
 assertTrue(Database::get('SELECT id FROM users WHERE email = ?', ['aarav@test.com']) === null, 'User must NOT exist before OTP verification');
 $pass('2. Student registration enforces T&C, isolates pending_registrations, and sends mock Email OTP');
 
-// 3. OTP verification creates user + Enrollment ID, login & legacy scrypt detection
+// 3. OTP verification creates user + Enrollment ID, rejects expired OTP, login & legacy scrypt detection
 $knownOtp = '654321';
-Database::run('UPDATE pending_registrations SET otp_hash = ? WHERE email = ?', [AuthMiddleware::hashToken($knownOtp), 'aarav@test.com']);
+Database::run('UPDATE pending_registrations SET otp_hash = ?, otp_expires_at = ? WHERE email = ?', [AuthMiddleware::hashToken($knownOtp), gmdate('Y-m-d H:i:s', time() - 60), 'aarav@test.com']);
+$rExpiredOtp = callApi('POST', '/api/auth/verify-registration-otp', ['email' => 'aarav@test.com', 'otp' => $knownOtp]);
+assertTrue($rExpiredOtp['status'] === 400, 'Expired OTP must be rejected');
+Database::run('UPDATE pending_registrations SET otp_expires_at = ? WHERE email = ?', [gmdate('Y-m-d H:i:s', time() + 600), 'aarav@test.com']);
 $rVerify = callApi('POST', '/api/auth/verify-registration-otp', ['email' => 'aarav@test.com', 'otp' => $knownOtp]);
 assertTrue($rVerify['status'] === 200 && str_starts_with($rVerify['body']['user']['student_id'], 'MC-STU-'), 'OTP verify / student_id failed');
 

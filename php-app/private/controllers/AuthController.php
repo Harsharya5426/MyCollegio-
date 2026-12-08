@@ -154,14 +154,30 @@ final class AuthController
         );
         Logger::audit(null, $email, $role, 'auth.registration_pending', 'pending_registration', (string)$ins['lastID'], 'success', ['deliveryStatus' => $delivery['status']], $server['REMOTE_ADDR'] ?? null);
 
+        $masked = self::maskEmail($email);
+        $resendAvailableAt = gmdate('c', time() + 60);
+        $otpExpIso = gmdate('c', time() + 600);
+        $otpChallenge = [
+            'challengeId' => $ins['lastID'],
+            'email' => $email,
+            'maskedEmail' => $masked,
+            'expiresAt' => $otpExpIso,
+            'resendCooldownSeconds' => 60,
+            'resendAvailableAt' => $resendAvailableAt,
+            'delivery' => ['email' => $delivery],
+        ];
+
         return Response::json([
             'success' => true,
             'message' => 'Verification OTP sent to your email address.',
             'email' => $email,
-            'maskedEmail' => self::maskEmail($email),
+            'maskedEmail' => $masked,
             'pendingRegistrationId' => $ins['lastID'],
             'registration_token' => $regToken,
             'email_delivery' => $delivery,
+            'resendCooldownSeconds' => 60,
+            'resendAvailableAt' => $resendAvailableAt,
+            'otpChallenge' => $otpChallenge,
         ], 201);
     }
 
@@ -199,7 +215,10 @@ final class AuthController
                 $elapsed = time() - $lastTs;
                 if ($elapsed < 60) {
                     $wait = 60 - $elapsed;
-                    return Response::error("Please wait {$wait} seconds before requesting a new OTP.", 429);
+                    return Response::error("Please wait {$wait} seconds before requesting a new OTP.", 429, [
+                        'retryAfterSeconds' => $wait,
+                        'resendAvailableAt' => gmdate('c', time() + $wait),
+                    ]);
                 }
             }
         }
@@ -221,12 +240,29 @@ final class AuthController
         );
         Logger::audit(null, $email, (string)$pending['role'], 'auth.registration_otp_resent', 'pending_registration', (string)$pending['id'], 'success', [], $server['REMOTE_ADDR'] ?? null);
 
+        $masked = self::maskEmail($email);
+        $resendAvailableAt = gmdate('c', time() + 60);
+        $otpExpIso = gmdate('c', time() + 600);
+        $otpChallenge = [
+            'challengeId' => $pending['id'],
+            'email' => $email,
+            'maskedEmail' => $masked,
+            'expiresAt' => $otpExpIso,
+            'resendCooldownSeconds' => 60,
+            'resendAvailableAt' => $resendAvailableAt,
+            'delivery' => ['email' => $delivery],
+        ];
+
         return Response::json([
             'success' => true,
             'challengeId' => $pending['id'],
-            'expiresAt' => $otpExpiresAt,
-            'maskedEmail' => self::maskEmail($email),
+            'email' => $email,
+            'expiresAt' => $otpExpIso,
+            'maskedEmail' => $masked,
+            'resendCooldownSeconds' => 60,
+            'resendAvailableAt' => $resendAvailableAt,
             'delivery' => ['email' => $delivery],
+            'otpChallenge' => $otpChallenge,
         ]);
     }
 
