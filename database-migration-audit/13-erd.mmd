@@ -1,0 +1,281 @@
+erDiagram
+    users {
+        BIGINT_UNSIGNED id PK
+        TEXT name
+        VARCHAR255 email
+        VARCHAR255 phone
+        VARCHAR255 google_id
+        VARCHAR500 role
+    }
+    user_sessions {
+        BIGINT_UNSIGNED id PK
+        VARCHAR120 token_jti
+        BIGINT_UNSIGNED user_id FK
+        TINYINT1 revoked
+        DATETIME expires_at
+        DATETIME last_activity_at
+    }
+    student_profiles {
+        BIGINT_UNSIGNED id PK
+        BIGINT_UNSIGNED user_id FK
+        TEXT full_name
+        VARCHAR255 student_id
+        VARCHAR255 email
+        TEXT mobile_number
+    }
+    mentor_profiles {
+        BIGINT_UNSIGNED id PK
+        BIGINT_UNSIGNED user_id FK
+        TEXT full_name
+        VARCHAR255 email
+        TEXT mobile_number
+        VARCHAR255 employee_mentor_id
+    }
+    admin_profiles {
+        BIGINT_UNSIGNED id PK
+        BIGINT_UNSIGNED user_id FK
+        VARCHAR255 username
+        TEXT full_name
+        VARCHAR255 email
+        VARCHAR500 department
+    }
+    email_verification_tokens {
+        BIGINT_UNSIGNED id PK
+        BIGINT_UNSIGNED user_id FK
+        TEXT email
+        VARCHAR255 token_hash
+        TEXT otp_hash
+        DATETIME expires_at
+    }
+    registration_otp_challenges {
+        BIGINT_UNSIGNED id PK
+        BIGINT_UNSIGNED user_id FK
+        VARCHAR120 email
+        VARCHAR120 phone
+        VARCHAR120 purpose
+        TEXT otp_hash
+    }
+    password_reset_tokens {
+        BIGINT_UNSIGNED id PK
+        BIGINT_UNSIGNED user_id FK
+        TEXT email
+        VARCHAR255 token_hash
+        DATETIME expires_at
+        DATETIME used_at
+    }
+    two_factor_challenges {
+        BIGINT_UNSIGNED id PK
+        VARCHAR120 challenge_id
+        BIGINT_UNSIGNED user_id FK
+        TEXT otp_hash
+        VARCHAR500 method
+        INT attempts
+    }
+    seniors {
+        BIGINT_UNSIGNED id PK
+        INT user_id
+        TEXT name
+        VARCHAR255 email
+        TEXT phone
+        TEXT college_name
+    }
+    senior_availability {
+        BIGINT_UNSIGNED id PK
+        BIGINT_UNSIGNED senior_id FK
+        DATE available_date
+        TEXT start_time
+        TEXT end_time
+        INT slot_duration
+    }
+    senior_bookings {
+        BIGINT_UNSIGNED id PK
+        VARCHAR255 booking_code
+        BIGINT_UNSIGNED senior_id FK
+        TEXT student_name
+        TEXT student_email
+        TEXT student_phone
+    }
+    zoom_meetings {
+        BIGINT_UNSIGNED id PK
+        BIGINT_UNSIGNED booking_id FK
+        TEXT meeting_id
+        TEXT topic
+        TEXT start_time
+        INT duration
+    }
+    session_feedback {
+        BIGINT_UNSIGNED id PK
+        INT booking_id
+        BIGINT_UNSIGNED senior_id FK
+        TEXT student_name
+        TEXT student_email
+        INT rating
+    }
+    mentor_reviews {
+        BIGINT_UNSIGNED id PK
+        BIGINT_UNSIGNED session_id FK
+        BIGINT_UNSIGNED senior_id FK
+        TEXT student_name
+        TEXT student_email
+        INT overall_rating
+    }
+    counselling_services {
+        BIGINT_UNSIGNED id PK
+        VARCHAR255 service_code
+        TEXT title
+        TEXT tagline
+        TEXT description
+        TEXT what_is_included
+    }
+    service_purchases {
+        BIGINT_UNSIGNED id PK
+        VARCHAR255 order_id
+        BIGINT_UNSIGNED service_id FK
+        TEXT student_name
+        VARCHAR255 student_email
+        TEXT student_phone
+    }
+    choice_filling_cases {
+        BIGINT_UNSIGNED id PK
+        BIGINT_UNSIGNED purchase_id FK
+        TEXT student_name
+        TEXT student_email
+        TEXT student_phone
+        VARCHAR500 exam
+    }
+    choice_filling_recommendations {
+        BIGINT_UNSIGNED id PK
+        BIGINT_UNSIGNED case_id FK
+        INT version
+        TEXT counsellor_summary
+        INT total_choices
+        INT ambitious_count
+    }
+    choice_filling_colleges {
+        BIGINT_UNSIGNED id PK
+        BIGINT_UNSIGNED recommendation_id FK
+        INT priority_order
+        TEXT college_name
+        TEXT branch_name
+        TEXT category_tier
+    }
+    counselling_messages {
+        BIGINT_UNSIGNED id PK
+        BIGINT_UNSIGNED request_id FK
+        TEXT sender_role
+        TEXT sender_name
+        TEXT message
+        DATETIME created_at
+    }
+    saved_hackathons {
+        BIGINT_UNSIGNED id PK
+        TEXT student_email
+        BIGINT_UNSIGNED hackathon_id FK
+        DATETIME created_at
+    }
+    saved_opportunities {
+        BIGINT_UNSIGNED id PK
+        VARCHAR255 student_email
+        VARCHAR255 opportunity_id FK
+        DATETIME created_at
+    }
+    payments {
+        BIGINT_UNSIGNED id PK
+        VARCHAR255 order_id
+        VARCHAR255 idempotency_key
+        VARCHAR500 gateway
+        TEXT gateway_payment_id
+        TEXT student_email
+    }
+    coupons {
+        BIGINT_UNSIGNED id PK
+        VARCHAR255 code
+        TEXT description
+        VARCHAR500 discount_type
+        INT discount_value
+        INT min_order_amount
+    }
+    chat_conversations {
+        BIGINT_UNSIGNED id PK
+        BIGINT_UNSIGNED user_id FK
+        TEXT user_email
+        VARCHAR120 session_key
+        VARCHAR500 title
+        VARCHAR500 domain
+    }
+    chat_messages {
+        BIGINT_UNSIGNED id PK
+        BIGINT_UNSIGNED conversation_id FK
+        TEXT sender
+        TEXT message
+        TEXT sources_json
+        TEXT model_used
+    }
+    exam_notifications {
+        BIGINT_UNSIGNED id PK
+        VARCHAR120 exam_code FK
+        TEXT title
+        TEXT description
+        DATE notice_date
+        VARCHAR500 category
+    }
+    exam_schedules {
+        BIGINT_UNSIGNED id PK
+        VARCHAR120 exam_code FK
+        INT academic_year
+        VARCHAR500 session_name
+        TEXT event_name
+        DATETIME start_date
+    }
+    exam_results_information {
+        BIGINT_UNSIGNED id PK
+        VARCHAR120 exam_code FK
+        INT academic_year
+        TEXT session_name
+        DATE announcement_date
+        INT total_candidates
+    }
+    college_fees {
+        BIGINT_UNSIGNED id PK
+        BIGINT_UNSIGNED college_id FK
+        VARCHAR255 college_name
+        INT annual_tuition_fees
+        INT hostel_fees
+        INT total_course_fees
+    }
+    college_rankings {
+        BIGINT_UNSIGNED id PK
+        BIGINT_UNSIGNED college_id FK
+        VARCHAR255 college_name
+        VARCHAR255 ranking_body
+        INT academic_year
+        INT nirf_rank
+    }
+    users ||--o{ user_sessions : "user_id"
+    users ||--o{ student_profiles : "user_id"
+    users ||--o{ mentor_profiles : "user_id"
+    users ||--o{ admin_profiles : "user_id"
+    users ||--o{ email_verification_tokens : "user_id"
+    users ||--o{ registration_otp_challenges : "user_id"
+    users ||--o{ password_reset_tokens : "user_id"
+    users ||--o{ two_factor_challenges : "user_id"
+    seniors ||--o{ senior_availability : "senior_id"
+    seniors ||--o{ senior_bookings : "senior_id"
+    senior_bookings ||--o{ zoom_meetings : "booking_id"
+    seniors ||--o{ session_feedback : "senior_id"
+    seniors ||--o{ mentor_reviews : "senior_id"
+    senior_bookings ||--o{ mentor_reviews : "session_id"
+    counselling_services ||--o{ service_purchases : "service_id"
+    service_purchases ||--o{ choice_filling_cases : "purchase_id"
+    choice_filling_cases ||--o{ choice_filling_recommendations : "case_id"
+    choice_filling_recommendations ||--o{ choice_filling_colleges : "recommendation_id"
+    choice_filling_requests ||--o{ counselling_messages : "request_id"
+    hackathons ||--o{ saved_hackathons : "hackathon_id"
+    opportunities ||--o{ saved_opportunities : "opportunity_id"
+    users ||--o{ chat_conversations : "user_id"
+    chat_conversations ||--o{ chat_messages : "conversation_id"
+    entrance_exams ||--o{ exam_notifications : "exam_code"
+    entrance_exams ||--o{ exam_schedules : "exam_code"
+    entrance_exams ||--o{ exam_results_information : "exam_code"
+    colleges ||--o{ college_fees : "college_id"
+    colleges ||--o{ college_rankings : "college_id"

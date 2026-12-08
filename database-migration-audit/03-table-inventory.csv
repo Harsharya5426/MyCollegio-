@@ -1,0 +1,1001 @@
+schema_name,table_name,ordinal_position,column_name,pg_data_type,pg_nullable,pg_default,is_pk,is_unique,is_identity,mdb_data_type,mdb_nullable
+public,predictions,1,id,BIGSERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,predictions,2,exam,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,predictions,3,rank,INTEGER,YES,,NO,NO,NO,INT,YES
+public,predictions,4,category,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,predictions,5,state,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,predictions,6,branch,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,predictions,7,timestamp,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,live_sessions,1,id,BIGSERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,live_sessions,2,college,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,live_sessions,3,senior_name,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,live_sessions,4,senior_branch,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,live_sessions,5,senior_avatar,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,live_sessions,6,topic,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,live_sessions,7,session_date,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,live_sessions,8,session_time,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,live_sessions,9,total_slots,INTEGER,YES,25,NO,NO,NO,INT,YES
+public,live_sessions,10,booked_slots,INTEGER,YES,0,NO,NO,NO,INT,YES
+public,live_sessions,11,price,TEXT,YES,'₹99',NO,NO,NO,VARCHAR(500),YES
+public,live_sessions,12,platform,TEXT,YES,'Google Meet',NO,NO,NO,VARCHAR(500),YES
+public,live_sessions,13,highlights,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,slot_bookings,1,id,BIGSERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,slot_bookings,2,session_id,INTEGER,YES,,NO,NO,NO,INT,YES
+public,slot_bookings,3,student_name,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,slot_bookings,4,student_phone,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,slot_bookings,5,student_email,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,slot_bookings,6,student_rank,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,slot_bookings,7,student_doubt,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,slot_bookings,8,created_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,users,1,id,BIGSERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,users,2,name,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,users,3,email,TEXT,YES,,NO,YES,NO,VARCHAR(255),YES
+public,users,4,phone,TEXT,YES,,NO,YES,NO,VARCHAR(255),YES
+public,users,5,google_id,TEXT,YES,,NO,YES,NO,VARCHAR(255),YES
+public,users,6,role,TEXT,NO,'student',NO,NO,NO,VARCHAR(500),NO
+public,users,11,home_state,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,users,12,exam,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,users,13,rank,INTEGER,YES,,NO,NO,NO,INT,YES
+public,users,14,category,TEXT,YES,'OPEN',NO,NO,NO,VARCHAR(500),YES
+public,users,15,target_college,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,users,16,consent_accepted,BOOLEAN,YES,TRUE,NO,NO,NO,TINYINT(1),YES
+public,users,17,profile_completion,INTEGER,YES,25,NO,NO,NO,INT,YES
+public,users,18,referral_code,TEXT,YES,,NO,YES,NO,VARCHAR(255),YES
+public,users,19,referred_by,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,users,20,reward_points,INTEGER,YES,0,NO,NO,NO,INT,YES
+public,users,21,status,TEXT,YES,'active',NO,NO,NO,VARCHAR(500),YES
+public,users,25,updated_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,otp_verifications,1,id,BIGSERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,otp_verifications,2,phone,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,otp_verifications,3,otp_hash,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,otp_verifications,4,expires_at,TIMESTAMP WITH TIME ZONE,NO,,NO,NO,NO,DATETIME,NO
+public,otp_verifications,5,attempts,INTEGER,YES,0,NO,NO,NO,INT,YES
+public,otp_verifications,6,verified,BOOLEAN,YES,FALSE,NO,NO,NO,TINYINT(1),YES
+public,otp_verifications,7,created_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,user_sessions,1,id,BIGSERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,user_sessions,2,token_jti,TEXT,NO,,NO,YES,NO,VARCHAR(120),NO
+public,user_sessions,3,user_id,INTEGER,NO,,NO,NO,NO,BIGINT UNSIGNED,NO
+public,user_sessions,4,revoked,BOOLEAN,YES,FALSE,NO,NO,NO,TINYINT(1),YES
+public,user_sessions,5,expires_at,TIMESTAMP WITH TIME ZONE,NO,,NO,NO,NO,DATETIME,NO
+public,user_sessions,6,last_activity_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,user_sessions,7,remember_me,BOOLEAN,YES,FALSE,NO,NO,NO,TINYINT(1),YES
+public,user_sessions,8,csrf_token_hash,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,user_sessions,9,ip_address,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,user_sessions,10,user_agent,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,user_sessions,11,created_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,student_profiles,1,id,BIGSERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,student_profiles,2,user_id,INTEGER,NO,,NO,YES,NO,BIGINT UNSIGNED,NO
+public,student_profiles,3,full_name,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,student_profiles,4,student_id,TEXT,NO,,NO,YES,NO,VARCHAR(255),NO
+public,student_profiles,5,email,TEXT,NO,,NO,YES,NO,VARCHAR(255),NO
+public,student_profiles,6,mobile_number,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,student_profiles,7,dream_college,TEXT,YES,'',NO,NO,NO,VARCHAR(500),YES
+public,student_profiles,8,college_university,TEXT,YES,'',NO,NO,NO,VARCHAR(500),YES
+public,student_profiles,9,department,TEXT,YES,'',NO,NO,NO,VARCHAR(500),YES
+public,student_profiles,10,course_degree,TEXT,YES,'',NO,NO,NO,VARCHAR(500),YES
+public,student_profiles,11,year_of_study,TEXT,YES,'',NO,NO,NO,VARCHAR(500),YES
+public,student_profiles,12,mobile_verified,BOOLEAN,YES,FALSE,NO,NO,NO,TINYINT(1),YES
+public,student_profiles,13,created_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,student_profiles,14,updated_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,mentor_profiles,1,id,BIGSERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,mentor_profiles,2,user_id,INTEGER,NO,,NO,YES,NO,BIGINT UNSIGNED,NO
+public,mentor_profiles,3,full_name,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,mentor_profiles,4,email,TEXT,NO,,NO,YES,NO,VARCHAR(255),NO
+public,mentor_profiles,5,mobile_number,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,mentor_profiles,6,employee_mentor_id,TEXT,NO,,NO,YES,NO,VARCHAR(255),NO
+public,mentor_profiles,7,organization_name,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,mentor_profiles,8,department,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,mentor_profiles,9,area_of_expertise,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,mentor_profiles,10,years_of_experience,INTEGER,NO,0,NO,NO,NO,INT,NO
+public,mentor_profiles,11,qualification,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,mentor_profiles,12,approval_status,TEXT,NO,'pending',NO,NO,NO,VARCHAR(255),NO
+public,mentor_profiles,16,reviewed_at,TIMESTAMP WITH TIME ZONE,YES,,NO,NO,NO,DATETIME,YES
+public,mentor_profiles,17,rejection_reason,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,mentor_profiles,18,mobile_verified,BOOLEAN,YES,FALSE,NO,NO,NO,TINYINT(1),YES
+public,mentor_profiles,19,created_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,mentor_profiles,20,updated_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,admin_profiles,1,id,BIGSERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,admin_profiles,2,user_id,INTEGER,NO,,NO,YES,NO,BIGINT UNSIGNED,NO
+public,admin_profiles,3,username,TEXT,NO,,NO,YES,NO,VARCHAR(255),NO
+public,admin_profiles,4,full_name,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,admin_profiles,5,email,TEXT,NO,,NO,YES,NO,VARCHAR(255),NO
+public,admin_profiles,6,department,TEXT,YES,'Platform Administration',NO,NO,NO,VARCHAR(500),YES
+public,admin_profiles,7,two_factor_method,TEXT,YES,'email_otp',NO,NO,NO,VARCHAR(500),YES
+public,admin_profiles,10,last_2fa_at,TIMESTAMP WITH TIME ZONE,YES,,NO,NO,NO,DATETIME,YES
+public,admin_profiles,11,created_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,admin_profiles,12,updated_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,roles,1,id,BIGSERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,roles,2,code,TEXT,NO,,NO,YES,NO,VARCHAR(255),NO
+public,roles,3,display_name,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,roles,4,description,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,roles,5,created_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,permissions,1,id,BIGSERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,permissions,2,code,TEXT,NO,,NO,YES,NO,VARCHAR(255),NO
+public,permissions,3,description,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,role_permissions,1,role_code,TEXT,NO,,NO,NO,NO,VARCHAR(100),NO
+public,role_permissions,2,permission_code,TEXT,NO,,NO,NO,NO,VARCHAR(150),NO
+public,email_verification_tokens,1,id,BIGSERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,email_verification_tokens,2,user_id,INTEGER,NO,,NO,NO,NO,BIGINT UNSIGNED,NO
+public,email_verification_tokens,3,email,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,email_verification_tokens,4,token_hash,TEXT,NO,,NO,YES,NO,VARCHAR(255),NO
+public,email_verification_tokens,5,otp_hash,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,email_verification_tokens,6,expires_at,TIMESTAMP WITH TIME ZONE,NO,,NO,NO,NO,DATETIME,NO
+public,email_verification_tokens,7,consumed_at,TIMESTAMP WITH TIME ZONE,YES,,NO,NO,NO,DATETIME,YES
+public,email_verification_tokens,8,created_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,password_reset_tokens,1,id,BIGSERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,password_reset_tokens,2,user_id,INTEGER,NO,,NO,NO,NO,BIGINT UNSIGNED,NO
+public,password_reset_tokens,3,email,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,password_reset_tokens,4,token_hash,TEXT,NO,,NO,YES,NO,VARCHAR(255),NO
+public,password_reset_tokens,5,expires_at,TIMESTAMP WITH TIME ZONE,NO,,NO,NO,NO,DATETIME,NO
+public,password_reset_tokens,6,used_at,TIMESTAMP WITH TIME ZONE,YES,,NO,NO,NO,DATETIME,YES
+public,password_reset_tokens,7,created_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,two_factor_challenges,1,id,BIGSERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,two_factor_challenges,2,challenge_id,TEXT,NO,,NO,YES,NO,VARCHAR(120),NO
+public,two_factor_challenges,3,user_id,INTEGER,NO,,NO,NO,NO,BIGINT UNSIGNED,NO
+public,two_factor_challenges,4,otp_hash,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,two_factor_challenges,5,method,TEXT,YES,'email_otp',NO,NO,NO,VARCHAR(500),YES
+public,two_factor_challenges,6,attempts,INTEGER,YES,0,NO,NO,NO,INT,YES
+public,two_factor_challenges,7,expires_at,TIMESTAMP WITH TIME ZONE,NO,,NO,NO,NO,DATETIME,NO
+public,two_factor_challenges,8,verified,BOOLEAN,YES,FALSE,NO,NO,NO,TINYINT(1),YES
+public,two_factor_challenges,9,ip_address,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,two_factor_challenges,10,created_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,login_activity_logs,1,id,BIGSERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,login_activity_logs,2,user_id,INTEGER,YES,,NO,NO,NO,INT,YES
+public,login_activity_logs,3,identifier,TEXT,YES,,NO,NO,NO,VARCHAR(120),YES
+public,login_activity_logs,4,role,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,login_activity_logs,5,event_type,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,login_activity_logs,19,ip_address,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,login_activity_logs,20,user_agent,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,login_activity_logs,21,created_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,counselling_authorities,1,id,BIGSERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,counselling_authorities,2,code,TEXT,NO,,NO,YES,NO,VARCHAR(255),NO
+public,counselling_authorities,3,name,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,counselling_authorities,4,description,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,counselling_authorities,5,official_website,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,counselling_authorities,6,is_active,BOOLEAN,YES,TRUE,NO,NO,NO,TINYINT(1),YES
+public,counselling_authorities,7,created_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,colleges,1,id,BIGSERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,colleges,2,name,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,colleges,3,short_name,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,colleges,4,code,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,colleges,5,university,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,colleges,6,state,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,colleges,7,city,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,colleges,8,college_type,TEXT,NO,'State Govt Autonomous',NO,NO,NO,VARCHAR(500),NO
+public,colleges,9,nirf_rank,INTEGER,YES,,NO,NO,NO,INT,YES
+public,colleges,10,website,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,colleges,11,logo_url,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,colleges,12,rating,REAL,YES,4.5,NO,NO,NO,DOUBLE,YES
+public,colleges,13,chance,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,colleges,14,insider,BOOLEAN,YES,TRUE,NO,NO,NO,TINYINT(1),YES
+public,colleges,15,campus_video_url,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,colleges,16,placement_video_url,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,colleges,17,hostel_video_url,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,colleges,18,created_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,branches,1,id,BIGSERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,branches,2,code,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,branches,3,name,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,branches,4,degree,TEXT,YES,'B.Tech',NO,NO,NO,VARCHAR(500),YES
+public,branches,5,duration_years,INTEGER,YES,4,NO,NO,NO,INT,YES
+public,branches,6,created_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,cutoff_records,1,id,BIGSERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,cutoff_records,2,authority_code,TEXT,NO,,NO,NO,NO,VARCHAR(120),NO
+public,cutoff_records,3,academic_year,INTEGER,NO,,NO,NO,NO,INT,NO
+public,cutoff_records,4,college_name,TEXT,NO,,NO,NO,NO,VARCHAR(120),NO
+public,cutoff_records,5,branch_code,TEXT,NO,,NO,NO,NO,VARCHAR(120),NO
+public,cutoff_records,6,branch_name,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,cutoff_records,7,category,TEXT,NO,,NO,NO,NO,VARCHAR(120),NO
+public,cutoff_records,8,gender_pool,TEXT,YES,'Gender-Neutral',NO,NO,NO,VARCHAR(500),YES
+public,cutoff_records,9,quota,TEXT,NO,,NO,NO,NO,VARCHAR(120),NO
+public,cutoff_records,10,round_number,INTEGER,NO,,NO,NO,NO,INT,NO
+public,cutoff_records,11,round_name,TEXT,YES,'Round 1',NO,NO,NO,VARCHAR(500),YES
+public,cutoff_records,12,opening_rank,INTEGER,YES,,NO,NO,NO,INT,YES
+public,cutoff_records,13,closing_rank,INTEGER,NO,,NO,NO,NO,INT,NO
+public,cutoff_records,14,seat_type,TEXT,YES,'General',NO,NO,NO,VARCHAR(500),YES
+public,cutoff_records,15,data_source,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,cutoff_records,16,verified_date,DATE,YES,(CURRENT_DATE),NO,NO,NO,DATE,YES
+public,cutoff_records,17,is_verified,BOOLEAN,YES,TRUE,NO,NO,NO,TINYINT(1),YES
+public,cutoff_records,18,version,INTEGER,YES,1,NO,NO,NO,INT,YES
+public,cutoff_records,19,status,TEXT,YES,'published',NO,NO,NO,VARCHAR(500),YES
+public,cutoff_records,20,created_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,data_sources,1,id,BIGSERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,data_sources,2,authority_code,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,data_sources,3,academic_year,INTEGER,NO,,NO,NO,NO,INT,NO
+public,data_sources,4,source_name,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,data_sources,5,source_url,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,data_sources,6,file_name,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,data_sources,7,record_count,INTEGER,YES,0,NO,NO,NO,INT,YES
+public,data_sources,8,version,INTEGER,YES,1,NO,NO,NO,INT,YES
+public,data_sources,9,status,TEXT,YES,'active',NO,NO,NO,VARCHAR(500),YES
+public,data_sources,10,uploaded_by,TEXT,YES,'Admin',NO,NO,NO,VARCHAR(500),YES
+public,data_sources,11,created_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,student_predictions,1,id,BIGSERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,student_predictions,2,student_email,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,student_predictions,3,exam,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,student_predictions,4,rank,INTEGER,NO,,NO,NO,NO,INT,NO
+public,student_predictions,5,category,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,student_predictions,6,gender,TEXT,YES,'Gender-Neutral',NO,NO,NO,VARCHAR(500),YES
+public,student_predictions,7,home_state,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,student_predictions,8,quota,TEXT,YES,'AI',NO,NO,NO,VARCHAR(500),YES
+public,student_predictions,9,preferred_branch,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,student_predictions,10,results_count,INTEGER,YES,0,NO,NO,NO,INT,YES
+public,student_predictions,11,created_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,saved_colleges,1,id,BIGSERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,saved_colleges,2,student_email,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,saved_colleges,3,college_name,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,saved_colleges,4,branch_name,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,saved_colleges,5,chance_level,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,saved_colleges,6,notes,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,saved_colleges,7,created_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,seniors,1,id,BIGSERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,seniors,2,user_id,INTEGER,YES,,NO,NO,NO,INT,YES
+public,seniors,3,name,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,seniors,4,email,TEXT,NO,,NO,YES,NO,VARCHAR(255),NO
+public,seniors,5,phone,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,seniors,6,college_name,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,seniors,7,university,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,seniors,8,branch,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,seniors,9,year_of_study,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,seniors,10,bio,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,seniors,11,expertise,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,seniors,12,achievements,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,seniors,13,languages,TEXT,YES,"'English, Hindi'",NO,NO,NO,VARCHAR(500),YES
+public,seniors,14,avatar_url,TEXT,YES,'/images/mentor_hero.jpg',NO,NO,NO,VARCHAR(500),YES
+public,seniors,15,session_duration,INTEGER,YES,30,NO,NO,NO,INT,YES
+public,seniors,16,session_price,INTEGER,YES,99,NO,NO,NO,INT,YES
+public,seniors,17,is_verified,BOOLEAN,YES,FALSE,NO,NO,NO,TINYINT(1),YES
+public,seniors,18,rating,REAL,YES,4.9,NO,NO,NO,DOUBLE,YES
+public,seniors,19,review_count,INTEGER,YES,0,NO,NO,NO,INT,YES
+public,seniors,20,status,TEXT,YES,'active',NO,NO,NO,VARCHAR(500),YES
+public,seniors,21,created_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,senior_availability,1,id,BIGSERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,senior_availability,2,senior_id,INTEGER,NO,,NO,NO,NO,BIGINT UNSIGNED,NO
+public,senior_availability,3,available_date,DATE,NO,,NO,NO,NO,DATE,NO
+public,senior_availability,4,start_time,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,senior_availability,5,end_time,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,senior_availability,6,slot_duration,INTEGER,YES,30,NO,NO,NO,INT,YES
+public,senior_availability,7,is_booked,BOOLEAN,YES,FALSE,NO,NO,NO,TINYINT(1),YES
+public,senior_availability,8,created_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,senior_bookings,1,id,BIGSERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,senior_bookings,2,booking_code,TEXT,NO,,NO,YES,NO,VARCHAR(255),NO
+public,senior_bookings,3,senior_id,INTEGER,NO,,NO,NO,NO,BIGINT UNSIGNED,NO
+public,senior_bookings,4,student_name,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,senior_bookings,5,student_email,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,senior_bookings,6,student_phone,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,senior_bookings,7,student_rank,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,senior_bookings,8,student_category,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,senior_bookings,9,student_state,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,senior_bookings,10,topics_to_discuss,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,senior_bookings,11,session_date,DATE,NO,,NO,NO,NO,DATE,NO
+public,senior_bookings,12,session_time,TEXT,NO,,NO,NO,NO,VARCHAR(120),NO
+public,senior_bookings,13,duration_minutes,INTEGER,YES,30,NO,NO,NO,INT,YES
+public,senior_bookings,14,price,INTEGER,YES,99,NO,NO,NO,INT,YES
+public,senior_bookings,15,payment_status,TEXT,YES,'paid',NO,NO,NO,VARCHAR(500),YES
+public,senior_bookings,16,status,TEXT,YES,'confirmed',NO,NO,NO,VARCHAR(500),YES
+public,senior_bookings,17,zoom_meeting_id,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,senior_bookings,18,zoom_join_url,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,senior_bookings,19,zoom_passcode,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,senior_bookings,20,notes,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,senior_bookings,21,created_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,senior_bookings,22,updated_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,zoom_meetings,1,id,BIGSERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,zoom_meetings,2,booking_id,INTEGER,YES,,NO,NO,NO,BIGINT UNSIGNED,YES
+public,zoom_meetings,3,meeting_id,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,zoom_meetings,4,topic,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,zoom_meetings,5,start_time,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,zoom_meetings,6,duration,INTEGER,NO,,NO,NO,NO,INT,NO
+public,zoom_meetings,7,join_url,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,zoom_meetings,8,start_url,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,zoom_meetings,9,password,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,zoom_meetings,10,status,TEXT,YES,'scheduled',NO,NO,NO,VARCHAR(500),YES
+public,zoom_meetings,11,is_manual,BOOLEAN,YES,FALSE,NO,NO,NO,TINYINT(1),YES
+public,zoom_meetings,12,created_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,session_feedback,1,id,BIGSERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,session_feedback,2,booking_id,INTEGER,YES,,NO,NO,NO,INT,YES
+public,session_feedback,3,senior_id,INTEGER,NO,,NO,NO,NO,BIGINT UNSIGNED,NO
+public,session_feedback,4,student_name,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,session_feedback,5,student_email,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,session_feedback,6,rating,INTEGER,NO,,NO,NO,NO,INT,NO
+public,session_feedback,7,feedback_text,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,session_feedback,8,is_verified_session,BOOLEAN,YES,TRUE,NO,NO,NO,TINYINT(1),YES
+public,session_feedback,9,moderation_status,TEXT,YES,'published',NO,NO,NO,VARCHAR(500),YES
+public,session_feedback,10,created_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,counsellor_feedback,1,id,BIGSERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,counsellor_feedback,2,request_id,INTEGER,YES,,NO,NO,NO,INT,YES
+public,counsellor_feedback,3,counsellor_email,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,counsellor_feedback,4,student_name,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,counsellor_feedback,5,student_email,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,counsellor_feedback,6,rating,INTEGER,NO,,NO,NO,NO,INT,NO
+public,counsellor_feedback,7,feedback_text,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,counsellor_feedback,8,is_private,BOOLEAN,YES,TRUE,NO,NO,NO,TINYINT(1),YES
+public,counsellor_feedback,9,created_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,mentor_reviews,1,id,BIGSERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,mentor_reviews,2,session_id,INTEGER,NO,,NO,YES,NO,BIGINT UNSIGNED,NO
+public,mentor_reviews,3,senior_id,INTEGER,NO,,NO,NO,NO,BIGINT UNSIGNED,NO
+public,mentor_reviews,4,student_name,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,mentor_reviews,5,student_email,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,mentor_reviews,6,overall_rating,INTEGER,NO,,NO,NO,NO,INT,NO
+public,mentor_reviews,7,communication_rating,INTEGER,NO,,NO,NO,NO,INT,NO
+public,mentor_reviews,8,knowledge_rating,INTEGER,NO,,NO,NO,NO,INT,NO
+public,mentor_reviews,9,helpfulness_rating,INTEGER,NO,,NO,NO,NO,INT,NO
+public,mentor_reviews,10,review_text,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,mentor_reviews,11,session_date,DATE,NO,,NO,NO,NO,DATE,NO
+public,mentor_reviews,12,is_verified_session,BOOLEAN,YES,TRUE,NO,NO,NO,TINYINT(1),YES
+public,mentor_reviews,13,moderation_status,TEXT,YES,'published',NO,NO,NO,VARCHAR(500),YES
+public,mentor_reviews,14,created_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,counselling_services,1,id,BIGSERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,counselling_services,2,service_code,TEXT,NO,,NO,YES,NO,VARCHAR(255),NO
+public,counselling_services,3,title,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,counselling_services,4,tagline,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,counselling_services,5,description,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,counselling_services,6,what_is_included,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,counselling_services,7,who_should_purchase,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,counselling_services,8,expected_deliverables,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,counselling_services,9,price,INTEGER,NO,,NO,NO,NO,INT,NO
+public,counselling_services,10,original_price,INTEGER,YES,,NO,NO,NO,INT,YES
+public,counselling_services,11,estimated_completion_days,INTEGER,YES,3,NO,NO,NO,INT,YES
+public,counselling_services,12,assigned_expert_type,TEXT,YES,'Senior Admissions Counsellor',NO,NO,NO,VARCHAR(500),YES
+public,counselling_services,13,is_active,BOOLEAN,YES,TRUE,NO,NO,NO,TINYINT(1),YES
+public,counselling_services,14,display_order,INTEGER,YES,0,NO,NO,NO,INT,YES
+public,counselling_services,15,created_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,counselling_services,16,updated_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,service_purchases,1,id,BIGSERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,service_purchases,2,order_id,TEXT,NO,,NO,YES,NO,VARCHAR(255),NO
+public,service_purchases,3,service_id,INTEGER,NO,,NO,NO,NO,BIGINT UNSIGNED,NO
+public,service_purchases,4,student_name,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,service_purchases,5,student_email,TEXT,NO,,NO,NO,NO,VARCHAR(255),NO
+public,service_purchases,6,student_phone,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,service_purchases,7,amount_paid,INTEGER,NO,,NO,NO,NO,INT,NO
+public,service_purchases,8,currency,TEXT,YES,'INR',NO,NO,NO,VARCHAR(500),YES
+public,service_purchases,9,payment_status,TEXT,NO,'Pending Payment',NO,NO,NO,VARCHAR(500),NO
+public,service_purchases,10,payment_gateway_ref,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,service_purchases,11,order_status,TEXT,NO,'Request Submitted',NO,NO,NO,VARCHAR(255),NO
+public,service_purchases,12,assigned_counsellor_id,INTEGER,YES,,NO,NO,NO,INT,YES
+public,service_purchases,13,assigned_counsellor_name,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,service_purchases,14,assigned_counsellor_email,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,service_purchases,15,intake_submitted,BOOLEAN,YES,FALSE,NO,NO,NO,TINYINT(1),YES
+public,service_purchases,16,deliverables_url,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,service_purchases,17,student_notes,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,service_purchases,18,internal_admin_notes,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,service_purchases,19,completed_at,TIMESTAMP WITH TIME ZONE,YES,,NO,NO,NO,DATETIME,YES
+public,service_purchases,20,created_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,service_purchases,21,updated_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,choice_filling_cases,1,id,BIGSERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,choice_filling_cases,2,purchase_id,INTEGER,YES,,NO,YES,NO,BIGINT UNSIGNED,YES
+public,choice_filling_cases,3,student_name,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,choice_filling_cases,4,student_email,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,choice_filling_cases,5,student_phone,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,choice_filling_cases,6,exam,TEXT,YES,'JEE Main',NO,NO,NO,VARCHAR(500),YES
+public,choice_filling_cases,7,rank,INTEGER,NO,,NO,NO,NO,INT,NO
+public,choice_filling_cases,8,category,TEXT,YES,'OPEN',NO,NO,NO,VARCHAR(500),YES
+public,choice_filling_cases,9,home_state,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,choice_filling_cases,10,gender,TEXT,YES,'Gender-Neutral',NO,NO,NO,VARCHAR(500),YES
+public,choice_filling_cases,11,counselling_authority,TEXT,YES,'UPTAC',NO,NO,NO,VARCHAR(500),YES
+public,choice_filling_cases,12,preferred_colleges,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,choice_filling_cases,13,preferred_branches,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,choice_filling_cases,14,preferred_locations,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,choice_filling_cases,15,college_type_pref,TEXT,YES,'Government & Autonomous',NO,NO,NO,VARCHAR(500),YES
+public,choice_filling_cases,16,fee_budget,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,choice_filling_cases,17,placement_expectation,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,choice_filling_cases,18,career_goals,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,choice_filling_cases,19,status,TEXT,YES,'reviewing',NO,NO,NO,VARCHAR(500),YES
+public,choice_filling_cases,20,assigned_counsellor_name,TEXT,YES,'Senior Guidance Team',NO,NO,NO,VARCHAR(500),YES
+public,choice_filling_cases,21,assigned_counsellor_email,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,choice_filling_cases,22,disclaimer_accepted,BOOLEAN,YES,TRUE,NO,NO,NO,TINYINT(1),YES
+public,choice_filling_cases,23,created_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,choice_filling_cases,24,updated_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,choice_filling_recommendations,1,id,BIGSERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,choice_filling_recommendations,2,case_id,INTEGER,NO,,NO,NO,NO,BIGINT UNSIGNED,NO
+public,choice_filling_recommendations,3,version,INTEGER,YES,1,NO,NO,NO,INT,YES
+public,choice_filling_recommendations,4,counsellor_summary,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,choice_filling_recommendations,5,total_choices,INTEGER,YES,0,NO,NO,NO,INT,YES
+public,choice_filling_recommendations,6,ambitious_count,INTEGER,YES,0,NO,NO,NO,INT,YES
+public,choice_filling_recommendations,7,realistic_count,INTEGER,YES,0,NO,NO,NO,INT,YES
+public,choice_filling_recommendations,8,safe_count,INTEGER,YES,0,NO,NO,NO,INT,YES
+public,choice_filling_recommendations,9,is_finalized,BOOLEAN,YES,FALSE,NO,NO,NO,TINYINT(1),YES
+public,choice_filling_recommendations,10,submitted_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,choice_filling_colleges,1,id,BIGSERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,choice_filling_colleges,2,recommendation_id,INTEGER,NO,,NO,NO,NO,BIGINT UNSIGNED,NO
+public,choice_filling_colleges,3,priority_order,INTEGER,NO,,NO,NO,NO,INT,NO
+public,choice_filling_colleges,4,college_name,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,choice_filling_colleges,5,branch_name,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,choice_filling_colleges,6,category_tier,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,choice_filling_colleges,7,closing_rank_trend,INTEGER,YES,,NO,NO,NO,INT,YES
+public,choice_filling_colleges,8,why_recommended,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,choice_filling_colleges,9,placement_highlights,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,choice_filling_colleges,10,avg_annual_fee,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,choice_filling_colleges,11,created_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,choice_filling_requests,1,id,BIGSERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,choice_filling_requests,2,student_name,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,choice_filling_requests,3,student_email,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,choice_filling_requests,4,student_phone,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,choice_filling_requests,5,exam,TEXT,YES,'JEE Main',NO,NO,NO,VARCHAR(500),YES
+public,choice_filling_requests,6,rank,INTEGER,NO,,NO,NO,NO,INT,NO
+public,choice_filling_requests,7,category,TEXT,YES,'OPEN',NO,NO,NO,VARCHAR(500),YES
+public,choice_filling_requests,8,home_state,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,choice_filling_requests,9,preferred_branches,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,choice_filling_requests,10,preferred_colleges,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,choice_filling_requests,11,preferred_cities,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,choice_filling_requests,12,college_type_pref,TEXT,YES,'Government & Autonomous',NO,NO,NO,VARCHAR(500),YES
+public,choice_filling_requests,13,fee_budget,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,choice_filling_requests,14,placement_expectation,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,choice_filling_requests,15,career_goals,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,choice_filling_requests,16,status,TEXT,YES,'requested',NO,NO,NO,VARCHAR(500),YES
+public,choice_filling_requests,17,assigned_counsellor,TEXT,YES,'Senior Guidance Team',NO,NO,NO,VARCHAR(500),YES
+public,choice_filling_requests,18,assigned_counsellor_email,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,choice_filling_requests,19,notes,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,choice_filling_requests,20,final_choice_list,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,choice_filling_requests,21,created_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,choice_filling_requests,22,updated_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,counselling_messages,1,id,BIGSERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,counselling_messages,2,request_id,INTEGER,NO,,NO,NO,NO,BIGINT UNSIGNED,NO
+public,counselling_messages,3,sender_role,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,counselling_messages,4,sender_name,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,counselling_messages,5,message,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,counselling_messages,6,created_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,college_reviews,1,id,BIGSERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,college_reviews,2,college_name,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,college_reviews,3,category_tag,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,college_reviews,4,title,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,college_reviews,5,description,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,college_reviews,6,video_url,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,college_reviews,7,poster_url,TEXT,YES,'/images/insider_campus.jpg',NO,NO,NO,VARCHAR(500),YES
+public,college_reviews,8,duration_mins,INTEGER,YES,12,NO,NO,NO,INT,YES
+public,college_reviews,9,is_premium,BOOLEAN,YES,FALSE,NO,NO,NO,TINYINT(1),YES
+public,college_reviews,10,uploaded_by_senior,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,college_reviews,11,rating,REAL,YES,4.9,NO,NO,NO,DOUBLE,YES
+public,college_reviews,12,created_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,subscriptions,1,id,BIGSERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,subscriptions,2,student_email,TEXT,NO,,NO,YES,NO,VARCHAR(255),NO
+public,subscriptions,3,plan_name,TEXT,NO,'Senior Insider',NO,NO,NO,VARCHAR(500),NO
+public,subscriptions,4,amount,INTEGER,YES,499,NO,NO,NO,INT,YES
+public,subscriptions,5,status,TEXT,YES,'active',NO,NO,NO,VARCHAR(500),YES
+public,subscriptions,6,payment_id,INTEGER,YES,,NO,NO,NO,INT,YES
+public,subscriptions,7,started_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,subscriptions,8,expires_at,TIMESTAMP WITH TIME ZONE,YES,,NO,NO,NO,DATETIME,YES
+public,reporting_assistance_requests,1,id,BIGSERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,reporting_assistance_requests,2,student_name,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,reporting_assistance_requests,3,student_email,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,reporting_assistance_requests,4,student_phone,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,reporting_assistance_requests,5,allotted_college,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,reporting_assistance_requests,6,allotted_branch,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,reporting_assistance_requests,7,counselling_round,TEXT,YES,'Round 1',NO,NO,NO,VARCHAR(500),YES
+public,reporting_assistance_requests,8,expected_reporting_date,DATE,NO,,NO,NO,NO,DATE,NO
+public,reporting_assistance_requests,9,assigned_senior_id,INTEGER,YES,,NO,NO,NO,INT,YES
+public,reporting_assistance_requests,10,assigned_senior_name,TEXT,YES,'Pending Assignment',NO,NO,NO,VARCHAR(500),YES
+public,reporting_assistance_requests,11,assigned_senior_phone,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,reporting_assistance_requests,12,status,TEXT,YES,'pending',NO,NO,NO,VARCHAR(500),YES
+public,reporting_assistance_requests,13,checklist_provided,BOOLEAN,YES,TRUE,NO,NO,NO,TINYINT(1),YES
+public,reporting_assistance_requests,14,notes,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,reporting_assistance_requests,15,created_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,senior_experience_videos,1,id,BIGSERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,senior_experience_videos,2,title,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,senior_experience_videos,3,college_name,TEXT,NO,,NO,NO,NO,VARCHAR(255),NO
+public,senior_experience_videos,4,senior_id,INTEGER,YES,,NO,NO,NO,INT,YES
+public,senior_experience_videos,5,senior_name,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,senior_experience_videos,6,senior_email,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,senior_experience_videos,7,senior_branch,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,senior_experience_videos,8,senior_year,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,senior_experience_videos,9,senior_avatar,TEXT,YES,'/images/mentor_hero.jpg',NO,NO,NO,VARCHAR(500),YES
+public,senior_experience_videos,10,category,TEXT,NO,,NO,NO,NO,VARCHAR(255),NO
+public,senior_experience_videos,11,description,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,senior_experience_videos,12,video_url,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,senior_experience_videos,13,video_filename,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,senior_experience_videos,14,thumbnail_url,TEXT,YES,'/images/insider_campus.jpg',NO,NO,NO,VARCHAR(500),YES
+public,senior_experience_videos,15,duration,TEXT,YES,'08:45',NO,NO,NO,VARCHAR(500),YES
+public,senior_experience_videos,16,views,INTEGER,YES,0,NO,NO,NO,INT,YES
+public,senior_experience_videos,17,status,TEXT,YES,'approved',NO,NO,NO,VARCHAR(255),YES
+public,senior_experience_videos,18,moderation_notes,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,senior_experience_videos,19,created_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,senior_experience_videos,20,updated_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,hackathons,1,id,BIGSERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,hackathons,2,title,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,hackathons,3,organizer,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,hackathons,4,category,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,hackathons,5,domain,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,hackathons,6,description,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,hackathons,7,eligibility,TEXT,YES,'Open to All College Students',NO,NO,NO,VARCHAR(500),YES
+public,hackathons,8,participation_type,TEXT,YES,'Team (2-4)',NO,NO,NO,VARCHAR(500),YES
+public,hackathons,9,mode,TEXT,YES,'Online',NO,NO,NO,VARCHAR(500),YES
+public,hackathons,10,location,TEXT,YES,'Pan India',NO,NO,NO,VARCHAR(500),YES
+public,hackathons,11,registration_deadline,DATE,NO,,NO,NO,NO,DATE,NO
+public,hackathons,12,event_start_date,DATE,YES,,NO,NO,NO,DATE,YES
+public,hackathons,13,event_end_date,DATE,YES,,NO,NO,NO,DATE,YES
+public,hackathons,14,prize_money,TEXT,YES,'Cash Prizes + Certificates',NO,NO,NO,VARCHAR(500),YES
+public,hackathons,15,registration_url,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,hackathons,16,official_website,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,hackathons,17,status,TEXT,YES,'Open',NO,NO,NO,VARCHAR(500),YES
+public,hackathons,18,is_featured,BOOLEAN,YES,FALSE,NO,NO,NO,TINYINT(1),YES
+public,hackathons,19,source_type,TEXT,YES,'curated',NO,NO,NO,VARCHAR(500),YES
+public,hackathons,27,last_verified_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,hackathons,28,views_count,INTEGER,YES,0,NO,NO,NO,INT,YES
+public,hackathons,29,created_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,saved_hackathons,1,id,BIGSERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,saved_hackathons,2,student_email,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,saved_hackathons,3,hackathon_id,INTEGER,NO,,NO,NO,NO,BIGINT UNSIGNED,NO
+public,saved_hackathons,4,created_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,opportunities,1,id,TEXT,NO,,YES,NO,NO,VARCHAR(255),NO
+public,opportunities,2,title,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,opportunities,3,description,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,opportunities,4,organiser,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,opportunities,5,organizer,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,opportunities,6,source_platform,TEXT,NO,,NO,NO,NO,VARCHAR(255),NO
+public,opportunities,16,opportunity_type,TEXT,NO,'Hackathon',NO,NO,NO,VARCHAR(120),NO
+public,opportunities,26,registration_deadline,TIMESTAMP WITH TIME ZONE,YES,,NO,NO,NO,DATETIME,YES
+public,opportunities,27,event_start_date,TIMESTAMP WITH TIME ZONE,YES,,NO,NO,NO,DATETIME,YES
+public,opportunities,28,event_end_date,TIMESTAMP WITH TIME ZONE,YES,,NO,NO,NO,DATETIME,YES
+public,opportunities,29,prize_details,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,opportunities,30,prize,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,opportunities,31,prize_amount,INTEGER,YES,0,NO,NO,NO,INT,YES
+public,opportunities,32,eligibility,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,opportunities,33,team_size,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,opportunities,34,participation_fee,TEXT,YES,'Free',NO,NO,NO,VARCHAR(500),YES
+public,opportunities,35,is_free,BOOLEAN,YES,TRUE,NO,NO,NO,TINYINT(1),YES
+public,opportunities,36,mode,TEXT,YES,'Online',NO,NO,NO,VARCHAR(255),YES
+public,opportunities,40,location,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,opportunities,41,category,TEXT,YES,,NO,NO,NO,VARCHAR(120),YES
+public,opportunities,42,skills,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,opportunities,44,is_featured,BOOLEAN,YES,FALSE,NO,NO,NO,TINYINT(1),YES
+public,opportunities,45,featured,BOOLEAN,YES,FALSE,NO,NO,NO,TINYINT(1),YES
+public,opportunities,46,first_discovered_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,opportunities,47,last_updated_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,opportunities,48,last_synced_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,opportunities,49,source_metadata,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,saved_opportunities,1,id,BIGSERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,saved_opportunities,2,student_email,TEXT,NO,,NO,NO,NO,VARCHAR(255),NO
+public,saved_opportunities,3,opportunity_id,TEXT,NO,,NO,NO,NO,VARCHAR(255),NO
+public,saved_opportunities,4,created_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,documents,1,id,BIGSERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,documents,2,student_email,TEXT,NO,,NO,NO,NO,VARCHAR(120),NO
+public,documents,3,doc_type,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,documents,9,stored_filename,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,documents,10,mime_type,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,documents,11,size_bytes,INTEGER,NO,,NO,NO,NO,INT,NO
+public,documents,12,share_with_counsellor,BOOLEAN,YES,TRUE,NO,NO,NO,TINYINT(1),YES
+public,documents,13,status,TEXT,YES,'active',NO,NO,NO,VARCHAR(120),YES
+public,payments,1,id,BIGSERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,payments,2,order_id,TEXT,NO,,NO,YES,NO,VARCHAR(255),NO
+public,payments,3,idempotency_key,TEXT,YES,,NO,YES,NO,VARCHAR(255),YES
+public,payments,4,gateway,TEXT,YES,'mock',NO,NO,NO,VARCHAR(500),YES
+public,payments,5,gateway_payment_id,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,payments,6,student_email,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,payments,7,item_type,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,payments,11,gross_amount,INTEGER,NO,,NO,NO,NO,INT,NO
+public,payments,12,discount_amount,INTEGER,YES,0,NO,NO,NO,INT,YES
+public,payments,13,net_amount,INTEGER,NO,,NO,NO,NO,INT,NO
+public,payments,14,coupon_code,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,payments,15,currency,TEXT,YES,'INR',NO,NO,NO,VARCHAR(500),YES
+public,payments,16,status,TEXT,YES,'created',NO,NO,NO,VARCHAR(500),YES
+public,payments,22,refund_reason,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,payments,23,receipt_number,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,payments,24,created_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,payments,25,updated_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,coupons,1,id,BIGSERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,coupons,2,code,TEXT,NO,,NO,YES,NO,VARCHAR(255),NO
+public,coupons,3,description,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,coupons,4,discount_type,TEXT,NO,'percent',NO,NO,NO,VARCHAR(500),NO
+public,coupons,7,min_order_amount,INTEGER,YES,0,NO,NO,NO,INT,YES
+public,coupons,8,max_discount,INTEGER,YES,,NO,NO,NO,INT,YES
+public,coupons,9,usage_limit,INTEGER,YES,100,NO,NO,NO,INT,YES
+public,coupons,10,used_count,INTEGER,YES,0,NO,NO,NO,INT,YES
+public,coupons,11,per_user_limit,INTEGER,YES,1,NO,NO,NO,INT,YES
+public,coupons,12,applicable_item_type,TEXT,YES,'all',NO,NO,NO,VARCHAR(500),YES
+public,coupons,13,is_automatic,BOOLEAN,YES,FALSE,NO,NO,NO,TINYINT(1),YES
+public,coupons,14,valid_until,DATE,YES,,NO,NO,NO,DATE,YES
+public,coupons,15,is_active,BOOLEAN,YES,TRUE,NO,NO,NO,TINYINT(1),YES
+public,coupons,16,created_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,referrals,1,id,BIGSERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,referrals,2,referrer_email,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,referrals,3,referee_email,TEXT,NO,,NO,YES,NO,VARCHAR(255),NO
+public,referrals,4,referral_code,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,referrals,5,status,TEXT,YES,'signed_up',NO,NO,NO,VARCHAR(500),YES
+public,referrals,10,created_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,referrals,11,qualified_at,TIMESTAMP WITH TIME ZONE,YES,,NO,NO,NO,DATETIME,YES
+public,notifications,1,id,BIGSERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,notifications,2,user_email,TEXT,NO,,NO,NO,NO,VARCHAR(120),NO
+public,notifications,3,category,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,notifications,13,message,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,notifications,14,action_url,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,notifications,15,is_read,BOOLEAN,YES,FALSE,NO,NO,NO,TINYINT(1),YES
+public,notifications,16,delivery_status,TEXT,YES,'delivered',NO,NO,NO,VARCHAR(500),YES
+public,notifications,17,created_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,notification_preferences,1,id,BIGSERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,notification_preferences,2,user_email,TEXT,NO,,NO,YES,NO,VARCHAR(255),NO
+public,notification_preferences,3,in_app_enabled,BOOLEAN,YES,TRUE,NO,NO,NO,TINYINT(1),YES
+public,notification_preferences,4,email_enabled,BOOLEAN,YES,TRUE,NO,NO,NO,TINYINT(1),YES
+public,notification_preferences,5,sms_enabled,BOOLEAN,YES,FALSE,NO,NO,NO,TINYINT(1),YES
+public,notification_preferences,6,whatsapp_enabled,BOOLEAN,YES,FALSE,NO,NO,NO,TINYINT(1),YES
+public,notification_preferences,7,counselling_alerts,BOOLEAN,YES,TRUE,NO,NO,NO,TINYINT(1),YES
+public,notification_preferences,8,hackathon_alerts,BOOLEAN,YES,TRUE,NO,NO,NO,TINYINT(1),YES
+public,notification_preferences,9,promotional_alerts,BOOLEAN,YES,TRUE,NO,NO,NO,TINYINT(1),YES
+public,notification_preferences,10,updated_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,ai_interactions,1,id,BIGSERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,ai_interactions,2,user_email,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,ai_interactions,3,detected_domain,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,ai_interactions,7,response,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,ai_interactions,8,sources_json,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,ai_interactions,9,feedback_rating,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,ai_interactions,13,created_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,chat_conversations,1,id,BIGSERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,chat_conversations,2,user_id,INTEGER,YES,,NO,NO,NO,BIGINT UNSIGNED,YES
+public,chat_conversations,3,user_email,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,chat_conversations,4,session_key,TEXT,YES,,NO,NO,NO,VARCHAR(120),YES
+public,chat_conversations,5,title,TEXT,YES,'MyCollegio AI Guidance',NO,NO,NO,VARCHAR(500),YES
+public,chat_conversations,6,domain,TEXT,YES,'general',NO,NO,NO,VARCHAR(500),YES
+public,chat_conversations,7,created_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,chat_conversations,8,updated_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,chat_messages,1,id,BIGSERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,chat_messages,2,conversation_id,INTEGER,NO,,NO,NO,NO,BIGINT UNSIGNED,NO
+public,chat_messages,3,sender,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,chat_messages,7,sources_json,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,chat_messages,8,model_used,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,chat_messages,9,interaction_id,INTEGER,YES,,NO,NO,NO,INT,YES
+public,chat_messages,10,created_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,cms_items,1,id,BIGSERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,cms_items,2,slug,TEXT,NO,,NO,YES,NO,VARCHAR(255),NO
+public,cms_items,3,content_type,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,cms_items,9,body,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,cms_items,10,status,TEXT,YES,'published',NO,NO,NO,VARCHAR(500),YES
+public,cms_items,15,author_email,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,cms_items,16,publish_at,TIMESTAMP WITH TIME ZONE,YES,,NO,NO,NO,DATETIME,YES
+public,cms_items,17,created_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,cms_items,18,updated_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,audit_logs,1,id,BIGSERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,audit_logs,2,actor_id,INTEGER,YES,,NO,NO,NO,INT,YES
+public,audit_logs,3,actor_email,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,audit_logs,4,actor_role,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,audit_logs,5,action,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,audit_logs,6,target_type,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,audit_logs,7,target_id,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,audit_logs,8,outcome,TEXT,YES,'success',NO,NO,NO,VARCHAR(500),YES
+public,audit_logs,9,metadata,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,audit_logs,10,ip_address,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,audit_logs,11,created_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,external_sources,1,id,BIGSERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,external_sources,2,source_key,TEXT,NO,,NO,YES,NO,VARCHAR(255),NO
+public,external_sources,3,name,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,external_sources,4,category,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,external_sources,11,api_endpoint,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,external_sources,12,source_type,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,external_sources,17,sync_frequency_hours,INTEGER,YES,6,NO,NO,NO,INT,YES
+public,external_sources,18,last_sync_at,TIMESTAMP WITH TIME ZONE,YES,,NO,NO,NO,DATETIME,YES
+public,external_sources,19,last_successful_sync_at,TIMESTAMP WITH TIME ZONE,YES,,NO,NO,NO,DATETIME,YES
+public,external_sources,20,sync_status,TEXT,YES,'idle',NO,NO,NO,VARCHAR(500),YES
+public,external_sources,25,is_active,BOOLEAN,YES,TRUE,NO,NO,NO,TINYINT(1),YES
+public,external_sources,26,health_status,TEXT,YES,'healthy',NO,NO,NO,VARCHAR(500),YES
+public,external_sources,30,updated_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,source_sync_logs,1,id,BIGSERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,source_sync_logs,2,source_id,INTEGER,YES,,NO,NO,NO,INT,YES
+public,source_sync_logs,3,source_key,TEXT,NO,,NO,NO,NO,VARCHAR(120),NO
+public,source_sync_logs,4,sync_type,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,source_sync_logs,12,items_updated,INTEGER,YES,0,NO,NO,NO,INT,YES
+public,source_sync_logs,13,items_queued_verification,INTEGER,YES,0,NO,NO,NO,INT,YES
+public,source_sync_logs,14,duplicates_skipped,INTEGER,YES,0,NO,NO,NO,INT,YES
+public,source_sync_logs,15,errors_count,INTEGER,YES,0,NO,NO,NO,INT,YES
+public,source_sync_logs,16,log_details,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,source_sync_logs,17,duration_ms,INTEGER,YES,0,NO,NO,NO,INT,YES
+public,source_sync_logs,18,triggered_by,TEXT,YES,'scheduled_cron',NO,NO,NO,VARCHAR(500),YES
+public,source_sync_logs,19,created_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,hackathon_source_mappings,1,id,BIGSERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,hackathon_source_mappings,2,hackathon_id,INTEGER,NO,,NO,NO,NO,INT,NO
+public,hackathon_source_mappings,3,source_id,INTEGER,YES,,NO,NO,NO,INT,YES
+public,hackathon_source_mappings,4,source_key,TEXT,NO,,NO,NO,NO,VARCHAR(255),NO
+public,hackathon_source_mappings,5,external_id,TEXT,NO,,NO,NO,NO,VARCHAR(255),NO
+public,hackathon_source_mappings,6,source_url,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,hackathon_source_mappings,7,checksum,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,hackathon_source_mappings,8,raw_payload,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,hackathon_source_mappings,9,last_synced_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,counselling_notifications,1,id,BIGSERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,counselling_notifications,2,authority_code,TEXT,NO,,NO,NO,NO,VARCHAR(120),NO
+public,counselling_notifications,3,title,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,counselling_notifications,4,description,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,counselling_notifications,5,notice_date,DATE,NO,,NO,NO,NO,DATE,NO
+public,counselling_notifications,6,category,TEXT,YES,'general',NO,NO,NO,VARCHAR(500),YES
+public,counselling_notifications,13,pdf_url,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,counselling_notifications,14,official_source_url,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,counselling_notifications,15,academic_year,INTEGER,YES,2026,NO,NO,NO,INT,YES
+public,counselling_notifications,16,verification_status,TEXT,YES,'verified',NO,NO,NO,VARCHAR(500),YES
+public,counselling_notifications,17,verified_at,TIMESTAMP WITH TIME ZONE,YES,,NO,NO,NO,DATETIME,YES
+public,counselling_notifications,18,verified_by_email,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,counselling_notifications,19,created_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,counselling_notifications,20,updated_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,counselling_schedules,1,id,BIGSERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,counselling_schedules,2,authority_code,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,counselling_schedules,3,academic_year,INTEGER,YES,2026,NO,NO,NO,INT,YES
+public,counselling_schedules,4,round_number,INTEGER,YES,1,NO,NO,NO,INT,YES
+public,counselling_schedules,5,event_name,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,counselling_schedules,6,start_time,TIMESTAMP WITH TIME ZONE,NO,,NO,NO,NO,DATETIME,NO
+public,counselling_schedules,7,end_time,TIMESTAMP WITH TIME ZONE,NO,,NO,NO,NO,DATETIME,NO
+public,counselling_schedules,8,is_revised,BOOLEAN,YES,FALSE,NO,NO,NO,TINYINT(1),YES
+public,counselling_schedules,9,revision_notes,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,counselling_schedules,10,official_source_url,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,counselling_schedules,11,verification_status,TEXT,YES,'verified',NO,NO,NO,VARCHAR(500),YES
+public,counselling_schedules,12,created_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,counselling_seat_matrices,1,id,BIGSERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,counselling_seat_matrices,2,authority_code,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,counselling_seat_matrices,3,academic_year,INTEGER,YES,2026,NO,NO,NO,INT,YES
+public,counselling_seat_matrices,4,college_name,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,counselling_seat_matrices,5,branch_name,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,counselling_seat_matrices,6,category,TEXT,YES,'OPEN',NO,NO,NO,VARCHAR(500),YES
+public,counselling_seat_matrices,7,quota,TEXT,YES,'AI',NO,NO,NO,VARCHAR(500),YES
+public,counselling_seat_matrices,8,seat_capacity,INTEGER,NO,,NO,NO,NO,INT,NO
+public,counselling_seat_matrices,9,vacant_seats,INTEGER,YES,0,NO,NO,NO,INT,YES
+public,counselling_seat_matrices,10,round_number,INTEGER,YES,1,NO,NO,NO,INT,YES
+public,counselling_seat_matrices,11,official_source_url,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,counselling_seat_matrices,12,verification_status,TEXT,YES,'verified',NO,NO,NO,VARCHAR(500),YES
+public,counselling_seat_matrices,13,created_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,data_verification_queue,1,id,BIGSERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,data_verification_queue,2,entity_type,TEXT,NO,,NO,NO,NO,VARCHAR(120),NO
+public,data_verification_queue,8,external_id,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,data_verification_queue,9,title,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,data_verification_queue,10,extracted_data,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,data_verification_queue,11,original_source_url,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,data_verification_queue,12,confidence_score,REAL,YES,0.90,NO,NO,NO,DOUBLE,YES
+public,data_verification_queue,13,uncertainty_reason,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,data_verification_queue,14,status,TEXT,YES,'pending',NO,NO,NO,VARCHAR(120),YES
+public,data_verification_queue,19,admin_notes,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,data_verification_queue,20,created_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,data_verification_queue,21,reviewed_at,TIMESTAMP WITH TIME ZONE,YES,,NO,NO,NO,DATETIME,YES
+public,entrance_exams,1,id,BIGSERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,entrance_exams,2,exam_code,TEXT,NO,,NO,YES,NO,VARCHAR(120),NO
+public,entrance_exams,3,name,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,entrance_exams,4,conducting_body,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,entrance_exams,5,category,TEXT,NO,,NO,NO,NO,VARCHAR(120),NO
+public,entrance_exams,13,description,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,entrance_exams,14,frequency,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,entrance_exams,15,mode,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,entrance_exams,16,scoring_system,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,entrance_exams,17,qualifying_criteria,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,entrance_exams,18,participating_institutions_count,INTEGER,YES,0,NO,NO,NO,INT,YES
+public,entrance_exams,19,is_active,BOOLEAN,YES,TRUE,NO,NO,NO,TINYINT(1),YES
+public,entrance_exams,20,created_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,exam_notifications,1,id,BIGSERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,exam_notifications,2,exam_code,TEXT,NO,,NO,NO,NO,VARCHAR(120),NO
+public,exam_notifications,3,title,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,exam_notifications,4,description,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,exam_notifications,5,notice_date,DATE,NO,,NO,NO,NO,DATE,NO
+public,exam_notifications,6,category,TEXT,YES,'general',NO,NO,NO,VARCHAR(500),YES
+public,exam_notifications,14,official_source_url,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,exam_notifications,15,academic_year,INTEGER,YES,2026,NO,NO,NO,INT,YES
+public,exam_notifications,16,is_active,BOOLEAN,YES,TRUE,NO,NO,NO,TINYINT(1),YES
+public,exam_notifications,17,created_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,exam_schedules,1,id,BIGSERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,exam_schedules,2,exam_code,TEXT,NO,,NO,NO,NO,VARCHAR(120),NO
+public,exam_schedules,3,academic_year,INTEGER,YES,2026,NO,NO,NO,INT,YES
+public,exam_schedules,4,session_name,TEXT,YES,'Session 1',NO,NO,NO,VARCHAR(500),YES
+public,exam_schedules,5,event_name,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,exam_schedules,6,start_date,TIMESTAMP WITH TIME ZONE,NO,,NO,NO,NO,DATETIME,NO
+public,exam_schedules,7,end_date,TIMESTAMP WITH TIME ZONE,NO,,NO,NO,NO,DATETIME,NO
+public,exam_schedules,8,is_revised,BOOLEAN,YES,FALSE,NO,NO,NO,TINYINT(1),YES
+public,exam_schedules,9,revision_notes,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,exam_schedules,10,official_source_url,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,exam_schedules,11,created_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,exam_results_information,1,id,BIGSERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,exam_results_information,2,exam_code,TEXT,NO,,NO,NO,NO,VARCHAR(120),NO
+public,exam_results_information,3,academic_year,INTEGER,YES,2026,NO,NO,NO,INT,YES
+public,exam_results_information,4,session_name,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,exam_results_information,5,announcement_date,DATE,YES,,NO,NO,NO,DATE,YES
+public,exam_results_information,6,total_candidates,INTEGER,YES,,NO,NO,NO,INT,YES
+public,exam_results_information,7,cutoffs_json,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,exam_results_information,8,rank_system_details,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,exam_results_information,9,scorecard_portal_url,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,exam_results_information,10,official_source_url,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,exam_results_information,11,created_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,counselling_processes,1,id,BIGSERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,counselling_processes,2,authority_code,TEXT,NO,,NO,NO,NO,VARCHAR(120),NO
+public,counselling_processes,3,process_code,TEXT,NO,,NO,YES,NO,VARCHAR(255),NO
+public,counselling_processes,4,title,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,counselling_processes,5,stream,TEXT,NO,,NO,NO,NO,VARCHAR(120),NO
+public,counselling_processes,15,choice_filling_rules,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,counselling_processes,16,seat_allotment_rules,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,counselling_processes,17,reporting_rules,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,counselling_processes,18,stray_vacancy_rules,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,counselling_processes,19,official_portal_url,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,counselling_processes,20,academic_year,INTEGER,YES,2026,NO,NO,NO,INT,YES
+public,counselling_processes,21,is_active,BOOLEAN,YES,TRUE,NO,NO,NO,TINYINT(1),YES
+public,counselling_processes,22,created_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,participating_institutions,1,id,BIGSERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,participating_institutions,2,authority_code,TEXT,NO,,NO,NO,NO,VARCHAR(120),NO
+public,participating_institutions,3,institution_name,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,participating_institutions,4,institution_type,TEXT,NO,,NO,NO,NO,VARCHAR(120),NO
+public,participating_institutions,13,city,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,participating_institutions,14,official_website,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,participating_institutions,15,intake_capacity,INTEGER,YES,0,NO,NO,NO,INT,YES
+public,participating_institutions,16,nirf_rank,INTEGER,YES,,NO,NO,NO,INT,YES
+public,participating_institutions,17,created_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,admission_courses,1,id,BIGSERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,admission_courses,2,stream,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,admission_courses,6,course_name,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,admission_courses,7,duration_years,REAL,NO,4,NO,NO,NO,DOUBLE,NO
+public,admission_courses,8,degree_type,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,admission_courses,12,created_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,counselling_cutoffs,1,id,BIGSERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,counselling_cutoffs,2,authority_code,TEXT,NO,,NO,NO,NO,VARCHAR(120),NO
+public,counselling_cutoffs,3,exam_code,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,counselling_cutoffs,4,academic_year,INTEGER,YES,2026,NO,NO,NO,INT,YES
+public,counselling_cutoffs,5,round_number,INTEGER,NO,,NO,NO,NO,INT,NO
+public,counselling_cutoffs,6,institution_name,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,counselling_cutoffs,7,course_name,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,counselling_cutoffs,8,quota,TEXT,NO,'AI',NO,NO,NO,VARCHAR(120),NO
+public,counselling_cutoffs,20,closing_rank,INTEGER,NO,,NO,NO,NO,INT,NO
+public,counselling_cutoffs,21,seat_pool,TEXT,YES,'Gender-Neutral',NO,NO,NO,VARCHAR(500),YES
+public,counselling_cutoffs,22,official_source_url,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,counselling_cutoffs,23,created_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,university_admissions,1,id,BIGSERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,university_admissions,2,university_code,TEXT,NO,,NO,YES,NO,VARCHAR(255),NO
+public,university_admissions,3,university_name,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,university_admissions,4,state,TEXT,NO,,NO,NO,NO,VARCHAR(120),NO
+public,university_admissions,5,university_type,TEXT,NO,,NO,NO,NO,VARCHAR(120),NO
+public,university_admissions,10,admission_portal_url,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,university_admissions,11,cuet_mode,TEXT,NO,'CUET UG',NO,NO,NO,VARCHAR(500),NO
+public,university_admissions,12,courses_offered_json,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,university_admissions,13,cuet_subject_requirements_json,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,university_admissions,14,eligibility_criteria,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,university_admissions,15,application_deadline,TIMESTAMP WITH TIME ZONE,YES,,NO,NO,NO,DATETIME,YES
+public,university_admissions,16,merit_list_status,TEXT,YES,'Upcoming',NO,NO,NO,VARCHAR(500),YES
+public,university_admissions,17,counselling_mode,TEXT,YES,'Decentralized University Portal',NO,NO,NO,VARCHAR(500),YES
+public,university_admissions,18,fee_structure_summary,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,university_admissions,19,created_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,official_documents,1,id,BIGSERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,official_documents,2,entity_type,TEXT,NO,,NO,NO,NO,VARCHAR(120),NO
+public,official_documents,14,academic_year,INTEGER,YES,2026,NO,NO,NO,INT,YES
+public,official_documents,15,original_document_url,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,official_documents,16,checksum,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,official_documents,17,file_size_bytes,INTEGER,YES,,NO,NO,NO,INT,YES
+public,official_documents,18,published_date,DATE,YES,,NO,NO,NO,DATE,YES
+public,official_documents,19,retrieved_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,cutoff_categories,1,id,BIGSERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,cutoff_categories,2,code,TEXT,NO,,NO,YES,NO,VARCHAR(255),NO
+public,cutoff_categories,3,display_name,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,cutoff_categories,4,description,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,cutoff_rounds,1,id,BIGSERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,cutoff_rounds,2,authority_code,TEXT,NO,,NO,NO,NO,VARCHAR(255),NO
+public,cutoff_rounds,3,academic_year,INTEGER,NO,,NO,NO,NO,INT,NO
+public,cutoff_rounds,4,round_number,INTEGER,NO,,NO,NO,NO,INT,NO
+public,cutoff_rounds,5,round_name,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,official_announcements,1,id,BIGSERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,official_announcements,2,source_key,VARCHAR(120),NO,,NO,NO,NO,TEXT,NO
+public,official_announcements,3,source_name,VARCHAR(255),NO,,NO,NO,NO,TEXT,NO
+public,official_announcements,4,authority_code,VARCHAR(64),NO,,NO,NO,NO,TEXT,NO
+public,official_announcements,5,exam_or_counselling,VARCHAR(255),NO,,NO,NO,NO,TEXT,NO
+public,official_announcements,6,title,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,official_announcements,7,description,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,official_announcements,8,announcement_category,VARCHAR(120),NO,'Engineering Counselling',NO,NO,NO,VARCHAR(120),NO
+public,official_announcements,9,is_important,BOOLEAN,YES,TRUE,NO,NO,NO,TINYINT(1),YES
+public,official_announcements,10,is_urgent_deadline,BOOLEAN,YES,FALSE,NO,NO,NO,TINYINT(1),YES
+public,official_announcements,11,published_date,DATE,YES,,NO,NO,NO,DATE,YES
+public,official_announcements,12,deadline_date,DATE,YES,,NO,NO,NO,DATE,YES
+public,official_announcements,13,official_source_url,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,official_announcements,14,checksum,VARCHAR(128),NO,,NO,NO,NO,TEXT,NO
+public,official_announcements,15,verification_status,VARCHAR(64),NO,'verified',NO,NO,NO,VARCHAR(500),NO
+public,official_announcements,16,source_health,VARCHAR(64),YES,'online',NO,NO,NO,VARCHAR(500),YES
+public,official_announcements,17,is_expired,BOOLEAN,YES,FALSE,NO,NO,NO,TINYINT(1),YES
+public,official_announcements,18,last_verified_at,TIMESTAMP WITH TIME ZONE,YES,TIMEZONE('Asia/Kolkata',NO,NO,NO,DATETIME,YES
+public,official_announcements,19,created_at,TIMESTAMP WITH TIME ZONE,YES,TIMEZONE('Asia/Kolkata',NO,NO,NO,DATETIME,YES
+public,official_announcements,20,updated_at,TIMESTAMP WITH TIME ZONE,YES,TIMEZONE('Asia/Kolkata',NO,NO,NO,DATETIME,YES
+public,college_fees,1,id,BIGSERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,college_fees,2,college_name,VARCHAR(255),NO,,NO,YES,NO,VARCHAR(255),NO
+public,college_fees,3,annual_tuition_fees,INTEGER,YES,,NO,NO,NO,INT,YES
+public,college_fees,4,hostel_fees,INTEGER,YES,,NO,NO,NO,INT,YES
+public,college_fees,5,total_course_fees,INTEGER,YES,,NO,NO,NO,INT,YES
+public,college_fees,6,currency,VARCHAR(16),YES,'INR',NO,NO,NO,VARCHAR(500),YES
+public,college_fees,7,scholarship_info,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,college_fees,8,source_url,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,college_fees,9,updated_at,TIMESTAMP WITH TIME ZONE,YES,TIMEZONE('Asia/Kolkata',NO,NO,NO,DATETIME,YES
+public,college_rankings,1,id,BIGSERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,college_rankings,2,college_name,VARCHAR(255),NO,,NO,NO,NO,VARCHAR(255),NO
+public,college_rankings,3,ranking_body,VARCHAR(64),YES,'NIRF',NO,NO,NO,VARCHAR(255),YES
+public,college_rankings,4,academic_year,INTEGER,YES,2025,NO,NO,NO,INT,YES
+public,college_rankings,5,nirf_rank,INTEGER,YES,,NO,NO,NO,INT,YES
+public,college_rankings,6,accreditation,VARCHAR(128),YES,,NO,NO,NO,TEXT,YES
+public,college_rankings,7,avg_package_lpa,REAL,YES,,NO,NO,NO,DOUBLE,YES
+public,college_rankings,8,highest_package_lpa,REAL,YES,,NO,NO,NO,DOUBLE,YES
+public,college_rankings,9,placement_summary,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,college_rankings,10,source_url,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,cutoff_import_logs,1,id,BIGSERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,cutoff_import_logs,2,import_date,TIMESTAMP WITH TIME ZONE,YES,TIMEZONE('Asia/Kolkata',NO,NO,NO,DATETIME,YES
+public,cutoff_import_logs,3,source_name,VARCHAR(255),NO,,NO,NO,NO,TEXT,NO
+public,cutoff_import_logs,4,source_url,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,cutoff_import_logs,5,examination,VARCHAR(128),NO,,NO,NO,NO,TEXT,NO
+public,cutoff_import_logs,6,academic_year,INTEGER,YES,,NO,NO,NO,INT,YES
+public,cutoff_import_logs,7,total_records,INTEGER,YES,0,NO,NO,NO,INT,YES
+public,cutoff_import_logs,8,successful_records,INTEGER,YES,0,NO,NO,NO,INT,YES
+public,cutoff_import_logs,9,failed_records,INTEGER,YES,0,NO,NO,NO,INT,YES
+public,cutoff_import_logs,10,duplicate_records,INTEGER,YES,0,NO,NO,NO,INT,YES
+public,cutoff_import_logs,11,verification_status,VARCHAR(64),YES,'verified',NO,NO,NO,VARCHAR(500),YES
+public,cutoff_import_logs,12,notes,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,cutoff_import_logs,13,triggered_by,VARCHAR(128),YES,'system_seed',NO,NO,NO,VARCHAR(500),YES
+public,hackathons_competitions_cache,1,id,TEXT,NO,,YES,NO,NO,VARCHAR(255),NO
+public,hackathons_competitions_cache,2,source_api_name,VARCHAR(64),NO,,NO,NO,NO,VARCHAR(120),NO
+public,hackathons_competitions_cache,3,original_api_record_id,TEXT,NO,,NO,NO,NO,VARCHAR(255),NO
+public,hackathons_competitions_cache,4,name,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,hackathons_competitions_cache,5,description,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,hackathons_competitions_cache,6,registration_link,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,hackathons_competitions_cache,7,event_website,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,hackathons_competitions_cache,8,registration_start_date,TIMESTAMP WITH TIME ZONE,YES,,NO,NO,NO,DATETIME,YES
+public,hackathons_competitions_cache,9,registration_deadline,TIMESTAMP WITH TIME ZONE,YES,,NO,NO,NO,DATETIME,YES
+public,hackathons_competitions_cache,10,event_start_date,TIMESTAMP WITH TIME ZONE,YES,,NO,NO,NO,DATETIME,YES
+public,hackathons_competitions_cache,11,event_end_date,TIMESTAMP WITH TIME ZONE,YES,,NO,NO,NO,DATETIME,YES
+public,hackathons_competitions_cache,12,organization_name,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,hackathons_competitions_cache,13,eligibility_criteria,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,hackathons_competitions_cache,14,prize_information,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,hackathons_competitions_cache,15,category,VARCHAR(128),YES,,NO,NO,NO,TEXT,YES
+public,hackathons_competitions_cache,16,mode,VARCHAR(32),YES,'Online',NO,NO,NO,VARCHAR(500),YES
+public,hackathons_competitions_cache,17,location,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,hackathons_competitions_cache,18,raw_response_json,JSONB,NO,,NO,NO,NO,TEXT,NO
+public,hackathons_competitions_cache,19,first_fetched_at,TIMESTAMP WITH TIME ZONE,YES,NOW(),NO,NO,NO,DATETIME,YES
+public,hackathons_competitions_cache,20,last_updated_at,TIMESTAMP WITH TIME ZONE,YES,NOW(),NO,NO,NO,DATETIME,YES
+public,hackathons_competitions_cache,21,data_expiry_time,TIMESTAMP WITH TIME ZONE,YES,,NO,NO,NO,DATETIME,YES
+public,hackathons_competitions_cache,22,is_active,BOOLEAN,YES,TRUE,NO,NO,NO,TINYINT(1),YES
+public,provider_sync_state,1,provider_key,VARCHAR(64),NO,,YES,NO,NO,VARCHAR(255),NO
+public,provider_sync_state,2,display_name,VARCHAR(128),NO,,NO,NO,NO,TEXT,NO
+public,provider_sync_state,3,last_successful_sync_at,TIMESTAMP WITH TIME ZONE,YES,,NO,NO,NO,TEXT,YES
+public,provider_sync_state,4,next_eligible_sync_at,TIMESTAMP WITH TIME ZONE,YES,,NO,NO,NO,TEXT,YES
+public,provider_sync_state,5,last_attempt_at,TIMESTAMP WITH TIME ZONE,YES,,NO,NO,NO,TEXT,YES
+public,provider_sync_state,6,last_result,VARCHAR(32),YES,'never_run',NO,NO,NO,VARCHAR(500),YES
+public,provider_sync_state,7,last_error,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,provider_sync_state,8,total_api_requests,INTEGER,YES,0,NO,NO,NO,INT,YES
+public,provider_sync_state,9,failed_attempts,INTEGER,YES,0,NO,NO,NO,INT,YES
+public,provider_sync_state,10,consecutive_failures,INTEGER,YES,0,NO,NO,NO,INT,YES
+public,provider_sync_state,11,retry_after_at,TIMESTAMP WITH TIME ZONE,YES,,NO,NO,NO,TEXT,YES
+public,provider_sync_state,12,total_cached_records,INTEGER,YES,0,NO,NO,NO,INT,YES
+public,provider_sync_state,13,last_new_count,INTEGER,YES,0,NO,NO,NO,INT,YES
+public,provider_sync_state,14,last_updated_count,INTEGER,YES,0,NO,NO,NO,INT,YES
+public,provider_sync_state,15,last_expired_count,INTEGER,YES,0,NO,NO,NO,INT,YES
+public,provider_sync_state,16,lock_owner,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,provider_sync_state,17,lock_acquired_at,TIMESTAMP WITH TIME ZONE,YES,,NO,NO,NO,TEXT,YES
+public,provider_sync_state,18,lock_expires_at,TIMESTAMP WITH TIME ZONE,YES,,NO,NO,NO,TEXT,YES
+public,provider_sync_state,19,updated_at,TIMESTAMP WITH TIME ZONE,YES,NOW(),NO,NO,NO,DATETIME,YES
+public,pending_registrations,1,id,BIGSERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,pending_registrations,2,role,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,pending_registrations,3,full_name,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,pending_registrations,4,email,TEXT,NO,,NO,NO,NO,VARCHAR(120),NO
+public,pending_registrations,5,mobile_number,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,pending_registrations,6,password_hash,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,pending_registrations,7,dream_college,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,pending_registrations,8,requested_code,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,pending_registrations,9,payload_json,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,pending_registrations,10,terms_accepted,INTEGER,NO,0,NO,NO,NO,INT,NO
+public,pending_registrations,11,terms_version,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,pending_registrations,12,privacy_version,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,pending_registrations,13,terms_accepted_at,TIMESTAMP WITH TIME ZONE,NO,,NO,NO,NO,DATETIME,NO
+public,pending_registrations,14,verification_token_hash,TEXT,NO,,NO,YES,NO,VARCHAR(255),NO
+public,pending_registrations,15,otp_hash,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,pending_registrations,16,otp_expires_at,TIMESTAMP WITH TIME ZONE,NO,,NO,NO,NO,DATETIME,NO
+public,pending_registrations,17,attempts,INTEGER,YES,0,NO,NO,NO,INT,YES
+public,pending_registrations,18,max_attempts,INTEGER,YES,5,NO,NO,NO,INT,YES
+public,pending_registrations,19,resend_count,INTEGER,YES,0,NO,NO,NO,INT,YES
+public,pending_registrations,20,last_sent_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,pending_registrations,21,email_verified,INTEGER,YES,0,NO,NO,NO,INT,YES
+public,pending_registrations,22,email_delivery_status,TEXT,YES,'pending',NO,NO,NO,VARCHAR(500),YES
+public,pending_registrations,23,brevo_message_id,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,pending_registrations,24,expires_at,TIMESTAMP WITH TIME ZONE,NO,,NO,NO,NO,DATETIME,NO
+public,pending_registrations,25,consumed_at,TIMESTAMP WITH TIME ZONE,YES,,NO,NO,NO,DATETIME,YES
+public,pending_registrations,26,created_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,registration_otp_challenges,1,id,BIGSERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,registration_otp_challenges,2,user_id,INTEGER,NO,,NO,NO,NO,BIGINT UNSIGNED,NO
+public,registration_otp_challenges,3,email,TEXT,NO,,NO,NO,NO,VARCHAR(120),NO
+public,registration_otp_challenges,4,phone,TEXT,NO,,NO,NO,NO,VARCHAR(120),NO
+public,registration_otp_challenges,5,purpose,TEXT,NO,'registration',NO,NO,NO,VARCHAR(120),NO
+public,registration_otp_challenges,6,otp_hash,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,registration_otp_challenges,7,expires_at,TIMESTAMP WITH TIME ZONE,NO,,NO,NO,NO,DATETIME,NO
+public,registration_otp_challenges,8,attempts,INTEGER,YES,0,NO,NO,NO,INT,YES
+public,registration_otp_challenges,9,max_attempts,INTEGER,YES,5,NO,NO,NO,INT,YES
+public,registration_otp_challenges,10,resend_count,INTEGER,YES,0,NO,NO,NO,INT,YES
+public,registration_otp_challenges,11,last_sent_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,registration_otp_challenges,12,email_verified,INTEGER,YES,0,NO,NO,NO,INT,YES
+public,registration_otp_challenges,13,mobile_verified,INTEGER,YES,0,NO,NO,NO,INT,YES
+public,registration_otp_challenges,14,email_delivery_status,TEXT,YES,'pending',NO,NO,NO,VARCHAR(500),YES
+public,registration_otp_challenges,15,sms_delivery_status,TEXT,YES,'pending',NO,NO,NO,VARCHAR(500),YES
+public,registration_otp_challenges,16,consumed_at,TIMESTAMP WITH TIME ZONE,YES,,NO,NO,NO,DATETIME,YES
+public,registration_otp_challenges,17,created_at,TIMESTAMP WITH TIME ZONE,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,opportunity_expiry_audit_logs,1,id,SERIAL,NO,,YES,NO,YES,BIGINT UNSIGNED,NO
+public,opportunity_expiry_audit_logs,2,record_id,TEXT,NO,,NO,NO,NO,VARCHAR(120),NO
+public,opportunity_expiry_audit_logs,3,source_table,TEXT,NO,,NO,NO,NO,VARCHAR(120),NO
+public,opportunity_expiry_audit_logs,4,title,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,opportunity_expiry_audit_logs,5,provider,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,opportunity_expiry_audit_logs,6,registration_deadline,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,opportunity_expiry_audit_logs,7,grace_period_expired_at,TEXT,NO,,NO,NO,NO,TEXT,NO
+public,opportunity_expiry_audit_logs,8,deleted_at,TIMESTAMP,YES,CURRENT_TIMESTAMP,NO,NO,NO,DATETIME,YES
+public,opportunity_expiry_audit_logs,9,sync_run_id,TEXT,YES,,NO,NO,NO,TEXT,YES
+public,opportunity_expiry_audit_logs,10,reason,TEXT,YES,'deadline_passed_48h',NO,NO,NO,VARCHAR(500),YES

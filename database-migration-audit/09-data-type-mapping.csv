@@ -1,0 +1,30 @@
+pg_type,mariadb_type,column_count,lossless,transformation_required,risk_level,sample_columns
+BIGSERIAL,BIGINT UNSIGNED,79,YES,Map to BIGINT UNSIGNED AUTO_INCREMENT,LOW,predictions.id; live_sessions.id; slot_bookings.id
+TEXT,TEXT,352,YES,Direct copy,LOW,predictions.exam; predictions.category; predictions.state
+INTEGER,INT,131,YES,Direct copy,LOW,predictions.rank; live_sessions.total_slots; live_sessions.booked_slots
+TIMESTAMP WITH TIME ZONE,DATETIME,134,NO (requires UTC normalization),Export AT TIME ZONE 'UTC',MEDIUM,predictions.timestamp; slot_bookings.created_at; users.updated_at
+TEXT,VARCHAR(500),93,CHECK LENGTH,Verify max string length <= VARCHAR(n) before import,MEDIUM,live_sessions.price; live_sessions.platform; users.role
+TEXT,VARCHAR(255),47,CHECK LENGTH,Verify max string length <= VARCHAR(n) before import,MEDIUM,users.email; users.phone; users.google_id
+BOOLEAN,TINYINT(1),47,YES,Map true/false to 1/0,LOW,users.consent_accepted; otp_verifications.verified; user_sessions.revoked
+TEXT,VARCHAR(120),39,CHECK LENGTH,Verify max string length <= VARCHAR(n) before import,MEDIUM,user_sessions.token_jti; two_factor_challenges.challenge_id; login_activity_logs.identifier
+INTEGER,BIGINT UNSIGNED,22,YES,Direct copy,LOW,user_sessions.user_id; student_profiles.user_id; mentor_profiles.user_id
+TEXT,VARCHAR(100),1,CHECK LENGTH,Verify max string length <= VARCHAR(n) before import,MEDIUM,role_permissions.role_code
+TEXT,VARCHAR(150),1,CHECK LENGTH,Verify max string length <= VARCHAR(n) before import,MEDIUM,role_permissions.permission_code
+REAL,DOUBLE,7,YES,Direct copy,LOW,colleges.rating; seniors.rating; college_reviews.rating
+DATE,DATE,15,YES,Direct copy,LOW,cutoff_records.verified_date; senior_availability.available_date; senior_bookings.session_date
+VARCHAR(120),TEXT,1,YES,Direct copy,LOW,official_announcements.source_key
+VARCHAR(255),TEXT,3,YES,Direct copy,LOW,official_announcements.source_name; official_announcements.exam_or_counselling; cutoff_import_logs.source_name
+VARCHAR(64),TEXT,1,YES,Direct copy,LOW,official_announcements.authority_code
+VARCHAR(120),VARCHAR(120),1,YES,Direct copy,LOW,official_announcements.announcement_category
+VARCHAR(128),TEXT,5,YES,Direct copy,LOW,official_announcements.checksum; college_rankings.accreditation; cutoff_import_logs.examination
+VARCHAR(64),VARCHAR(500),3,YES,Direct copy,LOW,official_announcements.verification_status; official_announcements.source_health; cutoff_import_logs.verification_status
+VARCHAR(255),VARCHAR(255),2,YES,Direct copy,LOW,college_fees.college_name; college_rankings.college_name
+VARCHAR(16),VARCHAR(500),1,YES,Direct copy,LOW,college_fees.currency
+VARCHAR(64),VARCHAR(255),2,YES,Direct copy,LOW,college_rankings.ranking_body; provider_sync_state.provider_key
+VARCHAR(128),VARCHAR(500),1,YES,Direct copy,LOW,cutoff_import_logs.triggered_by
+VARCHAR(64),VARCHAR(120),1,YES,Direct copy,LOW,hackathons_competitions_cache.source_api_name
+VARCHAR(32),VARCHAR(500),2,YES,Direct copy,LOW,hackathons_competitions_cache.mode; provider_sync_state.last_result
+JSONB,TEXT,1,YES,Direct copy,LOW,hackathons_competitions_cache.raw_response_json
+TIMESTAMP WITH TIME ZONE,TEXT,6,YES,Direct copy,LOW,provider_sync_state.last_successful_sync_at; provider_sync_state.next_eligible_sync_at; provider_sync_state.last_attempt_at
+SERIAL,BIGINT UNSIGNED,1,YES,Map to BIGINT UNSIGNED AUTO_INCREMENT,LOW,opportunity_expiry_audit_logs.id
+TIMESTAMP,DATETIME,1,YES,Direct copy,LOW,opportunity_expiry_audit_logs.deleted_at

@@ -1,0 +1,29 @@
+source_schema,constraint_name,referencing_table,referencing_column,referenced_table,referenced_column,on_delete,on_update,in_mariadb_target
+pg+mdb,fk_user_sessions_user_id,user_sessions,user_id,users,id,CASCADE,NO ACTION,YES
+pg+mdb,fk_student_profiles_user_id,student_profiles,user_id,users,id,CASCADE,NO ACTION,YES
+pg+mdb,fk_mentor_profiles_user_id,mentor_profiles,user_id,users,id,CASCADE,NO ACTION,YES
+pg+mdb,fk_admin_profiles_user_id,admin_profiles,user_id,users,id,CASCADE,NO ACTION,YES
+pg+mdb,fk_email_verification_tokens_user_id,email_verification_tokens,user_id,users,id,CASCADE,NO ACTION,YES
+pg+mdb,fk_password_reset_tokens_user_id,password_reset_tokens,user_id,users,id,CASCADE,NO ACTION,YES
+pg+mdb,fk_two_factor_challenges_user_id,two_factor_challenges,user_id,users,id,CASCADE,NO ACTION,YES
+pg+mdb,fk_senior_availability_senior_id,senior_availability,senior_id,seniors,id,CASCADE,NO ACTION,YES
+pg+mdb,fk_senior_bookings_senior_id,senior_bookings,senior_id,seniors,id,CASCADE,NO ACTION,YES
+pg+mdb,fk_zoom_meetings_booking_id,zoom_meetings,booking_id,senior_bookings,id,CASCADE,NO ACTION,YES
+pg+mdb,fk_session_feedback_senior_id,session_feedback,senior_id,seniors,id,CASCADE,NO ACTION,YES
+pg+mdb,fk_mentor_reviews_senior_id,mentor_reviews,senior_id,seniors,id,CASCADE,NO ACTION,YES
+pg+mdb,fk_mentor_reviews_session_id,mentor_reviews,session_id,senior_bookings,id,CASCADE,NO ACTION,YES
+pg+mdb,fk_service_purchases_service_id,service_purchases,service_id,counselling_services,id,NO ACTION,NO ACTION,YES
+pg+mdb,fk_choice_filling_cases_purchase_id,choice_filling_cases,purchase_id,service_purchases,id,CASCADE,NO ACTION,YES
+pg+mdb,fk_choice_filling_recommendations_case_id,choice_filling_recommendations,case_id,choice_filling_cases,id,CASCADE,NO ACTION,YES
+pg+mdb,fk_choice_filling_colleges_recommendation_id,choice_filling_colleges,recommendation_id,choice_filling_recommendations,id,CASCADE,NO ACTION,YES
+pg+mdb,fk_counselling_messages_request_id,counselling_messages,request_id,choice_filling_requests,id,CASCADE,NO ACTION,YES
+pg+mdb,fk_saved_hackathons_hackathon_id,saved_hackathons,hackathon_id,hackathons,id,CASCADE,NO ACTION,YES
+pg+mdb,fk_saved_opportunities_opportunity_id,saved_opportunities,opportunity_id,opportunities,id,CASCADE,NO ACTION,YES
+pg+mdb,fk_chat_conversations_user_id,chat_conversations,user_id,users,id,SET NULL,NO ACTION,YES
+pg+mdb,fk_chat_messages_conversation_id,chat_messages,conversation_id,chat_conversations,id,CASCADE,NO ACTION,YES
+pg+mdb,fk_exam_notifications_exam_code,exam_notifications,exam_code,entrance_exams,exam_code,CASCADE,NO ACTION,YES
+pg+mdb,fk_exam_schedules_exam_code,exam_schedules,exam_code,entrance_exams,exam_code,CASCADE,NO ACTION,YES
+pg+mdb,fk_exam_results_information_exam_code,exam_results_information,exam_code,entrance_exams,exam_code,CASCADE,NO ACTION,YES
+pg+mdb,fk_registration_otp_challenges_user_id,registration_otp_challenges,user_id,users,id,CASCADE,NO ACTION,YES
+mdb_only,fk_college_fees_college_id,college_fees,college_id,colleges,id,SET NULL,NO ACTION,YES
+mdb_only,fk_college_rankings_college_id,college_rankings,college_id,colleges,id,SET NULL,NO ACTION,YES
