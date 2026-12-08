@@ -152,6 +152,24 @@ final class AuthController
             'UPDATE pending_registrations SET email_delivery_status = ?, brevo_message_id = ? WHERE id = ?',
             [$delivery['status'], $delivery['messageId'] ?? null, $ins['lastID']]
         );
+        if (($delivery['status'] ?? '') === 'failed') {
+            Logger::audit(null, $email, $role, 'auth.otp_delivery_failed', 'pending_registration', (string)$ins['lastID'], 'failure', [
+                'correlationId' => $delivery['correlationId'] ?? null,
+                'errorCategory' => $delivery['errorCategory'] ?? 'provider_error',
+                'httpStatus' => $delivery['httpStatus'] ?? 0,
+            ], $server['REMOTE_ADDR'] ?? null);
+            $failStatus = ($delivery['errorCategory'] ?? '') === 'rate_limited'
+                ? 429
+                : (($delivery['errorCategory'] ?? '') === 'config_error' ? 503 : 502);
+            return Response::json([
+                'success' => false,
+                'code' => 'EMAIL_DELIVERY_FAILED',
+                'otpStored' => true,
+                'deliveryState' => 'failed',
+                'error' => 'Registration saved, but verification email could not be delivered: ' . ($delivery['error'] ?? 'Provider rejected request.'),
+                'email_delivery' => $delivery,
+            ], $failStatus);
+        }
         Logger::audit(null, $email, $role, 'auth.registration_pending', 'pending_registration', (string)$ins['lastID'], 'success', ['deliveryStatus' => $delivery['status']], $server['REMOTE_ADDR'] ?? null);
 
         $masked = self::maskEmail($email);
@@ -238,6 +256,24 @@ final class AuthController
             'UPDATE pending_registrations SET email_delivery_status = ?, brevo_message_id = ? WHERE id = ?',
             [$delivery['status'], $delivery['messageId'] ?? null, $pending['id']]
         );
+        if (($delivery['status'] ?? '') === 'failed') {
+            Logger::audit(null, $email, (string)$pending['role'], 'auth.otp_resend_failed', 'pending_registration', (string)$pending['id'], 'failure', [
+                'correlationId' => $delivery['correlationId'] ?? null,
+                'errorCategory' => $delivery['errorCategory'] ?? 'provider_error',
+                'httpStatus' => $delivery['httpStatus'] ?? 0,
+            ], $server['REMOTE_ADDR'] ?? null);
+            $failStatus = ($delivery['errorCategory'] ?? '') === 'rate_limited'
+                ? 429
+                : (($delivery['errorCategory'] ?? '') === 'config_error' ? 503 : 502);
+            return Response::json([
+                'success' => false,
+                'code' => 'EMAIL_DELIVERY_FAILED',
+                'otpStored' => true,
+                'deliveryState' => 'failed',
+                'error' => 'Failed to send verification email: ' . ($delivery['error'] ?? 'Provider rejected request.'),
+                'delivery' => ['email' => $delivery],
+            ], $failStatus);
+        }
         Logger::audit(null, $email, (string)$pending['role'], 'auth.registration_otp_resent', 'pending_registration', (string)$pending['id'], 'success', [], $server['REMOTE_ADDR'] ?? null);
 
         $masked = self::maskEmail($email);

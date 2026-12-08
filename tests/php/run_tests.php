@@ -759,4 +759,71 @@ HttpClient::resetForTests();
 $_ENV['PAYMENT_PROVIDER'] = 'mock';
 $pass('22. Authoritative pricing, validateCoupon parity, Razorpay refund lifecycle & service purchase security verified');
 
-echo "\nCompleted: {$passed}/22 PHP 8.2 migration test suites passed.\n";
+// 23. Brevo OTP Delivery, Error Classification, Resend Failure & Security Suite
+$_ENV['EMAIL_PROVIDER'] = 'brevo';
+$_ENV['BREVO_API_KEY'] = 'your_brevo_api_key_here';
+$_ENV['EMAIL_FROM_ADDRESS'] = 'your_verified_sender_email@example.com';
+
+$rBrevoCfg = callApi('POST', '/api/auth/register/student', ['name' => 'BrevoCfg', 'email' => 'brevo_cfg@test.com', 'mobile_number' => '9876543001', 'password' => 'Pass@1234', 'accepted_terms' => true], [], [], [], '', '127.0.0.23');
+assertTrue($rBrevoCfg['status'] === 503 && ($rBrevoCfg['body']['code'] ?? '') === 'EMAIL_DELIVERY_FAILED' && ($rBrevoCfg['body']['email_delivery']['errorCategory'] ?? '') === 'config_error', 'Placeholder Brevo config must return 503 config_error');
+
+$_ENV['BREVO_API_KEY'] = 'synthetic-brevo-mock-key-0000';
+$_ENV['EMAIL_FROM_ADDRESS'] = 'noreply@mycollegio.example';
+
+// 401 Auth failure
+HttpClient::$mockHandler = static fn(): array => ['ok' => false, 'status' => 401, 'body' => json_encode(['code' => 'unauthorized', 'message' => 'Key not found']), 'error' => null];
+$rBrevo401 = callApi('POST', '/api/auth/register/student', ['name' => 'Brevo401', 'email' => 'brevo_401@test.com', 'mobile_number' => '9876543002', 'password' => 'Pass@1234', 'accepted_terms' => true], [], [], [], '', '127.0.0.23');
+assertTrue($rBrevo401['status'] === 502 && ($rBrevo401['body']['email_delivery']['errorCategory'] ?? '') === 'auth_error', 'Brevo 401 must return 502 auth_error');
+
+// 400 Invalid sender
+HttpClient::$mockHandler = static fn(): array => ['ok' => false, 'status' => 400, 'body' => json_encode(['code' => 'invalid_parameter', 'message' => 'Unverified sender email']), 'error' => null];
+$rBrevoSender = callApi('POST', '/api/auth/register/student', ['name' => 'BrevoSnd', 'email' => 'brevo_snd@test.com', 'mobile_number' => '9876543003', 'password' => 'Pass@1234', 'accepted_terms' => true], [], [], [], '', '127.0.0.23');
+assertTrue($rBrevoSender['status'] === 502 && ($rBrevoSender['body']['email_delivery']['errorCategory'] ?? '') === 'invalid_sender', 'Brevo invalid sender must return 502 invalid_sender');
+
+// 400 Invalid recipient
+HttpClient::$mockHandler = static fn(): array => ['ok' => false, 'status' => 400, 'body' => json_encode(['code' => 'invalid_parameter', 'message' => 'Invalid recipient address']), 'error' => null];
+$rBrevoRec = callApi('POST', '/api/auth/register/student', ['name' => 'BrevoRec', 'email' => 'brevo_rec@test.com', 'mobile_number' => '9876543004', 'password' => 'Pass@1234', 'accepted_terms' => true], [], [], [], '', '127.0.0.23');
+assertTrue($rBrevoRec['status'] === 502 && ($rBrevoRec['body']['email_delivery']['errorCategory'] ?? '') === 'invalid_recipient', 'Brevo invalid recipient must return 502 invalid_recipient');
+
+// 429 Rate limit
+HttpClient::$mockHandler = static fn(): array => ['ok' => false, 'status' => 429, 'body' => json_encode(['code' => 'too_many_requests', 'message' => 'Too many requests']), 'error' => null];
+$rBrevo429 = callApi('POST', '/api/auth/register/student', ['name' => 'Brevo429', 'email' => 'brevo_429@test.com', 'mobile_number' => '9876543005', 'password' => 'Pass@1234', 'accepted_terms' => true], [], [], [], '', '127.0.0.23');
+assertTrue($rBrevo429['status'] === 429 && ($rBrevo429['body']['email_delivery']['errorCategory'] ?? '') === 'rate_limited', 'Brevo 429 must return 429 rate_limited');
+
+// Timeout
+HttpClient::$mockHandler = static fn(): array => ['ok' => false, 'status' => 0, 'body' => '', 'error' => 'Operation timed out after 10000 milliseconds'];
+$rBrevoTo = callApi('POST', '/api/auth/register/student', ['name' => 'BrevoTo', 'email' => 'brevo_to@test.com', 'mobile_number' => '9876543006', 'password' => 'Pass@1234', 'accepted_terms' => true], [], [], [], '', '127.0.0.23');
+assertTrue($rBrevoTo['status'] === 502 && ($rBrevoTo['body']['email_delivery']['errorCategory'] ?? '') === 'timeout', 'Brevo timeout must return 502 timeout');
+
+// DNS/TLS Exception
+HttpClient::$mockHandler = static function (): array {
+    throw new RuntimeException('SSL certificate problem: unable to get local issuer certificate');
+};
+$rBrevoTls = callApi('POST', '/api/auth/register/student', ['name' => 'BrevoTls', 'email' => 'brevo_tls@test.com', 'mobile_number' => '9876543007', 'password' => 'Pass@1234', 'accepted_terms' => true], [], [], [], '', '127.0.0.23');
+assertTrue($rBrevoTls['status'] === 502 && ($rBrevoTls['body']['email_delivery']['errorCategory'] ?? '') === 'network_or_tls', 'DNS/TLS exception must return 502 network_or_tls');
+
+// Brevo 201 Success: accepted with messageId, subject must NOT leak raw OTP
+$capturedBrevoPayload = null;
+HttpClient::$mockHandler = static function (string $m, string $u, array $h, ?string $b) use (&$capturedBrevoPayload): array {
+    $capturedBrevoPayload = json_decode((string)$b, true);
+    return ['ok' => true, 'status' => 201, 'body' => json_encode(['messageId' => '<brevo-test-msg-1>']), 'error' => null];
+};
+$rBrevoOk = callApi('POST', '/api/auth/register/student', ['name' => 'BrevoOk', 'email' => 'brevo_ok@test.com', 'mobile_number' => '9876543008', 'password' => 'Pass@1234', 'accepted_terms' => true], [], [], [], '', '127.0.0.23');
+assertTrue(
+    $rBrevoOk['status'] === 201
+    && ($rBrevoOk['body']['email_delivery']['status'] ?? '') === 'accepted'
+    && ($rBrevoOk['body']['email_delivery']['messageId'] ?? '') === '<brevo-test-msg-1>'
+    && is_array($capturedBrevoPayload)
+    && !preg_match('/\d{6}/', (string)($capturedBrevoPayload['subject'] ?? ''))
+    && !empty($capturedBrevoPayload['textContent'])
+    && !empty($capturedBrevoPayload['htmlContent']),
+    'Brevo 201 acceptance, payload structure, and non-OTP subject check failed'
+);
+$brevoRow = Database::get('SELECT email_delivery_status, brevo_message_id FROM pending_registrations WHERE email = ?', ['brevo_ok@test.com']);
+assertTrue(($brevoRow['email_delivery_status'] ?? '') === 'accepted' && ($brevoRow['brevo_message_id'] ?? '') === '<brevo-test-msg-1>', 'pending_registrations must persist brevo_message_id');
+
+HttpClient::resetForTests();
+$_ENV['EMAIL_PROVIDER'] = 'mock';
+$pass('23. Brevo OTP delivery, auth/sender/recipient/rate-limit/timeout/TLS failures & acceptance verified');
+
+echo "\nCompleted: {$passed}/23 PHP 8.2 migration test suites passed.\n";
