@@ -21,6 +21,8 @@ build/
 *.bak
 storage/documents/*
 !storage/documents/.gitkeep
+php-app/private/logs/
+php-app/private/storage/documents/
 
 # Logs & temporary files
 logs/

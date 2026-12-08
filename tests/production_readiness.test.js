@@ -313,7 +313,7 @@ test('7. Zero pseudo-data credentials or sample placeholder video URLs remain', 
     assert.equal(indexHtml.includes('openPseudoCredentialsModal'), false);
     assert.equal(indexHtml.includes('pseudoModal'), false);
 
-    const dataServiceJs = fs.readFileSync(path.join(__dirname, '../data_service.js'), 'utf8');
+    const dataServiceJs = fs.readFileSync(path.join(__dirname, '../src/services/data_service.js'), 'utf8');
     assert.equal(dataServiceJs.includes('youtube.com/watch?v=sample1'), false);
     assert.equal(dataServiceJs.includes('youtube.com/embed/sample1'), false);
 });

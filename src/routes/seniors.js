@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const { all, get, run } = require('../db/sqlite');
-const zoomService = require('../../zoom_service');
+const zoomService = require('../services/zoom_service');
 const { sendNotification } = require('../services/notification_service');
 
 // GET /api/seniors

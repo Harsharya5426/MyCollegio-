@@ -681,36 +681,6 @@
       }
     }
 
-    /* Google Sign-In Enhancements */
-    .btn-google-oneclick {
-      width: 100%;
-      height: 48px;
-      background: #FFFFFF;
-      border: 1.5px solid #FCE6A4;
-      border-radius: 12px;
-      color: #082447;
-      font-size: 0.95rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
-      transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-
-    .btn-google-oneclick:hover {
-      background: #FFF9EB;
-      border-color: #F7B519;
-      transform: translateY(-2px);
-      box-shadow: 0 8px 20px rgba(247, 181, 25, 0.25);
-    }
-
-    .btn-google-oneclick:active {
-      transform: translateY(0);
-    }
-
     /* Centered Tabs */
     .auth-tab-bar {
       display: flex;
@@ -1839,78 +1809,6 @@
       }
 
       window.location.replace(defaultTarget);
-    }
-
-    async function loginWithGoogleAccount(email, password, e) {
-      if (e) createSparkleBurst(e);
-      const role = currentSelectedRole;
-      const profileData = getProfileData(role);
-      const cleanEmail = String(email || '').trim();
-
-      if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
-        alert('Please enter a valid Google email address.');
-        return;
-      }
-
-      try {
-        const res = await fetch('/api/auth/google', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            email: cleanEmail,
-            name: cleanEmail.split('@')[0],
-            password: password || undefined,
-            role,
-            profileData
-          })
-        });
-        const data = await res.json();
-        if (data.success) {
-          saveAuthAndRedirect(data);
-        } else {
-          alert(data.error || 'Google login failed');
-        }
-      } catch (err) {
-        alert('Network error: ' + err.message);
-      }
-    }
-
-    function handleGoogleEmailPasswordLogin(e) {
-      if (e) e.preventDefault();
-      const email = document.getElementById('googleEmail')?.value.trim();
-      const password = document.getElementById('googlePassword')?.value;
-      if (!email) {
-        alert('Please enter your Google email address.');
-        return;
-      }
-      if (!password) {
-        alert('Please enter your password.');
-        return;
-      }
-      loginWithGoogleAccount(email, password, e);
-    }
-
-    function handleContinueWithGoogle(e) {
-      if (e) createSparkleBurst(e);
-      const typedEmail = document.getElementById('googleEmail')?.value.trim();
-      if (typedEmail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(typedEmail)) {
-        loginWithGoogleAccount(typedEmail, '', e);
-        return;
-      }
-      const chosen = window.prompt('Continue with Google \u2014 Enter your Google profile email:', '');
-      if (chosen && chosen.trim()) {
-        const email = chosen.trim();
-        if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-          if (document.getElementById('googleEmail')) document.getElementById('googleEmail').value = email;
-          loginWithGoogleAccount(email, '', e);
-        } else {
-          alert('Please enter a valid Google email address.');
-        }
-      }
-    }
-
-    async function handleGoogleLogin() {
-      handleContinueWithGoogle();
     }
 
     // Initialize role selector & email verification/reset query params on load

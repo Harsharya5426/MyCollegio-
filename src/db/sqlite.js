@@ -9,7 +9,7 @@ const {
     verifiedSeniors,
     hackathonsData,
     collegeReviewsData
-} = require('../../data_service');
+} = require('../services/data_service');
 
 let dbInstance = null;
 

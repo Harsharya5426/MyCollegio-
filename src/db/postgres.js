@@ -1,6 +1,9 @@
 const fs = require('fs');
 const path = require('path');
-const { Pool } = require('pg');
+const { Pool, types } = require('pg');
+
+// Ensure PostgreSQL COUNT(*) / BIGINT (OID 20) parses as JS integer rather than string '0'
+types.setTypeParser(20, (val) => (val === null ? null : parseInt(val, 10)));
 
 let pool = null;
 let initialized = false;
@@ -105,9 +108,31 @@ async function initPostgresDB() {
     const p = getPool();
     if (!p) throw new Error('DATABASE_URL is not configured for PostgreSQL.');
 
-    const schemaPath = path.join(__dirname, '..', '..', 'supabase_schema.sql');
+    const schemaPath = path.join(__dirname, '..', '..', 'database', 'supabase_schema.sql');
     const schemaSql = fs.readFileSync(schemaPath, 'utf8');
     await p.query(schemaSql);
+    await p.query(`
+        ALTER TABLE external_sources ADD COLUMN IF NOT EXISTS module TEXT;
+        ALTER TABLE external_sources ADD COLUMN IF NOT EXISTS integration_type TEXT;
+        ALTER TABLE external_sources ADD COLUMN IF NOT EXISTS sync_frequency_minutes INTEGER DEFAULT 360;
+        ALTER TABLE external_sources ADD COLUMN IF NOT EXISTS last_sync_status TEXT;
+        ALTER TABLE hackathons ADD COLUMN IF NOT EXISTS domain TEXT;
+        ALTER TABLE hackathons ADD COLUMN IF NOT EXISTS participation_type TEXT;
+        ALTER TABLE hackathons ADD COLUMN IF NOT EXISTS event_start_date TEXT;
+        ALTER TABLE hackathons ADD COLUMN IF NOT EXISTS event_end_date TEXT;
+        ALTER TABLE hackathons ADD COLUMN IF NOT EXISTS prize_pool TEXT;
+        ALTER TABLE hackathons ADD COLUMN IF NOT EXISTS rewards TEXT;
+        ALTER TABLE hackathons ADD COLUMN IF NOT EXISTS team_size TEXT;
+        ALTER TABLE hackathons ADD COLUMN IF NOT EXISTS registration_fee TEXT;
+        ALTER TABLE hackathons ADD COLUMN IF NOT EXISTS skills_categories TEXT;
+        ALTER TABLE hackathons ADD COLUMN IF NOT EXISTS official_website TEXT;
+        ALTER TABLE hackathons ADD COLUMN IF NOT EXISTS source_type TEXT;
+        ALTER TABLE hackathons ADD COLUMN IF NOT EXISTS source_key TEXT;
+        ALTER TABLE hackathons ADD COLUMN IF NOT EXISTS external_id TEXT;
+        ALTER TABLE hackathons ADD COLUMN IF NOT EXISTS source_url TEXT;
+        ALTER TABLE hackathons ADD COLUMN IF NOT EXISTS last_verified_at TIMESTAMP WITH TIME ZONE;
+        ALTER TABLE hackathons ADD COLUMN IF NOT EXISTS last_updated_date TIMESTAMP WITH TIME ZONE;
+    `);
     initialized = true;
     console.log('[DB] Connected to Supabase PostgreSQL & verified schema.');
 }

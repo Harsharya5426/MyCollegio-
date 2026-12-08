@@ -18,8 +18,15 @@ test('Multi-Platform College Opportunity Discovery Test Suite', async (t) => {
 
     await t.test('2. Database Schema: opportunities and saved_opportunities tables exist', async () => {
         await initDB();
-        const oppCols = await all('PRAGMA table_info(opportunities)');
-        const colNames = oppCols.map(c => c.name);
+        const getCols = async (tbl) => {
+            if (process.env.DATABASE_URL) {
+                const rows = await all("SELECT column_name AS name FROM information_schema.columns WHERE table_name = ?", [tbl]);
+                return rows.map(c => c.name);
+            }
+            const rows = await all(`PRAGMA table_info(${tbl})`);
+            return rows.map(c => c.name);
+        };
+        const colNames = await getCols('opportunities');
 
         const requiredCols = [
             'id', 'title', 'description', 'organiser', 'source_platform',
@@ -33,8 +40,7 @@ test('Multi-Platform College Opportunity Discovery Test Suite', async (t) => {
             assert.ok(colNames.includes(col), `Column "${col}" must exist in opportunities table`);
         }
 
-        const savedCols = await all('PRAGMA table_info(saved_opportunities)');
-        const savedColNames = savedCols.map(c => c.name);
+        const savedColNames = await getCols('saved_opportunities');
         assert.ok(savedColNames.includes('student_email'), 'student_email column must exist in saved_opportunities');
         assert.ok(savedColNames.includes('opportunity_id'), 'opportunity_id column must exist in saved_opportunities');
     });
@@ -79,7 +85,7 @@ test('Multi-Platform College Opportunity Discovery Test Suite', async (t) => {
             organisation: { name: 'IIT Delhi Techfest' },
             type: 'competitions',
             url: 'https://unstop.com/competitions/national-coding-championship-2026-1836017',
-            registration_end: '2026-12-10 23:59:59',
+            registration_end: new Date(Date.now() + 20 * 86400000).toISOString().slice(0, 19).replace('T', ' '),
             start_date: '2026-12-12',
             end_date: '2026-12-14',
             prizes: 'INR 1,50,000',

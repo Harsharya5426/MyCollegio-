@@ -92,7 +92,7 @@ async function seedNationalAdmissionsData(dbRun, dbGet) {
             await dbRun(`
                 INSERT INTO entrance_exams
                 (exam_code, name, conducting_body, category, level, official_website, description, frequency, mode, scoring_system, qualifying_criteria, participating_institutions_count, is_active)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, TRUE)
             `, [
                 ex.exam_code, ex.name, ex.conducting_body, ex.category, ex.level,
                 ex.official_website, ex.description, ex.frequency, ex.mode,
@@ -160,7 +160,7 @@ async function seedNationalAdmissionsData(dbRun, dbGet) {
         for (const n of notices) {
             await dbRun(`
                 INSERT INTO exam_notifications (exam_code, title, description, notice_date, category, pdf_url, official_source_url, academic_year, is_active)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, TRUE)
             `, [n.exam_code, n.title, n.description, n.notice_date, n.category, n.pdf_url, n.official_source_url, n.academic_year]);
         }
     }
@@ -214,7 +214,7 @@ async function seedNationalAdmissionsData(dbRun, dbGet) {
             await dbRun(`
                 INSERT INTO exam_schedules (exam_code, academic_year, session_name, event_name, start_date, end_date, is_revised, official_source_url)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-            `, [s.exam_code, s.academic_year, s.session_name, s.event_name, s.start_date, s.end_date, s.is_revised, s.official_source_url]);
+            `, [s.exam_code, s.academic_year, s.session_name, s.event_name, s.start_date, s.end_date, Boolean(s.is_revised), s.official_source_url]);
         }
     }
 
@@ -930,7 +930,7 @@ async function seedNationalAdmissionsData(dbRun, dbGet) {
             await dbRun(`
                 INSERT INTO counselling_processes
                 (authority_code, process_code, title, stream, quota_type, exam_codes, rounds_count, choice_filling_rules, seat_allotment_rules, reporting_rules, stray_vacancy_rules, official_portal_url, academic_year, is_active)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, TRUE)
             `, [
                 p.authority_code, p.process_code, p.title, p.stream, p.quota_type,
                 p.exam_codes, p.rounds_count, p.choice_filling_rules, p.seat_allotment_rules,

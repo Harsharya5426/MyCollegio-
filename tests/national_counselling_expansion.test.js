@@ -27,7 +27,10 @@ test('National & State-Level Admission & Counselling Data Integration Test Suite
 
     await t.test('1. Database Tables & Schema Validation', async () => {
         await initDB();
-        const tables = await all("SELECT name FROM sqlite_master WHERE type='table'");
+        const isPg = Boolean(process.env.DATABASE_URL);
+        const tables = isPg
+            ? await all("SELECT table_name AS name FROM information_schema.tables WHERE table_schema = 'public'")
+            : await all("SELECT name FROM sqlite_master WHERE type='table'");
         const tableNames = tables.map(t => t.name);
 
         const requiredTables = [
@@ -48,7 +51,9 @@ test('National & State-Level Admission & Counselling Data Integration Test Suite
         }
 
         // Check counselling_authorities columns
-        const authCols = (await all('PRAGMA table_info(counselling_authorities)')).map(c => c.name);
+        const authCols = isPg
+            ? (await all("SELECT column_name AS name FROM information_schema.columns WHERE table_name = 'counselling_authorities'")).map(c => c.name)
+            : (await all('PRAGMA table_info(counselling_authorities)')).map(c => c.name);
         assert.ok(authCols.includes('state'), 'counselling_authorities must have state');
         assert.ok(authCols.includes('stream'), 'counselling_authorities must have stream');
         assert.ok(authCols.includes('quota_scope'), 'counselling_authorities must have quota_scope');
@@ -189,8 +194,8 @@ test('National & State-Level Admission & Counselling Data Integration Test Suite
         const schedules = await admissionService.getSchedules();
         assert.ok(schedules.length > 0, 'Round schedules must exist');
 
-        // Test revision flag
-        const revised = schedules.filter(s => s.is_revised === 1);
+        // Test revision flag (boolean true in Postgres, 1 in SQLite)
+        const revised = schedules.filter(s => Boolean(s.is_revised));
         assert.ok(revised.length > 0, 'Should have verified revised timeline entries');
         for (const r of revised) {
             assert.ok(r.revision_notes, 'Revised events must include revision notes explaining changes');

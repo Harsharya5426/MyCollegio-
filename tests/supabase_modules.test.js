@@ -142,7 +142,7 @@ test('5. Counselling Services Purchase: Verify payment and auto-assign counsello
 
     const res = await fetch(`${baseUrl}/api/counselling-services/purchase/verify`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${superAdminToken}` },
         body: JSON.stringify(verifyPayload)
     });
 
