@@ -859,7 +859,7 @@
                         </div>
 
                         <!-- Password Login Form (Registered Accounts Only) -->
-                        <form id="mcAuthGoogleForm">
+                        <form id="mcAuthLoginForm">
                             <div style="margin-bottom:12px;">
                                 <label style="display:block;font-size:0.78rem;font-weight:700;margin-bottom:4px;color:var(--text-muted);text-transform:uppercase;">Email Address</label>
                                 <input type="text" id="mcAuthEmail" class="mc-card-input" placeholder="Enter your email address" required>
@@ -880,10 +880,10 @@
                 // Wiring modal buttons
                 document.getElementById('mcCloseAuth').onclick = () => modal.classList.remove('open');
 
-                const formGoogle = document.getElementById('mcAuthGoogleForm');
+                const formLogin = document.getElementById('mcAuthLoginForm');
 
                 // Email & Password login submit (Enforces registration first)
-                formGoogle.onsubmit = async (e) => {
+                formLogin.onsubmit = async (e) => {
                     e.preventDefault();
                     const identifier = document.getElementById('mcAuthEmail').value.trim();
                     const password = document.getElementById('mcAuthPassword').value;

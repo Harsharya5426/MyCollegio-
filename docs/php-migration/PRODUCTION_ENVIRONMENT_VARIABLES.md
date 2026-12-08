@@ -10,7 +10,6 @@
 | `ADMIN_PASSCODE` | Passcode for `role-upgrade` to admin/counsellor | **Yes** | `AuthController.php` | **Yes** | Strong random string |
 | `CRON_SECRET` | `X-Cron-Secret` header for web cron fallback | **Yes** | `Router.php`, `OpportunitiesController.php`, `AdminController.php` | **Yes** | Strong random string |
 | `FRONTEND_URL`, `BACKEND_URL`, `APP_URL`, `CORS_ALLOWED_ORIGINS` | Origin allowlist & links (`https://...`) | **Yes** | `env.php`, `Security.php` | No | Non-empty `CORS_ALLOWED_ORIGINS` in prod |
-| `GOOGLE_CLIENT_ID` | Google Identity Services OAuth Client ID (`aud` check) | **Yes (for Google Login)** | `GoogleTokenVerifier.php`, `AuthController.php` | No (Client ID) | Matches Google Cloud Console Web Client ID |
 | `EMAIL_PROVIDER`, `BREVO_API_KEY`, `EMAIL_FROM_ADDRESS`, `EMAIL_FROM_NAME` | Brevo transactional OTP email delivery | **Yes** | `OtpDeliveryService.php` | **Yes (`BREVO_API_KEY`)** | `EMAIL_PROVIDER=brevo`; verified sender email |
 | `PAYMENT_PROVIDER`, `PAYMENT_KEY_ID`, `PAYMENT_KEY_SECRET`, `PAYMENT_WEBHOOK_SECRET` | Razorpay orders, checkout & HMAC webhooks | **Yes** | `PaymentsController.php`, `PlatformController.php`, `env.php` | **Yes (Secret & Webhook)** | `PAYMENT_PROVIDER=razorpay` in live prod; webhook secret >= 16 chars |
 | `ZOOM_ACCOUNT_ID`, `ZOOM_CLIENT_ID`, `ZOOM_CLIENT_SECRET` | Zoom Server-to-Server OAuth 1-on-1 meetings | Optional (fallback if unset) | `ZoomService.php` | **Yes** | Test meeting creation in sandbox |

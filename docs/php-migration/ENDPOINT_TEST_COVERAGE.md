@@ -4,8 +4,8 @@
 
 ## Coverage Summary
 - **Total Unique Node.js Endpoints (`(METHOD, path)`):** 221
-- **Route-Mapped & Syntax-Checked in PHP:** 221 (225 mapped entries)
-- **Directly Endpoint-Tested (SQLite and/or MariaDB 10.4):** 58
+- **Route-Mapped & Syntax-Checked in PHP:** 220 active (223 mapped entries; `POST /api/auth/google` intentionally decommissioned for email+password-only auth)
+- **Directly Endpoint-Tested (SQLite and/or MariaDB 10.4):** 57
 - **Directly Integration-Tested on Live MariaDB 10.4:** 40
 - **Implemented Only (Not Directly Exercised by Tests):** 163
 - **Verified Against MilesWeb Hosting (11.4 + Apache):** 0 *(prohibited until deployment approval)*
@@ -36,7 +36,7 @@
 | `POST /api/auth/resend-registration-otp` | `Security::checkRateLimit('auth_strict', $ip, 15, 60)` | Public | None | Aligned | SQLite Suite 12 | **Tested (SQLite)** | Run against MariaDB & MilesWeb 11.4 |
 | `POST /api/auth/forgot-password` | `Security::checkRateLimit('auth_strict', $ip, 15, 60)` | Public | None | Aligned | SQLite Suite 13, 17; MariaDB Suite 5 | **Tested (SQLite + MariaDB)** | Verify on MilesWeb MariaDB 11.4 |
 | `POST /api/auth/reset-password` | `Security::checkRateLimit('auth_strict', $ip, 15, 60)` | Public | None | Aligned | SQLite Suite 13; MariaDB Suite 5 | **Tested (SQLite + MariaDB)** | Verify on MilesWeb MariaDB 11.4 |
-| `POST /api/auth/google` | `AuthController::googleLogin($body, $server)` | Public | None | Aligned | SQLite Suite 17, 19 | **Tested (SQLite)** | Run against MariaDB & MilesWeb 11.4 |
+| `POST /api/auth/google` | *(Decommissioned — returns `404`)* | Public | None | Intentionally Removed | SQLite Suite 17, 19 | **Decommissioned** | Email+password only (`google_id` retained as legacy/unused) |
 | `POST /api/auth/demo-login` | `AuthController::demoLogin($body, $server)` | Public | None | Aligned | SQLite Suite 17 | **Tested (SQLite)** | Run against MariaDB & MilesWeb 11.4 |
 | `GET /api/auth/me` | `AuthController::me($authContext)` | Required | Owner / Auth user | Aligned | SQLite Suite 9, 13, 15, 17 | **Tested (SQLite)** | Run against MariaDB & MilesWeb 11.4 |
 | `PUT /api/auth/dream-college` | `AuthController::updateDreamCollege($authContext, $body, $server)` | Required | Owner / Auth user | Aligned | SQLite Suite 15 | **Tested (SQLite)** | Run against MariaDB & MilesWeb 11.4 |

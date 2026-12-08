@@ -681,36 +681,6 @@
       }
     }
 
-    /* Google Sign-In Enhancements */
-    .btn-google-oneclick {
-      width: 100%;
-      height: 48px;
-      background: #FFFFFF;
-      border: 1.5px solid #FCE6A4;
-      border-radius: 12px;
-      color: #082447;
-      font-size: 0.95rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
-      transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-
-    .btn-google-oneclick:hover {
-      background: #FFF9EB;
-      border-color: #F7B519;
-      transform: translateY(-2px);
-      box-shadow: 0 8px 20px rgba(247, 181, 25, 0.25);
-    }
-
-    .btn-google-oneclick:active {
-      transform: translateY(0);
-    }
-
     /* Centered Tabs */
     .auth-tab-bar {
       display: flex;
@@ -1839,90 +1809,6 @@
       }
 
       window.location.replace(defaultTarget);
-    }
-
-    async function loginWithGoogleCredential(idToken, e) {
-      if (e) createSparkleBurst(e);
-      const role = currentSelectedRole;
-      const profileData = getProfileData(role);
-      if (!idToken) {
-        alert('Google Sign-In did not return a verified ID token.');
-        return;
-      }
-
-      try {
-        const res = await fetch('/api/auth/google', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            idToken,
-            role,
-            profileData
-          })
-        });
-        const data = await res.json();
-        if (data.success) {
-          saveAuthAndRedirect(data);
-        } else {
-          alert(data.error || 'Google login failed');
-        }
-      } catch (err) {
-        alert('Network error: ' + err.message);
-      }
-    }
-
-    async function handleGoogleEmailPasswordLogin(e) {
-      if (e) e.preventDefault();
-      const email = document.getElementById('googleEmail')?.value.trim();
-      const password = document.getElementById('googlePassword')?.value;
-      if (!email || !password) {
-        alert('Please enter your registered email and password.');
-        return;
-      }
-      const res = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password, role: currentSelectedRole })
-      });
-      const data = await res.json();
-      if (data.success) {
-        saveAuthAndRedirect(data);
-      } else {
-        alert(data.error || 'Sign in failed.');
-      }
-    }
-
-    async function handleContinueWithGoogle(e) {
-      if (e) createSparkleBurst(e);
-      try {
-        const cfgRes = await fetch('/api/auth/google/config');
-        const cfg = await cfgRes.json();
-        if (!cfg.configured || !cfg.clientId) {
-          alert('Google Sign-In is not configured on this server yet. Please sign in with your registered email and password.');
-          return;
-        }
-        if (!window.google || !window.google.accounts || !window.google.accounts.id) {
-          await new Promise((resolve, reject) => {
-            const s = document.createElement('script');
-            s.src = 'https://accounts.google.com/gsi/client';
-            s.async = true;
-            s.onload = resolve;
-            s.onerror = () => reject(new Error('Failed to load Google Sign-In script.'));
-            document.head.appendChild(s);
-          });
-        }
-        window.google.accounts.id.initialize({
-          client_id: cfg.clientId,
-          callback: (resp) => loginWithGoogleCredential(resp?.credential || '', e)
-        });
-        window.google.accounts.id.prompt();
-      } catch (err) {
-        alert('Google Sign-In unavailable: ' + err.message);
-      }
-    }
-
-    async function handleGoogleLogin() {
-      return handleContinueWithGoogle();
     }
 
     // Initialize role selector & email verification/reset query params on load

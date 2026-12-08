@@ -370,9 +370,9 @@ Database::run("UPDATE email_verification_tokens SET otp_hash = ? WHERE email = '
 $rVerEmail = callApi('POST', '/api/auth/verify-email', ['email' => 'unver@test.com', 'otp' => $verOtp], [], [], [], '', '127.0.0.17');
 assertTrue($rVerEmail['status'] === 200 && (int)$rVerEmail['body']['user']['email_verified'] === 1, 'Verify email failed');
 
-// Update Suite 17 Google test to use verified ID token rather than email-only bypass
-$rGoogleMissing = callApi('POST', '/api/auth/google', ['email' => 'ghost@test.com'], [], [], [], '', '127.0.0.17');
-assertTrue($rGoogleMissing['status'] === 400, 'Google login without idToken must return 400');
+// Suite 17: Google auth routes must be completely removed (404)
+assertTrue(callApi('POST', '/api/auth/google', ['email' => 'ghost@test.com'], [], [], [], '', '127.0.0.17')['status'] === 404, 'Removed POST /api/auth/google must return 404');
+assertTrue(callApi('GET', '/api/auth/google/config', [], [], [], [], '', '127.0.0.17')['status'] === 404, 'Removed GET /api/auth/google/config must return 404');
 
 $rDemoOk = callApi('POST', '/api/auth/demo-login', ['email' => 'unver@test.com'], [], [], [], '', '127.0.0.17');
 assertTrue($rDemoOk['status'] === 200, 'Demo login in test mode failed');
@@ -402,7 +402,7 @@ for ($i = 0; $i < 18; $i++) {
     }
 }
 assertTrue($hit429, 'Auth strict rate limiter must trigger 429');
-$pass('17. Full Auth parity (verify-email, resend-verification, google, demo-login, role-upgrade, rate-limit) verified');
+$pass('17. Full Auth parity (verify-email, resend-verification, google-removed, demo-login, role-upgrade, rate-limit) verified');
 
 // 18. Security Configuration Fail-Closed Tests (Env, HashToken, Cron & Public Entry Point)
 $origEnv = $_ENV;
@@ -475,60 +475,15 @@ $_ENV = $origEnv;
 Env::resetForTests();
 $pass('18. Fail-closed env/secret validation, hashToken guard, cron & api_router invalid-config checks verified');
 
-// 19. Mandatory Cryptographic Google ID-Token Verification Regression Suite
-$_ENV['GOOGLE_CLIENT_ID'] = 'test-google-client-id.apps.googleusercontent.com';
-$opensslCfg = ['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA];
-foreach (['C:/xampp/apache/conf/openssl.cnf', 'C:/xampp/php/extras/openssl/openssl.cnf'] as $cnfPath) {
-    if (is_file($cnfPath)) {
-        $opensslCfg['config'] = $cnfPath;
-        break;
-    }
-}
-$rsa = openssl_pkey_new($opensslCfg);
-$rsa2 = openssl_pkey_new($opensslCfg);
-$det = openssl_pkey_get_details($rsa);
-$b64u = static fn(string $bin): string => rtrim(strtr(base64_encode($bin), '+/', '-_'), '=');
-$jwkN = $b64u($det['rsa']['n']);
-$jwkE = $b64u($det['rsa']['e']);
-GoogleTokenVerifier::$jwksFetcher = static fn(): array => [
-    'keys' => [['kty' => 'RSA', 'kid' => 'test-kid-1', 'alg' => 'RS256', 'use' => 'sig', 'n' => $jwkN, 'e' => $jwkE]],
-];
-$signJwt = static function (array $hdr, array $pld, $privKey) use ($b64u): string {
-    $in = $b64u(json_encode($hdr)) . '.' . $b64u(json_encode($pld));
-    openssl_sign($in, $sig, $privKey, OPENSSL_ALGO_SHA256);
-    return $in . '.' . $b64u($sig);
-};
-$baseClaims = [
-    'iss' => 'https://accounts.google.com',
-    'aud' => 'test-google-client-id.apps.googleusercontent.com',
-    'sub' => 'google-sub-unver-1',
-    'email' => 'unver@test.com',
-    'email_verified' => true,
-    'iat' => time() - 10,
-    'exp' => time() + 3600,
-];
-$hdr = ['alg' => 'RS256', 'kid' => 'test-kid-1', 'typ' => 'JWT'];
-
-assertTrue(callApi('POST', '/api/auth/google', [], [], [], [], '', '127.0.0.19')['status'] === 400, 'Missing idToken must fail');
-assertTrue(callApi('POST', '/api/auth/google', ['idToken' => '   '], [], [], [], '', '127.0.0.19')['status'] === 400, 'Empty idToken must fail');
-assertTrue(callApi('POST', '/api/auth/google', ['idToken' => 'not.a.valid'], [], [], [], '', '127.0.0.19')['status'] === 400, 'Malformed idToken must fail');
-$forgedAlgNone = $b64u(json_encode(['alg' => 'none', 'kid' => 'test-kid-1'])) . '.' . $b64u(json_encode($baseClaims)) . '.sig';
-assertTrue(callApi('POST', '/api/auth/google', ['idToken' => $forgedAlgNone], [], [], [], '', '127.0.0.19')['status'] === 401, 'Forged alg=none token must fail');
-$badSigTok = $signJwt($hdr, $baseClaims, $rsa2);
-assertTrue(callApi('POST', '/api/auth/google', ['idToken' => $badSigTok], [], [], [], '', '127.0.0.19')['status'] === 401, 'Wrong RSA signature must fail');
-assertTrue(callApi('POST', '/api/auth/google', ['idToken' => $signJwt($hdr, array_merge($baseClaims, ['aud' => 'other-client']), $rsa)], [], [], [], '', '127.0.0.19')['status'] === 401, 'Wrong aud must fail');
-assertTrue(callApi('POST', '/api/auth/google', ['idToken' => $signJwt($hdr, array_merge($baseClaims, ['iss' => 'https://evil.example']), $rsa)], [], [], [], '', '127.0.0.19')['status'] === 401, 'Wrong iss must fail');
-assertTrue(callApi('POST', '/api/auth/google', ['idToken' => $signJwt($hdr, array_merge($baseClaims, ['exp' => time() - 5]), $rsa)], [], [], [], '', '127.0.0.19')['status'] === 401, 'Expired token must fail');
-assertTrue(callApi('POST', '/api/auth/google', ['idToken' => $signJwt($hdr, array_merge($baseClaims, ['email_verified' => false]), $rsa)], [], [], [], '', '127.0.0.19')['status'] === 401, 'Unverified email must fail');
-
-// Client-supplied admin email cannot impersonate admin when token belongs to unver@test.com
-$validTok = $signJwt($hdr, $baseClaims, $rsa);
-$rImpersonate = callApi('POST', '/api/auth/google', ['idToken' => $validTok, 'email' => 'admin@test.com', 'role' => 'admin'], [], [], [], '', '127.0.0.19');
-assertTrue($rImpersonate['status'] === 403, 'Role mismatch / admin impersonation via client body must be blocked');
-$rGoogleValid = callApi('POST', '/api/auth/google', ['idToken' => $validTok, 'email' => 'admin@test.com'], [], [], [], '', '127.0.0.19');
-assertTrue($rGoogleValid['status'] === 200 && $rGoogleValid['body']['user']['email'] === 'unver@test.com', 'Valid Google ID token must authenticate strictly as token email, ignoring client email');
-GoogleTokenVerifier::resetForTests();
-$pass('19. Mandatory cryptographic Google ID-token verification (all invalid/forged/impersonation cases) verified');
+// 19. Email + Password Only Authentication Regression Suite (Google Auth Removed)
+assertTrue(callApi('GET', '/api/auth/google/config', [], [], [], [], '', '127.0.0.19')['status'] === 404, 'GET /api/auth/google/config must return 404');
+assertTrue(callApi('POST', '/api/auth/google', ['idToken' => 'fake-token'], [], [], [], '', '127.0.0.19')['status'] === 404, 'POST /api/auth/google must return 404');
+assertTrue(callApi('POST', '/api/auth/login', ['email' => 'unver@test.com'], [], [], [], '', '127.0.0.19')['status'] === 400, 'Email-only login without password must fail');
+assertTrue(callApi('POST', '/api/auth/login', ['email' => 'unver@test.com', 'password' => 'WrongPass@999'], [], [], [], '', '127.0.0.19')['status'] === 401, 'Wrong password login must fail with 401');
+assertTrue(in_array(callApi('POST', '/api/auth/login', ['email' => 'missing-user@test.com', 'password' => 'Pass@1234'], [], [], [], '', '127.0.0.19')['status'], [401, 404], true), 'Unregistered email login must fail');
+$rEmailPassOk = callApi('POST', '/api/auth/login', ['email' => 'unver@test.com', 'password' => 'Pass@1234'], [], [], [], '', '127.0.0.19');
+assertTrue($rEmailPassOk['status'] === 200 && $rEmailPassOk['body']['user']['email'] === 'unver@test.com', 'Verified email+password login must succeed');
+$pass('19. Email+password-only authentication and Google auth removal verified');
 
 // 20. Coupon Atomic Redemption, Retry Idempotency, Expiry, Disabled, Exhausted & Unlimited Regression
 $cSess = Database::get("SELECT id FROM user_sessions WHERE user_id = (SELECT id FROM users WHERE email = 'unver@test.com') ORDER BY id DESC LIMIT 1");
