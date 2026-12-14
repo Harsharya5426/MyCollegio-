@@ -114,6 +114,11 @@
         font-size: 0.78rem;
         color: #94A3B8;
       }
+      .mc-footer-credit {
+        opacity: 0.42;
+        font-size: 0.74rem;
+        letter-spacing: 0.02em;
+      }
       @media (max-width: 960px) {
         .mc-footer-proof { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         .mc-footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -187,6 +192,7 @@
         </div>
         <div class="mc-footer-bottom">
           <span>&copy; ${new Date().getFullYear()} MyCollegio. All rights reserved.</span>
+          <span class="mc-footer-credit">Developed by TechnoCat Arya</span>
           <span>Historical cutoffs &amp; external competition links are for informational guidance.</span>
         </div>
       </div>
