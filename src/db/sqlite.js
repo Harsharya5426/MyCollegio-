@@ -526,6 +526,28 @@ async function initDB() {
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     )`);
 
+    // 4A. PLATFORM FEEDBACK (Authenticated Student & Mentor Feedback)
+    await run(`CREATE TABLE IF NOT EXISTS platform_feedback (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER NOT NULL,
+        user_role TEXT NOT NULL,
+        category TEXT NOT NULL,
+        rating INTEGER NOT NULL,
+        subject TEXT NOT NULL,
+        description TEXT NOT NULL,
+        suggestions TEXT DEFAULT '',
+        page_or_feature TEXT DEFAULT '',
+        submission_fingerprint TEXT,
+        status TEXT NOT NULL DEFAULT 'new',
+        admin_response TEXT DEFAULT '',
+        reviewed_by INTEGER,
+        reviewed_at DATETIME,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+        FOREIGN KEY (reviewed_by) REFERENCES users(id) ON DELETE SET NULL
+    )`);
+
     // 4B. MULTI-CRITERIA MENTOR RATINGS & REVIEWS
     await run(`CREATE TABLE IF NOT EXISTS mentor_reviews (
         id INTEGER PRIMARY KEY AUTOINCREMENT,

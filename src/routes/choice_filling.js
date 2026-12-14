@@ -1,14 +1,25 @@
 const express = require('express');
 const router = express.Router();
 const { run, get, all } = require('../db/sqlite');
-const { requireAuth, optionalAuth } = require('../middleware/auth');
+const { requireAuth } = require('../middleware/auth');
 const { requireModule } = require('../middleware/rbac');
+
+function canAccessChoiceCase(user, caseItem) {
+    if (!user || !caseItem) return false;
+    const userEmail = String(user.email || '').trim().toLowerCase();
+    const isAdmin = ['counselling_admin', 'super_admin', 'admin'].includes(user.role);
+    const isOwner = userEmail && String(caseItem.student_email || '').trim().toLowerCase() === userEmail;
+    const isAssignedCounsellor = user.role === 'counsellor'
+        && userEmail
+        && String(caseItem.assigned_counsellor_email || '').trim().toLowerCase() === userEmail;
+    return isAdmin || isOwner || isAssignedCounsellor;
+}
 
 /**
  * 1. POST /api/choice-filling/cases
  * Student submits or updates counselling intake info for choice-filling
  */
-router.post('/cases', optionalAuth, async (req, res) => {
+router.post('/cases', requireAuth, async (req, res) => {
     try {
         const {
             purchase_id,
@@ -38,8 +49,8 @@ router.post('/cases', optionalAuth, async (req, res) => {
             return res.status(400).json({ success: false, error: 'Home state is required for quota eligibility.' });
         }
 
-        const studentEmail = (req.user && req.user.email) || student_email || 'student@mycollegio.in';
-        const studentFullName = student_name || (req.user && req.user.name) || 'Student';
+        const studentEmail = String(req.user.email || '').trim().toLowerCase();
+        const studentFullName = String(req.user.name || student_name || 'Student').trim();
         const phone = student_phone || (req.user && req.user.phone) || '9999999999';
 
         const prefCollegesStr = Array.isArray(preferred_colleges) ? preferred_colleges.join(', ') : (preferred_colleges || '');
@@ -136,12 +147,18 @@ router.post('/cases', optionalAuth, async (req, res) => {
  * 2. GET /api/choice-filling/cases/:id
  * Retrieve case details, recommended choices, and messages
  */
-router.get('/cases/:id', optionalAuth, async (req, res) => {
+router.get('/cases/:id', requireAuth, async (req, res) => {
     try {
-        const id = parseInt(req.params.id, 10);
+        const id = Number(req.params.id);
+        if (!Number.isInteger(id) || id <= 0) {
+            return res.status(400).json({ success: false, error: 'Invalid case ID.' });
+        }
         const caseItem = await get('SELECT * FROM choice_filling_cases WHERE id = ?', [id]);
         if (!caseItem) {
             return res.status(404).json({ success: false, error: 'Choice filling case not found' });
+        }
+        if (!canAccessChoiceCase(req.user, caseItem)) {
+            return res.status(403).json({ success: false, error: 'Forbidden: You are not authorized to view this choice-filling case.' });
         }
 
         // Fetch recommendations if any
@@ -351,14 +368,20 @@ router.post('/cases/:id/recommendations', requireAuth, async (req, res) => {
  * 6. GET /api/choice-filling/cases/:id/export
  * Download choice filling list in formatted JSON or CSV format
  */
-router.get('/cases/:id/export', optionalAuth, async (req, res) => {
+router.get('/cases/:id/export', requireAuth, async (req, res) => {
     try {
-        const caseId = parseInt(req.params.id, 10);
+        const caseId = Number(req.params.id);
+        if (!Number.isInteger(caseId) || caseId <= 0) {
+            return res.status(400).json({ success: false, error: 'Invalid case ID.' });
+        }
         const format = (req.query.format || 'json').toLowerCase();
 
         const caseItem = await get('SELECT * FROM choice_filling_cases WHERE id = ?', [caseId]);
         if (!caseItem) {
             return res.status(404).json({ success: false, error: 'Case not found' });
+        }
+        if (!canAccessChoiceCase(req.user, caseItem)) {
+            return res.status(403).json({ success: false, error: 'Forbidden: You are not authorized to export this choice-filling case.' });
         }
 
         const recommendation = await get('SELECT * FROM choice_filling_recommendations WHERE case_id = ? ORDER BY version DESC LIMIT 1', [caseId]);
@@ -418,11 +441,14 @@ router.get('/cases/:id/export', optionalAuth, async (req, res) => {
  * 7. POST /api/choice-filling/cases/:id/messages
  * Send message between student and assigned counsellor
  */
-router.post('/cases/:id/messages', optionalAuth, async (req, res) => {
+router.post('/cases/:id/messages', requireAuth, async (req, res) => {
     try {
-        const caseId = parseInt(req.params.id, 10);
-        const { message, sender_name, sender_role } = req.body;
-        if (!message || !message.trim()) {
+        const caseId = Number(req.params.id);
+        if (!Number.isInteger(caseId) || caseId <= 0) {
+            return res.status(400).json({ success: false, error: 'Invalid case ID.' });
+        }
+        const { message } = req.body || {};
+        if (!message || !String(message).trim()) {
             return res.status(400).json({ success: false, error: 'Message cannot be empty.' });
         }
 
@@ -430,9 +456,12 @@ router.post('/cases/:id/messages', optionalAuth, async (req, res) => {
         if (!caseItem) {
             return res.status(404).json({ success: false, error: 'Case not found' });
         }
+        if (!canAccessChoiceCase(req.user, caseItem)) {
+            return res.status(403).json({ success: false, error: 'Forbidden: You are not authorized to message on this case.' });
+        }
 
-        const sName = sender_name || (req.user && req.user.name) || caseItem.student_name || 'Student';
-        const sRole = sender_role || (req.user && req.user.role) || 'student';
+        const sName = String(req.user.name || 'Student').trim();
+        const sRole = String(req.user.role || 'student').trim();
 
         const result = await run(`
             INSERT INTO counselling_messages

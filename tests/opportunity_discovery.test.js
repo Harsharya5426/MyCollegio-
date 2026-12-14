@@ -305,38 +305,51 @@ test('Multi-Platform College Opportunity Discovery Test Suite', async (t) => {
     });
 
     await t.test('11. POST /api/opportunities/:id/save bookmarks and unsaves opportunities for students', async () => {
+        const { run } = require('../src/db/sqlite');
+        const { issueSessionToken } = require('../src/services/auth_service');
         const listRes = await fetch(`${BASE_URL}/api/opportunities?limit=1`);
         const listData = await listRes.json();
         const testOppId = listData.opportunities[0].id;
         const testEmail = 'automated_test_student@mycollegio.in';
+        const u = await run(
+            `INSERT INTO users (name, email, role, status, approval_status, email_verified)
+             VALUES ('Opp Student', ?, 'student', 'active', 'approved', 1)`,
+            [testEmail]
+        );
+        const oppToken = (await issueSessionToken({ id: u.lastID, role: 'student' }, { ipAddress: '127.0.0.1', userAgent: 'opp-test' })).token;
 
         // 1. Save
         const saveRes = await fetch(`${BASE_URL}/api/opportunities/${encodeURIComponent(testOppId)}/save`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email: testEmail })
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${oppToken}` },
+            body: JSON.stringify({})
         });
         assert.equal(saveRes.status, 200);
         const saveData = await saveRes.json();
         assert.equal(saveData.success, true);
 
         // 2. Verify in saved list
-        const getSavedRes = await fetch(`${BASE_URL}/api/opportunities/student/saved?email=${encodeURIComponent(testEmail)}`);
+        const getSavedRes = await fetch(`${BASE_URL}/api/opportunities/student/saved`, {
+            headers: { Authorization: `Bearer ${oppToken}` }
+        });
         assert.equal(getSavedRes.status, 200);
         const savedData = await getSavedRes.json();
         assert.equal(savedData.success, true);
         assert.ok(savedData.saved.some(s => s.id === testOppId), 'Saved list must contain the bookmarked opportunity');
 
         // 3. Unsave (DELETE)
-        const deleteRes = await fetch(`${BASE_URL}/api/opportunities/${encodeURIComponent(testOppId)}/save?email=${encodeURIComponent(testEmail)}`, {
-            method: 'DELETE'
+        const deleteRes = await fetch(`${BASE_URL}/api/opportunities/${encodeURIComponent(testOppId)}/save`, {
+            method: 'DELETE',
+            headers: { Authorization: `Bearer ${oppToken}` }
         });
         assert.equal(deleteRes.status, 200);
         const deleteData = await deleteRes.json();
         assert.equal(deleteData.success, true);
 
         // Verify removed
-        const checkRes = await fetch(`${BASE_URL}/api/opportunities/student/saved?email=${encodeURIComponent(testEmail)}`);
+        const checkRes = await fetch(`${BASE_URL}/api/opportunities/student/saved`, {
+            headers: { Authorization: `Bearer ${oppToken}` }
+        });
         const checkData = await checkRes.json();
         assert.ok(!checkData.saved.some(s => s.id === testOppId), 'Opportunity should be removed from saved list');
     });

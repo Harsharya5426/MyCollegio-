@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const { all, get, run } = require('../db/sqlite');
+const { requireAuth } = require('../middleware/auth');
 const zoomService = require('../../zoom_service');
 const { sendNotification } = require('../services/notification_service');
 
@@ -267,47 +268,105 @@ router.get('/bookings/student', async (req, res) => {
     res.json({ success: true, bookings });
 });
 
-router.get('/bookings/senior/:id', async (req, res) => {
-    const bookings = await all('SELECT * FROM senior_bookings WHERE senior_id = ? ORDER BY session_date ASC, session_time ASC', [req.params.id]);
+router.get('/bookings/senior/:id', requireAuth, async (req, res) => {
+    const seniorId = Number(req.params.id);
+    if (!Number.isInteger(seniorId) || seniorId <= 0) {
+        return res.status(400).json({ error: 'Invalid senior ID.' });
+    }
+    const senior = await get('SELECT id, email FROM seniors WHERE id = ?', [seniorId]);
+    if (!senior) {
+        return res.status(404).json({ error: 'Senior profile not found.' });
+    }
+    const isAdmin = ['admin', 'super_admin'].includes(req.user.role);
+    const isOwner = req.user.role === 'senior'
+        && String(senior.email || '').toLowerCase() === String(req.user.email || '').toLowerCase();
+    if (!isAdmin && !isOwner) {
+        return res.status(403).json({ error: 'You are not authorized to view these mentor bookings.' });
+    }
+    const bookings = await all('SELECT * FROM senior_bookings WHERE senior_id = ? ORDER BY session_date ASC, session_time ASC', [seniorId]);
     res.json({ success: true, bookings });
 });
 
-router.post('/bookings/:id/status', async (req, res) => {
-    const bookingId = req.params.id;
-    const { status, notes, zoom_join_url } = req.body;
+router.post('/bookings/:id/status', requireAuth, async (req, res) => {
+    const bookingId = Number(req.params.id);
+    if (!Number.isInteger(bookingId) || bookingId <= 0) {
+        return res.status(400).json({ error: 'Invalid booking ID.' });
+    }
+    const booking = await get(
+        `SELECT b.*, s.email AS senior_email
+         FROM senior_bookings b
+         LEFT JOIN seniors s ON s.id = b.senior_id
+         WHERE b.id = ?`,
+        [bookingId]
+    );
+    if (!booking) {
+        return res.status(404).json({ error: 'Booking not found.' });
+    }
+
+    const userEmail = String(req.user.email || '').toLowerCase();
+    const isAdmin = ['admin', 'super_admin'].includes(req.user.role);
+    const isBookingStudent = Boolean(userEmail && String(booking.student_email || '').toLowerCase() === userEmail);
+    const isBookingSenior = req.user.role === 'senior'
+        && Boolean(userEmail && String(booking.senior_email || '').toLowerCase() === userEmail);
+
+    if (!isAdmin && !isBookingStudent && !isBookingSenior) {
+        return res.status(403).json({ error: 'You are not authorized to modify this booking.' });
+    }
+
+    const { status, notes, zoom_join_url } = req.body || {};
     if (!status && !zoom_join_url) {
         return res.status(400).json({ error: 'Status or Zoom link update required.' });
     }
+
+    const allowedStatuses = new Set(['pending', 'confirmed', 'completed', 'cancelled']);
+    if (status && !allowedStatuses.has(String(status))) {
+        return res.status(400).json({ error: 'Invalid booking status.' });
+    }
+
+    if (!isAdmin && !isBookingSenior) {
+        if ((status && status !== 'cancelled') || zoom_join_url) {
+            return res.status(403).json({ error: 'Students may only cancel their own booking.' });
+        }
+    }
+
     await run(
         `UPDATE senior_bookings SET status = COALESCE(?, status), notes = COALESCE(?, notes), zoom_join_url = COALESCE(?, zoom_join_url), updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
-        [status, notes, zoom_join_url, bookingId]
+        [status ?? null, notes ?? null, zoom_join_url ?? null, bookingId]
     );
     if (status === 'cancelled') {
-        const b = await get('SELECT senior_id, session_date, session_time FROM senior_bookings WHERE id = ?', [bookingId]);
-        if (b) {
-            await run('UPDATE senior_availability SET is_booked = 0 WHERE senior_id = ? AND available_date = ? AND start_time = ?', [b.senior_id, b.session_date, b.session_time]);
-        }
+        await run('UPDATE senior_availability SET is_booked = 0 WHERE senior_id = ? AND available_date = ? AND start_time = ?', [booking.senior_id, booking.session_date, booking.session_time]);
     }
     res.json({ success: true, message: `Booking status updated to ${status || 'updated'}.` });
 });
 
 // POST /api/bookings/:id/feedback (PRD §9: Eligible only on non-cancelled / completed sessions)
-router.post('/bookings/:id/feedback', async (req, res) => {
-    const bookingId = req.params.id;
-    const { rating, feedback_text, student_name } = req.body;
-    if (!rating || rating < 1 || rating > 5) {
+router.post('/bookings/:id/feedback', requireAuth, async (req, res) => {
+    const bookingId = Number(req.params.id);
+    if (!Number.isInteger(bookingId) || bookingId <= 0) {
+        return res.status(400).json({ error: 'Invalid booking ID.' });
+    }
+    const { rating, feedback_text } = req.body || {};
+    const ratingNum = Number(rating);
+    if (!Number.isFinite(ratingNum) || ratingNum < 1 || ratingNum > 5) {
         return res.status(400).json({ error: 'Rating must be between 1 and 5 stars.' });
     }
     const b = await get('SELECT senior_id, student_email, status FROM senior_bookings WHERE id = ?', [bookingId]);
     if (!b) return res.status(404).json({ error: 'Booking not found.' });
+
+    const isAdmin = ['admin', 'super_admin'].includes(req.user.role);
+    const isBookingStudent = String(b.student_email || '').toLowerCase() === String(req.user.email || '').toLowerCase();
+    if (!isAdmin && !isBookingStudent) {
+        return res.status(403).json({ error: 'You are not authorized to submit feedback for this booking.' });
+    }
     if (b.status === 'cancelled') {
         return res.status(400).json({ error: 'Reviews cannot be submitted for cancelled sessions.' });
     }
 
+    const studentName = String(req.user.name || 'Student').trim();
     await run(
         `INSERT INTO session_feedback (booking_id, senior_id, student_name, student_email, rating, feedback_text, is_verified_session)
          VALUES (?, ?, ?, ?, ?, ?, ?)`,
-        [bookingId, b.senior_id, student_name || 'Student', b.student_email, rating, feedback_text || '', b.status === 'completed' ? 1 : 0]
+        [bookingId, b.senior_id, studentName, b.student_email, ratingNum, String(feedback_text || '').trim(), b.status === 'completed' ? 1 : 0]
     );
 
     const stats = await get('SELECT AVG(rating) as avg_rating, COUNT(*) as total_reviews FROM session_feedback WHERE senior_id = ?', [b.senior_id]);

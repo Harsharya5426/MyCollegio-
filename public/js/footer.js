@@ -192,6 +192,7 @@
         </div>
         <div class="mc-footer-bottom">
           <span>&copy; ${new Date().getFullYear()} MyCollegio. All rights reserved.</span>
+          <a href="/feedback" class="mc-footer-feedback-link" style="color: #60a5fa; font-weight: 600; text-decoration: none; padding: 0.25rem 0.7rem; border-radius: 999px; border: 1px solid rgba(96, 165, 250, 0.35); display: inline-flex; align-items: center; gap: 0.35rem;" aria-label="Share Feedback about MyCollegio">&#128172; Share Feedback</a>
           <span class="mc-footer-credit">Developed by TechnoCat Arya</span>
           <span>Historical cutoffs &amp; external competition links are for informational guidance.</span>
         </div>

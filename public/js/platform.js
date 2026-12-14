@@ -31,7 +31,7 @@
 
     function isAuthGatewayPath(pathname) {
         const path = String(pathname || window.location.pathname).toLowerCase();
-        return path === '/' || path === '' || path.endsWith('/index.html') || path.endsWith('/index') || path.endsWith('/mentor-pending.html');
+        return path === '/' || path === '' || path.endsWith('/index.html') || path.endsWith('/index') || path.endsWith('/mentor-pending.html') || path.endsWith('/feedback.html') || path.endsWith('/feedback');
     }
 
     function clearLocalAuth() {
@@ -1645,7 +1645,7 @@
                     <h3 style="margin:0;color:#082447;">🔍 Global Platform Search</h3>
                     <button id="mcCloseSearch" class="mc-dock-btn" type="button">✕</button>
                 </div>
-                <input id="mcSearchInput" type="text" placeholder="Search colleges, seniors, hackathons, FAQs..." style="width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--border-light);background:var(--bg-surface);color:var(--text-primary);margin-bottom:14px;font-size:0.95rem;">
+                <input id="mcSearchInput" aria-label="Search colleges, seniors, hackathons, and FAQs" type="text" placeholder="Search colleges, seniors, hackathons, FAQs..." style="width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--border-light);background:var(--bg-surface);color:var(--text-primary);margin-bottom:14px;font-size:0.95rem;">
                 <div id="mcSearchResults" style="font-size:0.9rem;color:var(--text-secondary);max-height:300px;overflow-y:auto;">Type to search across Counselling, Seniors & Hackathons.</div>
             </div>
         `;
@@ -1708,7 +1708,7 @@
                 <!-- Fixed Footer Input Dock -->
                 <form id="mcAiForm" class="mc-ai-footer">
                     <div class="mc-ai-input-wrap">
-                        <textarea id="mcAiInput" class="mc-ai-input-field" rows="1" required placeholder="Ask about cutoffs, counselling, Dream College (English/Hindi)... (Enter to send)" autocomplete="off"></textarea>
+                        <textarea id="mcAiInput" aria-label="Ask MyCollegio AI a question" class="mc-ai-input-field" rows="1" required placeholder="Ask about cutoffs, counselling, Dream College (English/Hindi)... (Enter to send)" autocomplete="off"></textarea>
                         <button type="button" id="mcAiVoiceBtn" class="mc-ai-header-btn" title="Voice Input" aria-label="Voice Input" style="display:none;padding:6px 10px;">🎙️</button>
                         <button type="submit" id="mcAiSendBtn" class="mc-ai-send-btn">
                             <span>Ask AI</span>

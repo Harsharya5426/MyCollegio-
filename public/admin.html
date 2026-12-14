@@ -12,25 +12,25 @@
     <form onsubmit="handleNewSourceSubmit(event)">
       <div class="mc-grid-2" style="gap: 12px; margin-bottom: 12px;">
         <div>
-          <label style="font-size: 0.8rem; color: var(--text-muted);">Source Key (Unique Identifier)</label>
+          <label for="srcKey" style="font-size: 0.8rem; color: var(--text-muted);">Source Key (Unique Identifier)</label>
           <input type="text" id="srcKey" class="form-control" placeholder="e.g. comedk_official" required style="width: 100%;">
         </div>
         <div>
-          <label style="font-size: 0.8rem; color: var(--text-muted);">Source Name</label>
+          <label for="srcName" style="font-size: 0.8rem; color: var(--text-muted);">Source Name</label>
           <input type="text" id="srcName" class="form-control" placeholder="e.g. COMEDK UGET Admissions" required style="width: 100%;">
         </div>
       </div>
 
       <div class="mc-grid-2" style="gap: 12px; margin-bottom: 12px;">
         <div>
-          <label style="font-size: 0.8rem; color: var(--text-muted);">Module Target</label>
+          <label for="srcModule" style="font-size: 0.8rem; color: var(--text-muted);">Module Target</label>
           <select id="srcModule" class="form-control" style="width: 100%;">
             <option value="counselling">Counselling &amp; Cutoffs</option>
             <option value="hackathons">Hackathons &amp; Competitions</option>
           </select>
         </div>
         <div>
-          <label style="font-size: 0.8rem; color: var(--text-muted);">Integration Type</label>
+          <label for="srcType" style="font-size: 0.8rem; color: var(--text-muted);">Integration Type</label>
           <select id="srcType" class="form-control" style="width: 100%;">
             <option value="official_portal">Official Web Portal</option>
             <option value="api">Official / Permitted API</option>
@@ -40,17 +40,17 @@
       </div>
 
       <div style="margin-bottom: 12px;">
-        <label style="font-size: 0.8rem; color: var(--text-muted);">Official Base URL</label>
+        <label for="srcBaseUrl" style="font-size: 0.8rem; color: var(--text-muted);">Official Base URL</label>
         <input type="url" id="srcBaseUrl" class="form-control" placeholder="https://..." required style="width: 100%;">
       </div>
 
       <div class="mc-grid-2" style="gap: 12px; margin-bottom: 16px;">
         <div>
-          <label style="font-size: 0.8rem; color: var(--text-muted);">API / Feed Endpoint (Optional)</label>
+          <label for="srcApiEndpoint" style="font-size: 0.8rem; color: var(--text-muted);">API / Feed Endpoint (Optional)</label>
           <input type="url" id="srcApiEndpoint" class="form-control" placeholder="https://.../api" style="width: 100%;">
         </div>
         <div>
-          <label style="font-size: 0.8rem; color: var(--text-muted);">Sync Frequency (Minutes)</label>
+          <label for="srcFreq" style="font-size: 0.8rem; color: var(--text-muted);">Sync Frequency (Minutes)</label>
           <input type="number" id="srcFreq" class="form-control" value="360" style="width: 100%;">
         </div>
       </div>
@@ -74,7 +74,7 @@
     <input type="hidden" id="queueItemId">
 
     <div style="margin-bottom: 12px;">
-      <label style="font-size: 0.8rem; color: var(--text-muted);">Original Source URL</label>
+      <label for="queueSourceUrl" style="font-size: 0.8rem; color: var(--text-muted);">Original Source URL</label>
       <div style="display: flex; gap: 8px; align-items: center;">
         <input type="text" id="queueSourceUrl" class="form-control" readonly style="width: 100%; background: rgba(255,255,255,0.03);">
         <a id="queueSourceLink" href="#" target="_blank" class="btn btn-secondary" style="font-size: 0.8rem; white-space: nowrap;">Open ↗</a>
@@ -82,12 +82,12 @@
     </div>
 
     <div style="margin-bottom: 12px;">
-      <label style="font-size: 0.8rem; color: var(--text-muted);">Extracted Data Payload (Editable)</label>
+      <label for="queueExtractedData" style="font-size: 0.8rem; color: var(--text-muted);">Extracted Data Payload (Editable)</label>
       <textarea id="queueExtractedData" class="form-control" rows="8" style="width: 100%; font-family: monospace; font-size: 0.8rem;"></textarea>
     </div>
 
     <div style="margin-bottom: 16px;">
-      <label style="font-size: 0.8rem; color: var(--text-muted);">Administrator Review Notes / Rejection Reason</label>
+      <label for="queueAdminNotes" style="font-size: 0.8rem; color: var(--text-muted);">Administrator Review Notes / Rejection Reason</label>
       <input type="text" id="queueAdminNotes" class="form-control" placeholder="e.g. Verified from official press circular, approved." style="width: 100%;">
     </div>
 
@@ -102,27 +102,8 @@
   </div>
 </div>
 
-<script>
+  <script>
     var isUserAdmin = false;
-    (function(){
-      var isAuth = sessionStorage.getItem('mc_session_authenticated') === 'true' && localStorage.getItem('mc_user');
-      if (!isAuth) {
-        sessionStorage.setItem('mc_redirect_after_login', window.location.pathname + window.location.search);
-        window.location.replace('/index.html');
-        return;
-      }
-      try {
-        var u = JSON.parse(localStorage.getItem('mc_user') || '{}');
-        if (['admin', 'super_admin', 'counselling_admin', 'hackathon_admin', 'mentorship_admin'].includes(u.role)) {
-          isUserAdmin = true;
-        } else {
-          window.location.replace('/dashboard.html');
-          return;
-        }
-      } catch(e){
-        window.location.replace('/index.html');
-      }
-    })();
   </script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -253,18 +234,20 @@
       <h2 style="font-family:'Outfit',sans-serif; color:#082447; font-size:1.45rem; font-weight:800; margin-bottom:6px;">Administrator Verification</h2>
       <p style="color:#0D3B70; font-size:0.88rem; margin-bottom:20px; line-height:1.45;">Enter your administrative security credentials to access the management portal.</p>
       
+      <form onsubmit="event.preventDefault(); verifyAdminOnPage();" novalidate>
       <div style="text-align:left; margin-bottom:14px;">
-        <label style="display:block; font-size:0.75rem; font-weight:700; color:#082447; margin-bottom:5px; text-transform:uppercase;">Admin Security Passcode</label>
-        <input type="password" id="gatePasscode" placeholder="Enter administrator security passcode" style="width:100%; height:46px; padding:0 14px; border:1.5px solid #FCE6A4; border-radius:12px; font-size:0.95rem; background:#FFF; color:#082447; outline:none;">
+        <label for="gatePasscode" style="display:block; font-size:0.75rem; font-weight:700; color:#082447; margin-bottom:5px; text-transform:uppercase;">Admin Security Passcode</label>
+        <input type="password" id="gatePasscode" autocomplete="current-password" placeholder="Enter administrator security passcode" style="width:100%; height:46px; padding:0 14px; border:1.5px solid #FCE6A4; border-radius:12px; font-size:0.95rem; background:#FFF; color:#082447; outline:none;">
       </div>
       <div style="text-align:left; margin-bottom:18px;">
-        <label style="display:block; font-size:0.75rem; font-weight:700; color:#082447; margin-bottom:5px; text-transform:uppercase;">Department / Designation</label>
+        <label for="gateDept" style="display:block; font-size:0.75rem; font-weight:700; color:#082447; margin-bottom:5px; text-transform:uppercase;">Department / Designation</label>
         <input type="text" id="gateDept" placeholder="e.g. Central Admissions Board" style="width:100%; height:46px; padding:0 14px; border:1.5px solid #FCE6A4; border-radius:12px; font-size:0.95rem; background:#FFF; color:#082447; outline:none;">
       </div>
       
-      <button type="button" onclick="verifyAdminOnPage()" id="gateVerifyBtn" style="width:100%; height:48px; background:linear-gradient(135deg, #F7B519 0%, #F28C0F 100%); border:none; border-radius:12px; font-weight:800; font-size:0.95rem; color:#082447; cursor:pointer; box-shadow:0 4px 16px rgba(247, 181, 25, 0.4); transition:all 0.2s;">
+      <button type="submit" id="gateVerifyBtn" style="width:100%; height:48px; background:linear-gradient(135deg, #F7B519 0%, #F28C0F 100%); border:none; border-radius:12px; font-weight:800; font-size:0.95rem; color:#082447; cursor:pointer; box-shadow:0 4px 16px rgba(247, 181, 25, 0.4); transition:all 0.2s;">
         Verify &amp; Unlock Dashboard →
       </button>
+      </form>
       <div id="gateError" style="color:#EF4444; font-size:0.82rem; font-weight:700; margin-top:10px;"></div>
       <div style="margin-top:16px;">
         <a href="/home.html" style="color:#7A6348; font-size:0.82rem; font-weight:600; text-decoration:none;">&larr; Return to Student Portal</a>
@@ -394,6 +377,9 @@
     <button class="admin-tab-btn" onclick="switchAdminTab('users', this)">
       👥 Users &amp; Mentor Approvals
     </button>
+    <button class="admin-tab-btn" onclick="switchAdminTab('feedback', this)">
+      💬 Feedback
+    </button>
   </div>
 
   <!-- ========================================== -->
@@ -448,15 +434,15 @@
 
       <!-- Filter / Search Bar -->
       <div class="mc-grid-search" style="margin-bottom: 16px;">
-        <input type="text" id="adminCutoffSearch" class="form-control" placeholder="Search by college, branch, or category..." oninput="debounceCutoffSearch()">
-        <select id="adminCutoffExamFilter" class="form-control" onchange="loadAdminCutoffs()">
+        <input type="text" id="adminCutoffSearch" aria-label="Search cutoffs by college, branch, or category" class="form-control" placeholder="Search by college, branch, or category..." oninput="debounceCutoffSearch()">
+        <select id="adminCutoffExamFilter" aria-label="Filter cutoffs by exam" class="form-control" onchange="loadAdminCutoffs()">
           <option value="all">All Exams</option>
           <option value="JEE_MAIN">JEE Main</option>
           <option value="JEE_ADV">JEE Advanced</option>
           <option value="NEET_UG">NEET UG</option>
           <option value="CUET_UG">CUET UG</option>
         </select>
-        <select id="adminCutoffAuthFilter" class="form-control" onchange="loadAdminCutoffs()">
+        <select id="adminCutoffAuthFilter" aria-label="Filter cutoffs by authority" class="form-control" onchange="loadAdminCutoffs()">
           <option value="all">All Authorities</option>
           <option value="UPTAC">UPTAC (AKTU)</option>
           <option value="JoSAA">JoSAA (IIT/NIT/IIIT)</option>
@@ -466,7 +452,7 @@
           <option value="DGME_UP">DGME UP (State NEET)</option>
           <option value="DU_CSAS">DU CSAS (CUET)</option>
         </select>
-        <select id="adminCutoffYearFilter" class="form-control" onchange="loadAdminCutoffs()">
+        <select id="adminCutoffYearFilter" aria-label="Filter cutoffs by year" class="form-control" onchange="loadAdminCutoffs()">
           <option value="all">All Years</option>
           <option value="2026">2026</option>
           <option value="2025">2025</option>
@@ -841,7 +827,7 @@
           </p>
         </div>
         <div style="display: flex; gap: 8px;">
-          <select id="queueFilterType" class="form-control" style="font-size: 0.82rem; padding: 5px 10px;" onchange="loadAdminVerificationQueue()">
+          <select id="queueFilterType" aria-label="Filter verification queue by type" class="form-control" style="font-size: 0.82rem; padding: 5px 10px;" onchange="loadAdminVerificationQueue()">
             <option value="">All Entity Types</option>
             <option value="hackathon">Hackathons</option>
             <option value="counselling_schedule">Counselling Schedules</option>
@@ -950,7 +936,7 @@
           <h3 style="color: #F4C27A; font-size: 1.3rem; font-family: var(--font-heading);">Registered Users &amp; RBAC Control</h3>
           <p style="color: var(--text-secondary); font-size: 0.85rem;">Inspect registered students, verification status, registration dates, suspend suspicious accounts, or assign permitted roles.</p>
         </div>
-        <select id="userRoleFilter" class="form-control" style="max-width: 180px;" onchange="loadAdminUsersPanel()">
+        <select id="userRoleFilter" aria-label="Filter users by role" class="form-control" style="max-width: 180px;" onchange="loadAdminUsersPanel()">
           <option value="all">All Roles</option>
           <option value="student">Students Only</option>
           <option value="senior">Mentors Only</option>
@@ -1004,6 +990,72 @@
     </div>
   </div>
 
+  <!-- ========================================== -->
+  <!-- TAB 9: PLATFORM FEEDBACK MANAGEMENT        -->
+  <!-- ========================================== -->
+  <div id="tabFeedback" class="admin-tab-pane" style="display: none;">
+    <div class="admin-card">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; margin-bottom: 16px;">
+        <div>
+          <h3 style="color: #F4C27A; font-size: 1.3rem; font-family: var(--font-heading);">Student &amp; Mentor Feedback</h3>
+          <p style="color: var(--text-secondary); font-size: 0.85rem;">Filter platform feedback by role, category, rating, status, or keyword and respond to users.</p>
+        </div>
+        <button class="btn btn-secondary" onclick="loadAdminFeedback()" style="font-size: 0.85rem;">Refresh Feedback</button>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 16px;">
+        <select id="fbFilterRole" aria-label="Filter feedback by role" class="form-control" onchange="loadAdminFeedback()">
+          <option value="">All Roles</option>
+          <option value="student">Students</option>
+          <option value="senior">Mentors</option>
+        </select>
+        <select id="fbFilterCategory" aria-label="Filter feedback by category" class="form-control" onchange="loadAdminFeedback()">
+          <option value="">All Categories</option>
+          <option value="general">General</option>
+          <option value="bug_report">Bug Report</option>
+          <option value="feature_request">Feature Request</option>
+          <option value="ux">UX / Design</option>
+          <option value="performance">Performance</option>
+          <option value="content">Content / Data</option>
+          <option value="other">Other</option>
+        </select>
+        <select id="fbFilterRating" aria-label="Filter feedback by rating" class="form-control" onchange="loadAdminFeedback()">
+          <option value="">All Ratings</option>
+          <option value="5">5 Stars</option>
+          <option value="4">4 Stars</option>
+          <option value="3">3 Stars</option>
+          <option value="2">2 Stars</option>
+          <option value="1">1 Star</option>
+        </select>
+        <select id="fbFilterStatus" aria-label="Filter feedback by status" class="form-control" onchange="loadAdminFeedback()">
+          <option value="">All Statuses</option>
+          <option value="new">New</option>
+          <option value="in_review">In Review</option>
+          <option value="resolved">Resolved</option>
+          <option value="closed">Closed</option>
+        </select>
+        <input id="fbFilterSearch" aria-label="Search feedback by subject, text, or user" type="text" class="form-control" placeholder="Search subject, text, user..." onkeydown="if(event.key==='Enter') loadAdminFeedback()" />
+      </div>
+
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Date &amp; User</th>
+              <th>Role</th>
+              <th>Category &amp; Rating</th>
+              <th>Feedback Details</th>
+              <th>Status &amp; Admin Response</th>
+            </tr>
+          </thead>
+          <tbody id="adminFeedbackBody">
+            <tr><td colspan="5" style="text-align:center; padding:20px;">Select Feedback tab to load submissions...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
 </main>
 
 <!-- ========== MODAL 1: BULK CSV UPLOADER ========== -->
@@ -1017,7 +1069,7 @@
     <form onsubmit="handleCsvUploadSubmit(event)">
       <div class="mc-grid-2" style="gap: 12px; margin-bottom: 14px;">
         <div>
-          <label style="display: block; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 4px;">Counselling Authority</label>
+          <label for="csvAuthCode" style="display: block; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 4px;">Counselling Authority</label>
           <select id="csvAuthCode" class="form-control" required style="width: 100%;">
             <option value="UPTAC">UPTAC (AKTU)</option>
             <option value="JoSAA">JoSAA</option>
@@ -1029,18 +1081,18 @@
           </select>
         </div>
         <div>
-          <label style="display: block; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 4px;">Academic Year</label>
+          <label for="csvYear" style="display: block; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 4px;">Academic Year</label>
           <input type="number" id="csvYear" class="form-control" value="2024" required style="width: 100%;">
         </div>
       </div>
 
       <div style="margin-bottom: 14px;">
-        <label style="display: block; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 4px;">Source Name</label>
+        <label for="csvSourceName" style="display: block; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 4px;">Source Name</label>
         <input type="text" id="csvSourceName" class="form-control" value="Official Counselling Round Allotment Archive" required style="width: 100%;">
       </div>
 
       <div style="margin-bottom: 18px;">
-        <label style="display: block; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 4px;">CSV Data (Header + Rows)</label>
+        <label for="csvText" style="display: block; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 4px;">CSV Data (Header + Rows)</label>
         <textarea id="csvText" class="form-control" rows="8" placeholder="college_name,branch_code,branch_name,category,quota,closing_rank,round_number
 Institute of Engineering and Technology Lucknow,CSE,Computer Science and Engineering,OPEN,HS,32000,1
 Kamla Nehru Institute of Technology Sultanpur,IT,Information Technology,OBC-NCL,HS,54000,1" required style="width: 100%; font-family: monospace; font-size: 0.82rem;"></textarea>
@@ -1062,7 +1114,7 @@ Kamla Nehru Institute of Technology Sultanpur,IT,Information Technology,OBC-NCL,
     <form onsubmit="handleSingleCutoffSubmit(event)">
       <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
         <div>
-          <label style="font-size: 0.8rem; color: var(--text-muted);">Authority</label>
+          <label for="singleAuth" style="font-size: 0.8rem; color: var(--text-muted);">Authority</label>
           <select id="singleAuth" class="form-control" style="width: 100%;">
             <option value="UPTAC">UPTAC</option>
             <option value="JoSAA">JoSAA</option>
@@ -1070,30 +1122,30 @@ Kamla Nehru Institute of Technology Sultanpur,IT,Information Technology,OBC-NCL,
           </select>
         </div>
         <div>
-          <label style="font-size: 0.8rem; color: var(--text-muted);">Year</label>
+          <label for="singleYear" style="font-size: 0.8rem; color: var(--text-muted);">Year</label>
           <input type="number" id="singleYear" class="form-control" value="2024" style="width: 100%;">
         </div>
       </div>
 
       <div style="margin-bottom: 12px;">
-        <label style="font-size: 0.8rem; color: var(--text-muted);">College Name</label>
+        <label for="singleCollege" style="font-size: 0.8rem; color: var(--text-muted);">College Name</label>
         <input type="text" id="singleCollege" class="form-control" placeholder="e.g. Bundelkhand Institute of Engineering and Technology (BIET Jhansi)" required style="width: 100%;">
       </div>
 
       <div class="mc-grid-2" style="gap: 12px; margin-bottom: 12px;">
         <div>
-          <label style="font-size: 0.8rem; color: var(--text-muted);">Branch Code</label>
+          <label for="singleBranchCode" style="font-size: 0.8rem; color: var(--text-muted);">Branch Code</label>
           <input type="text" id="singleBranchCode" class="form-control" value="CSE" required style="width: 100%;">
         </div>
         <div>
-          <label style="font-size: 0.8rem; color: var(--text-muted);">Branch Full Name</label>
+          <label for="singleBranchName" style="font-size: 0.8rem; color: var(--text-muted);">Branch Full Name</label>
           <input type="text" id="singleBranchName" class="form-control" value="Computer Science and Engineering" required style="width: 100%;">
         </div>
       </div>
 
       <div class="mc-grid-cards" style="grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 16px;">
         <div>
-          <label style="font-size: 0.8rem; color: var(--text-muted);">Category</label>
+          <label for="singleCategory" style="font-size: 0.8rem; color: var(--text-muted);">Category</label>
           <select id="singleCategory" class="form-control" style="width: 100%;">
             <option>OPEN</option>
             <option>OBC-NCL</option>
@@ -1103,7 +1155,7 @@ Kamla Nehru Institute of Technology Sultanpur,IT,Information Technology,OBC-NCL,
           </select>
         </div>
         <div>
-          <label style="font-size: 0.8rem; color: var(--text-muted);">Quota</label>
+          <label for="singleQuota" style="font-size: 0.8rem; color: var(--text-muted);">Quota</label>
           <select id="singleQuota" class="form-control" style="width: 100%;">
             <option>HS</option>
             <option>OS</option>
@@ -1111,7 +1163,7 @@ Kamla Nehru Institute of Technology Sultanpur,IT,Information Technology,OBC-NCL,
           </select>
         </div>
         <div>
-          <label style="font-size: 0.8rem; color: var(--text-muted);">Closing Rank</label>
+          <label for="singleClosingRank" style="font-size: 0.8rem; color: var(--text-muted);">Closing Rank</label>
           <input type="number" id="singleClosingRank" class="form-control" placeholder="48500" required style="width: 100%;">
         </div>
       </div>
@@ -1134,7 +1186,7 @@ Kamla Nehru Institute of Technology Sultanpur,IT,Information Technology,OBC-NCL,
 
       <div class="mc-grid-2" style="gap: 12px; margin-bottom: 14px;">
         <div>
-          <label style="font-size: 0.8rem; color: var(--text-muted);">Workflow Status</label>
+          <label for="editChoiceStatus" style="font-size: 0.8rem; color: var(--text-muted);">Workflow Status</label>
           <select id="editChoiceStatus" class="form-control" style="width: 100%;">
             <option value="requested">Requested</option>
             <option value="reviewing">Reviewing Cutoffs</option>
@@ -1143,13 +1195,13 @@ Kamla Nehru Institute of Technology Sultanpur,IT,Information Technology,OBC-NCL,
           </select>
         </div>
         <div>
-          <label style="font-size: 0.8rem; color: var(--text-muted);">Assigned Counsellor</label>
+          <label for="editChoiceCounsellor" style="font-size: 0.8rem; color: var(--text-muted);">Assigned Counsellor</label>
           <input type="text" id="editChoiceCounsellor" class="form-control" placeholder="Rahul Sharma (IET Lucknow)" style="width: 100%;">
         </div>
       </div>
 
       <div style="margin-bottom: 14px;">
-        <label style="font-size: 0.8rem; color: var(--text-muted);">Personalized Choice Order List</label>
+        <label for="editChoiceList" style="font-size: 0.8rem; color: var(--text-muted);">Personalized Choice Order List</label>
         <textarea id="editChoiceList" class="form-control" rows="6" placeholder="1. IET Lucknow (CSE)
 2. IET Lucknow (IT)
 3. KNIT Sultanpur (CSE)..." style="width: 100%; font-family: monospace;"></textarea>
@@ -1170,17 +1222,17 @@ Kamla Nehru Institute of Technology Sultanpur,IT,Information Technology,OBC-NCL,
 
     <form onsubmit="handleAddHackathonSubmit(event)">
       <div style="margin-bottom: 12px;">
-        <label style="font-size: 0.8rem; color: var(--text-muted);">Event Title</label>
+        <label for="hackTitle" style="font-size: 0.8rem; color: var(--text-muted);">Event Title</label>
         <input type="text" id="hackTitle" class="form-control" placeholder="e.g. HackNITR 2026 / Smart India Hackathon" required style="width: 100%;">
       </div>
 
       <div class="mc-grid-2" style="gap: 12px; margin-bottom: 12px;">
         <div>
-          <label style="font-size: 0.8rem; color: var(--text-muted);">Organizer</label>
+          <label for="hackOrg" style="font-size: 0.8rem; color: var(--text-muted);">Organizer</label>
           <input type="text" id="hackOrg" class="form-control" placeholder="NIT Rourkela / AICTE" required style="width: 100%;">
         </div>
         <div>
-          <label style="font-size: 0.8rem; color: var(--text-muted);">Domain</label>
+          <label for="hackDomain" style="font-size: 0.8rem; color: var(--text-muted);">Domain</label>
           <select id="hackDomain" class="form-control" style="width: 100%;">
             <option>Open Innovation</option>
             <option>AI/ML</option>
@@ -1193,17 +1245,17 @@ Kamla Nehru Institute of Technology Sultanpur,IT,Information Technology,OBC-NCL,
 
       <div class="mc-grid-2" style="gap: 12px; margin-bottom: 12px;">
         <div>
-          <label style="font-size: 0.8rem; color: var(--text-muted);">Registration Deadline</label>
+          <label for="hackDeadline" style="font-size: 0.8rem; color: var(--text-muted);">Registration Deadline</label>
           <input type="date" id="hackDeadline" class="form-control" required style="width: 100%;">
         </div>
         <div>
-          <label style="font-size: 0.8rem; color: var(--text-muted);">Prize Money</label>
+          <label for="hackPrize" style="font-size: 0.8rem; color: var(--text-muted);">Prize Money</label>
           <input type="text" id="hackPrize" class="form-control" value="₹1,00,000 + Swag" style="width: 100%;">
         </div>
       </div>
 
       <div style="margin-bottom: 16px;">
-        <label style="font-size: 0.8rem; color: var(--text-muted);">Registration URL</label>
+        <label for="hackUrl" style="font-size: 0.8rem; color: var(--text-muted);">Registration URL</label>
         <input type="url" id="hackUrl" class="form-control" placeholder="https://..." required style="width: 100%;">
       </div>
 
@@ -1226,25 +1278,25 @@ Kamla Nehru Institute of Technology Sultanpur,IT,Information Technology,OBC-NCL,
     <form onsubmit="handleNewSourceSubmit(event)">
       <div class="mc-grid-2" style="gap: 12px; margin-bottom: 12px;">
         <div>
-          <label style="font-size: 0.8rem; color: var(--text-muted);">Source Key (Unique Identifier)</label>
+          <label for="srcKey" style="font-size: 0.8rem; color: var(--text-muted);">Source Key (Unique Identifier)</label>
           <input type="text" id="srcKey" class="form-control" placeholder="e.g. comedk_official" required style="width: 100%;">
         </div>
         <div>
-          <label style="font-size: 0.8rem; color: var(--text-muted);">Source Name</label>
+          <label for="srcName" style="font-size: 0.8rem; color: var(--text-muted);">Source Name</label>
           <input type="text" id="srcName" class="form-control" placeholder="e.g. COMEDK UGET Admissions" required style="width: 100%;">
         </div>
       </div>
 
       <div class="mc-grid-2" style="gap: 12px; margin-bottom: 12px;">
         <div>
-          <label style="font-size: 0.8rem; color: var(--text-muted);">Module Target</label>
+          <label for="srcModule" style="font-size: 0.8rem; color: var(--text-muted);">Module Target</label>
           <select id="srcModule" class="form-control" style="width: 100%;">
             <option value="counselling">Counselling &amp; Cutoffs</option>
             <option value="hackathons">Hackathons &amp; Competitions</option>
           </select>
         </div>
         <div>
-          <label style="font-size: 0.8rem; color: var(--text-muted);">Integration Type</label>
+          <label for="srcType" style="font-size: 0.8rem; color: var(--text-muted);">Integration Type</label>
           <select id="srcType" class="form-control" style="width: 100%;">
             <option value="official_portal">Official Web Portal</option>
             <option value="api">Official / Permitted API</option>
@@ -1254,17 +1306,17 @@ Kamla Nehru Institute of Technology Sultanpur,IT,Information Technology,OBC-NCL,
       </div>
 
       <div style="margin-bottom: 12px;">
-        <label style="font-size: 0.8rem; color: var(--text-muted);">Official Base URL</label>
+        <label for="srcBaseUrl" style="font-size: 0.8rem; color: var(--text-muted);">Official Base URL</label>
         <input type="url" id="srcBaseUrl" class="form-control" placeholder="https://..." required style="width: 100%;">
       </div>
 
       <div class="mc-grid-2" style="gap: 12px; margin-bottom: 16px;">
         <div>
-          <label style="font-size: 0.8rem; color: var(--text-muted);">API / Feed Endpoint (Optional)</label>
+          <label for="srcApiEndpoint" style="font-size: 0.8rem; color: var(--text-muted);">API / Feed Endpoint (Optional)</label>
           <input type="url" id="srcApiEndpoint" class="form-control" placeholder="https://.../api" style="width: 100%;">
         </div>
         <div>
-          <label style="font-size: 0.8rem; color: var(--text-muted);">Sync Frequency (Minutes)</label>
+          <label for="srcFreq" style="font-size: 0.8rem; color: var(--text-muted);">Sync Frequency (Minutes)</label>
           <input type="number" id="srcFreq" class="form-control" value="360" style="width: 100%;">
         </div>
       </div>
@@ -1288,7 +1340,7 @@ Kamla Nehru Institute of Technology Sultanpur,IT,Information Technology,OBC-NCL,
     <input type="hidden" id="queueItemId">
 
     <div style="margin-bottom: 12px;">
-      <label style="font-size: 0.8rem; color: var(--text-muted);">Original Source URL</label>
+      <label for="queueSourceUrl" style="font-size: 0.8rem; color: var(--text-muted);">Original Source URL</label>
       <div style="display: flex; gap: 8px; align-items: center;">
         <input type="text" id="queueSourceUrl" class="form-control" readonly style="width: 100%; background: rgba(255,255,255,0.03);">
         <a id="queueSourceLink" href="#" target="_blank" class="btn btn-secondary" style="font-size: 0.8rem; white-space: nowrap;">Open ↗</a>
@@ -1296,12 +1348,12 @@ Kamla Nehru Institute of Technology Sultanpur,IT,Information Technology,OBC-NCL,
     </div>
 
     <div style="margin-bottom: 12px;">
-      <label style="font-size: 0.8rem; color: var(--text-muted);">Extracted Data Payload (Editable)</label>
+      <label for="queueExtractedData" style="font-size: 0.8rem; color: var(--text-muted);">Extracted Data Payload (Editable)</label>
       <textarea id="queueExtractedData" class="form-control" rows="8" style="width: 100%; font-family: monospace; font-size: 0.8rem;"></textarea>
     </div>
 
     <div style="margin-bottom: 16px;">
-      <label style="font-size: 0.8rem; color: var(--text-muted);">Administrator Review Notes / Rejection Reason</label>
+      <label for="queueAdminNotes" style="font-size: 0.8rem; color: var(--text-muted);">Administrator Review Notes / Rejection Reason</label>
       <input type="text" id="queueAdminNotes" class="form-control" placeholder="e.g. Verified from official press circular, approved." style="width: 100%;">
     </div>
 
@@ -1340,12 +1392,41 @@ Kamla Nehru Institute of Technology Sultanpur,IT,Information Technology,OBC-NCL,
     loadAdminHackathons();
   }
 
-  document.addEventListener('DOMContentLoaded', () => {
-    if (!isUserAdmin) {
+  document.addEventListener('DOMContentLoaded', async () => {
+    try {
+      const res = await fetch('/api/auth/me', { credentials: 'include' });
+      if (res.status === 401) {
+        try { sessionStorage.setItem('mc_redirect_after_login', window.location.pathname + window.location.search); } catch (_) {}
+        window.location.replace('/index.html');
+        return;
+      }
+      if (res.status === 403) {
+        window.location.replace('/home.html');
+        return;
+      }
+      if (!res.ok) {
+        const errEl = document.getElementById('gateError');
+        if (errEl) errEl.textContent = `Unable to verify admin session (${res.status}). Please refresh.`;
+        return;
+      }
+      const data = await res.json();
+      const user = data && data.user;
+      const adminRoles = ['admin', 'super_admin', 'counselling_admin', 'hackathon_admin', 'mentorship_admin'];
+      if (!user || !adminRoles.includes(user.role)) {
+        window.location.replace('/home.html');
+        return;
+      }
+      isUserAdmin = true;
+      try {
+        sessionStorage.setItem('mc_session_authenticated', 'true');
+        localStorage.setItem('mc_user', JSON.stringify(user));
+      } catch (_) {}
       const gate = document.getElementById('adminAuthGate');
-      if (gate) gate.style.display = 'flex';
-    } else {
+      if (gate) gate.style.display = 'none';
       initAdminDashboard();
+    } catch (err) {
+      const errEl = document.getElementById('gateError');
+      if (errEl) errEl.textContent = 'Network error verifying admin session. Please retry.';
     }
   });
 
@@ -1395,6 +1476,9 @@ Kamla Nehru Institute of Technology Sultanpur,IT,Information Technology,OBC-NCL,
     if (tabKey === 'users') {
       loadAdminUsersPanel();
       loadAdminLoginLogs();
+    }
+    if (tabKey === 'feedback') {
+      loadAdminFeedback();
     }
   }
 
@@ -2671,6 +2755,94 @@ Kamla Nehru Institute of Technology Sultanpur,IT,Information Technology,OBC-NCL,
       }).join('');
     } catch (err) {
       tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:18px; color:#ef4444;">Failed to load login logs.</td></tr>';
+    }
+  }
+
+  async function loadAdminFeedback() {
+    const tbody = document.getElementById('adminFeedbackBody');
+    if (!tbody) return;
+    const params = new URLSearchParams();
+    const role = document.getElementById('fbFilterRole')?.value || '';
+    const category = document.getElementById('fbFilterCategory')?.value || '';
+    const rating = document.getElementById('fbFilterRating')?.value || '';
+    const status = document.getElementById('fbFilterStatus')?.value || '';
+    const search = document.getElementById('fbFilterSearch')?.value.trim() || '';
+    if (role) params.set('role', role);
+    if (category) params.set('category', category);
+    if (rating) params.set('rating', rating);
+    if (status) params.set('status', status);
+    if (search) params.set('search', search);
+
+    try {
+      const res = await adminFetch('/api/feedback/admin?' + params.toString());
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:18px; color:#ef4444;">${escapeHtml(data.error || 'Failed to load feedback.')}</td></tr>`;
+        return;
+      }
+      const rows = data.feedback || [];
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:18px;">No feedback submissions match the current filters.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = rows.map(f => {
+        const stars = '★'.repeat(f.rating || 0) + '☆'.repeat(Math.max(0, 5 - (f.rating || 0)));
+        const roleLabel = f.user_role === 'senior' ? 'Mentor' : 'Student';
+        const roleClass = f.user_role === 'senior' ? 'badge-amber' : 'badge-blue';
+        return `
+          <tr>
+            <td style="font-size:0.78rem; min-width:150px;">
+              <div>${new Date(f.created_at).toLocaleString()}</div>
+              <div style="color:#F4C27A; font-weight:600; margin-top:3px;">${escapeHtml(f.user_name || 'User #' + f.user_id)}</div>
+              <div style="color:var(--text-muted);">${escapeHtml(f.user_email || '')}</div>
+            </td>
+            <td><span class="badge-pill ${roleClass}">${roleLabel}</span></td>
+            <td style="min-width:130px;">
+              <div><code>${escapeHtml(f.category)}</code></div>
+              <div style="color:#F59E0B; font-size:0.95rem; margin-top:4px;">${stars} (${f.rating}/5)</div>
+              ${f.page_or_feature ? `<div style="font-size:0.75rem; color:var(--text-muted); margin-top:3px;">${escapeHtml(f.page_or_feature)}</div>` : ''}
+            </td>
+            <td style="max-width:340px;">
+              <div style="font-weight:600; color:#F4C27A; margin-bottom:4px;">${escapeHtml(f.subject)}</div>
+              <div style="font-size:0.82rem; white-space:pre-wrap;">${escapeHtml(f.description)}</div>
+              ${f.suggestions ? `<div style="font-size:0.78rem; color:var(--text-secondary); margin-top:4px;"><strong>Suggestion:</strong> ${escapeHtml(f.suggestions)}</div>` : ''}
+            </td>
+            <td style="min-width:230px;">
+              <select id="fbStatus_${f.id}" aria-label="Feedback status for submission ${f.id}" class="form-control" style="margin-bottom:6px; font-size:0.8rem;">
+                <option value="new" ${f.status === 'new' ? 'selected' : ''}>New</option>
+                <option value="in_review" ${f.status === 'in_review' ? 'selected' : ''}>In Review</option>
+                <option value="resolved" ${f.status === 'resolved' ? 'selected' : ''}>Resolved</option>
+                <option value="closed" ${f.status === 'closed' ? 'selected' : ''}>Closed</option>
+              </select>
+              <textarea id="fbResp_${f.id}" aria-label="Admin response for submission ${f.id}" class="form-control" rows="2" placeholder="Admin response (visible to user)..." style="font-size:0.8rem; margin-bottom:6px;">${escapeHtml(f.admin_response || '')}</textarea>
+              <button class="btn btn-primary" onclick="saveAdminFeedbackResponse(${f.id})" style="font-size:0.78rem; padding:4px 10px;">Save Update</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    } catch (err) {
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:18px; color:#ef4444;">Network error loading feedback.</td></tr>';
+    }
+  }
+
+  async function saveAdminFeedbackResponse(id) {
+    const status = document.getElementById('fbStatus_' + id)?.value;
+    const adminResponse = document.getElementById('fbResp_' + id)?.value || '';
+    try {
+      const res = await adminFetch(`/api/feedback/admin/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status, adminResponse })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        alert(data.error || 'Failed to update feedback.');
+        return;
+      }
+      alert('Feedback #' + id + ' updated.');
+      loadAdminFeedback();
+    } catch (err) {
+      alert('Error updating feedback: ' + err.message);
     }
   }
 </script>

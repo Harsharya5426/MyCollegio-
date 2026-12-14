@@ -250,7 +250,9 @@ test('6. Payments idempotency, coupons, notifications, search, and hackathon mod
     assert.equal(verData.payment.status, 'paid');
 
     // Notification created for payment
-    const notifRes = await fetch(`${baseUrl}/api/notifications?email=teststudent@mycollegio.in`);
+    const notifRes = await fetch(`${baseUrl}/api/notifications`, {
+        headers: { Authorization: `Bearer ${studentToken}` }
+    });
     const notifData = await notifRes.json();
     assert.ok(notifData.notifications.length >= 1);
 

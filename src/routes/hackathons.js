@@ -1,6 +1,14 @@
 const express = require('express');
 const router = express.Router();
 const { all, get, run } = require('../db/sqlite');
+const { requireAuth } = require('../middleware/auth');
+const { rateLimit } = require('../middleware/security');
+
+const submitHackathonRateLimit = rateLimit({
+    windowMs: 60 * 1000,
+    max: 5,
+    keyPrefix: 'hackathon_submit'
+});
 
 // GET /api/hackathons (Verified & active non-expired events by default)
 router.get('/hackathons', async (req, res) => {
@@ -59,16 +67,19 @@ router.get('/hackathons', async (req, res) => {
     res.json({ success: true, count: hackathons.length, hackathons });
 });
 
-// POST /api/hackathons/submit (PRD §10: Student/Organizer submission subject to admin approval)
-router.post('/hackathons/submit', async (req, res) => {
+// POST /api/hackathons/submit (PRD §10: Community submission subject to admin approval)
+router.post('/hackathons/submit', submitHackathonRateLimit, async (req, res) => {
     const {
         title, organizer, category, domain, description, eligibility,
         participation_type, mode, location, registration_deadline,
         prize_money, registration_url, submitted_by_email
-    } = req.body;
+    } = req.body || {};
 
     if (!title || !organizer || !registration_deadline || !registration_url) {
         return res.status(400).json({ error: 'Title, Organizer, Registration Deadline, and Registration URL are required.' });
+    }
+    if (!/^https?:\/\/\S+$/i.test(String(registration_url).trim())) {
+        return res.status(400).json({ error: 'Registration URL must be a valid http:// or https:// URL.' });
     }
 
     const r = await run(
@@ -76,10 +87,19 @@ router.post('/hackathons/submit', async (req, res) => {
          (title, organizer, category, domain, description, eligibility, participation_type, mode, location, registration_deadline, prize_money, registration_url, official_website, status, is_featured, source_type, verification_status, submitted_by_email)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Open', 0, 'submission', 'pending_review', ?)`,
         [
-            title, organizer, category || 'College Hackathons', domain || 'Open Innovation',
-            description || '', eligibility || 'Open to College Students', participation_type || 'Team (2-4)',
-            mode || 'Online', location || 'Pan India', registration_deadline,
-            prize_money || 'Certificates & Prizes', registration_url, registration_url,
+            String(title).trim().slice(0, 180),
+            String(organizer).trim().slice(0, 140),
+            category || 'College Hackathons',
+            domain || 'Open Innovation',
+            description || '',
+            eligibility || 'Open to College Students',
+            participation_type || 'Team (2-4)',
+            mode || 'Online',
+            location || 'Pan India',
+            registration_deadline,
+            prize_money || 'Certificates & Prizes',
+            String(registration_url).trim(),
+            String(registration_url).trim(),
             req.user?.email || submitted_by_email || 'community'
         ]
     );
@@ -91,11 +111,14 @@ router.post('/hackathons/submit', async (req, res) => {
     });
 });
 
-router.get('/hackathons/saved', async (req, res) => {
-    const targetEmail = req.user && !['admin', 'super_admin'].includes(req.user.role)
-        ? req.user.email
-        : req.query.email;
-    if (!targetEmail) return res.status(400).json({ error: 'Email required' });
+router.get('/hackathons/saved', requireAuth, async (req, res) => {
+    const userEmail = String(req.user.email || '').trim().toLowerCase();
+    const requestedEmail = String(req.query.email || '').trim().toLowerCase();
+    const isAdmin = ['admin', 'super_admin'].includes(req.user.role);
+    if (requestedEmail && requestedEmail !== userEmail && !isAdmin) {
+        return res.status(403).json({ error: 'Forbidden: Cannot view another student\'s saved hackathons.' });
+    }
+    const targetEmail = isAdmin && requestedEmail ? requestedEmail : userEmail;
     const saved = await all(
         `SELECT h.* FROM hackathons h
          JOIN saved_hackathons s ON h.id = s.hackathon_id
@@ -106,11 +129,12 @@ router.get('/hackathons/saved', async (req, res) => {
     res.json({ success: true, saved });
 });
 
-router.post('/hackathons/save', async (req, res) => {
-    const { student_email, hackathon_id } = req.body;
-    const ownerEmail = req.user?.email || student_email;
-    if (!ownerEmail || !hackathon_id) return res.status(400).json({ error: 'Email and Hackathon ID required.' });
-    if (req.user && student_email && student_email !== req.user.email && !['admin', 'super_admin'].includes(req.user.role)) {
+router.post('/hackathons/save', requireAuth, async (req, res) => {
+    const { student_email, hackathon_id } = req.body || {};
+    const ownerEmail = String(req.user.email || '').trim().toLowerCase();
+    const requestedEmail = String(student_email || '').trim().toLowerCase();
+    if (!hackathon_id) return res.status(400).json({ error: 'Hackathon ID required.' });
+    if (requestedEmail && requestedEmail !== ownerEmail && !['admin', 'super_admin'].includes(req.user.role)) {
         return res.status(403).json({ error: 'Forbidden: Cannot save hackathons under another email.' });
     }
     await run('INSERT OR IGNORE INTO saved_hackathons (student_email, hackathon_id) VALUES (?, ?)', [ownerEmail, hackathon_id]);

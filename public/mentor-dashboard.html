@@ -2,15 +2,6 @@
 <html lang="en" data-theme="light">
 
 <head>
-  <script>
-    (function(){
-      var isAuth = sessionStorage.getItem('mc_session_authenticated') === 'true' && localStorage.getItem('mc_user');
-      if (!isAuth) {
-        sessionStorage.setItem('mc_redirect_after_login', window.location.pathname + window.location.search);
-        window.location.replace('/index.html');
-      }
-    })();
-  </script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Mentor Dashboard &bull; MyCollegio</title>
@@ -459,13 +450,13 @@
 
       <form id="availForm" onsubmit="saveAvailabilitySlots(event)">
         <div style="margin-bottom: 16px;">
-          <label style="display: block; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 6px;">Date</label>
-          <input type="date" id="availDate" class="form-control" required style="width: 100%;">
+          <label for="availDate" style="display: block; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 6px;">Date</label>
+          <input type="date" id="availDate" aria-label="Available date" class="form-control" required style="width: 100%;">
         </div>
 
         <div style="margin-bottom: 16px;">
-          <label style="display: block; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 6px;">Time Slot</label>
-          <select id="availTime" class="form-control" style="width: 100%;" required>
+          <label for="availTime" style="display: block; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 6px;">Time Slot</label>
+          <select id="availTime" aria-label="Available time slot" class="form-control" style="width: 100%;" required>
             <option value="10:00 AM">10:00 AM - 10:30 AM</option>
             <option value="11:30 AM">11:30 AM - 12:00 PM</option>
             <option value="03:00 PM">03:00 PM - 03:30 PM</option>
@@ -520,38 +511,16 @@
       return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
-    document.addEventListener('DOMContentLoaded', () => {
-      if (!activeUser) {
-        window.location.replace('/index.html?authRequired=1');
-        return;
-      }
-      const role = activeUser.role || 'student';
-      if (role === 'student') {
-        window.location.replace('/student-dashboard');
-        return;
-      }
-      if (['admin', 'super_admin', 'counselling_admin', 'hackathon_admin', 'mentorship_admin'].includes(role)) {
-        window.location.replace('/admin-dashboard');
-        return;
-      }
-      if (role === 'senior' && activeUser.approval_status && activeUser.approval_status !== 'approved') {
-        window.location.replace('/mentor-pending.html');
-        return;
-      }
-
-      const mentorDisplayName = activeUser.name || 'Verified Mentor';
-      const mentorDisplayCode = activeUser.mentor_id || '';
-      document.getElementById('dashUserName').innerText = mentorDisplayCode ? `${mentorDisplayName} (${mentorDisplayCode})` : mentorDisplayName;
-      document.getElementById('dashUserEmail').innerText = activeUser.email || 'Active Mentor Session';
-      document.getElementById('dashUserAvatar').src = activeUser.avatar_url || '/images/mentor_hero.jpg';
-
+    document.addEventListener('DOMContentLoaded', async () => {
       const tomorrow = new Date();
       tomorrow.setDate(tomorrow.getDate() + 1);
       const dateInput = document.getElementById('availDate');
       if (dateInput) dateInput.value = tomorrow.toISOString().split('T')[0];
 
-      loadMentorIdentity();
-      loadSeniorData();
+      const verifiedUser = await loadMentorIdentity();
+      if (verifiedUser) {
+        loadSeniorData();
+      }
     });
 
     async function loadMentorIdentity() {
@@ -561,14 +530,39 @@
           headers: getDashAuthHeaders()
         });
         if (res.status === 401) {
+          try { sessionStorage.setItem('mc_redirect_after_login', window.location.pathname + window.location.search); } catch (_) {}
           window.location.replace('/index.html?authRequired=1');
-          return;
+          return null;
         }
-        if (!res.ok) return;
+        if (res.status === 403) {
+          window.location.replace('/home.html');
+          return null;
+        }
+        if (!res.ok) return null;
         const data = await res.json();
-        if (!data.success || !data.user) return;
+        if (!data.success || !data.user) return null;
 
-        localStorage.setItem('mc_user', JSON.stringify(data.user));
+        try {
+          sessionStorage.setItem('mc_session_authenticated', 'true');
+          localStorage.setItem('mc_user', JSON.stringify(data.user));
+        } catch (_) {}
+
+        if (['admin', 'super_admin', 'counselling_admin', 'hackathon_admin', 'mentorship_admin'].includes(data.user.role)) {
+          window.location.replace('/admin-dashboard');
+          return null;
+        }
+        if (data.user.role !== 'senior') {
+          window.location.replace('/student-dashboard');
+          return null;
+        }
+        if (data.user.approval_status && data.user.approval_status !== 'approved') {
+          window.location.replace('/mentor-pending.html');
+          return null;
+        }
+
+        document.getElementById('dashUserEmail').innerText = data.user.email || 'Active Mentor Session';
+        document.getElementById('dashUserAvatar').src = data.user.avatar_url || '/images/mentor_hero.jpg';
+
         if (window.MyCollegioAvatar) {
           const mentorCard = document.getElementById('mentorBannerAvatar')?.closest('.dash-grid-card');
           if (mentorCard && !document.getElementById('mentorAvatarEditor')) {
@@ -580,14 +574,6 @@
           window.MyCollegioAvatar.mountProfileAvatarEditor('mentorAvatarEditor', data.user, (u) => {
             localStorage.setItem('mc_user', JSON.stringify(u));
           });
-        }
-        if (data.user.role !== 'senior') {
-          window.location.replace('/student-dashboard');
-          return;
-        }
-        if (data.user.approval_status && data.user.approval_status !== 'approved') {
-          window.location.replace('/mentor-pending.html');
-          return;
         }
 
         liveDashboardIdentity = data.identity || null;
@@ -611,8 +597,10 @@
           const statAssigned = document.getElementById('mentorStatAssignedCount');
           if (statAssigned) statAssigned.textContent = String(assigned.length);
         }
+        return data.user;
       } catch (err) {
         console.warn('Could not refresh mentor identity:', err);
+        return null;
       }
     }
 

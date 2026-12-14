@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Share Feedback — MyCollegio</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <style>
+    .feedback-page {
+      max-width: 960px;
+      margin: 2rem auto 4rem;
+      padding: 0 1.25rem;
+    }
+    .feedback-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .feedback-card {
+      background: var(--surface, #ffffff);
+      border: 1px solid var(--border, #e2e8f0);
+      border-radius: 16px;
+      padding: 1.75rem;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+      margin-bottom: 1.75rem;
+    }
+    .role-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.3rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      background: rgba(37, 99, 235, 0.1);
+      color: #1d4ed8;
+    }
+    .role-pill.mentor {
+      background: rgba(124, 58, 237, 0.12);
+      color: #6d28d9;
+    }
+    .feedback-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+    @media (max-width: 720px) {
+      .feedback-grid {
+        grid-template-columns: 1fr;
+      }
+      .feedback-card {
+        padding: 1.25rem;
+      }
+    }
+    .form-group {
+      margin-bottom: 1.1rem;
+    }
+    .form-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.4rem;
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+    .char-counter {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: #64748b;
+    }
+    .form-control {
+      width: 100%;
+      padding: 0.7rem 0.9rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font: inherit;
+      background: #fff;
+      color: #0f172a;
+      box-sizing: border-box;
+    }
+    .form-control:focus {
+      outline: 2px solid rgba(37, 99, 235, 0.35);
+      border-color: #2563eb;
+    }
+    .star-rating {
+      display: inline-flex;
+      gap: 0.4rem;
+      align-items: center;
+    }
+    .star-btn {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      width: 44px;
+      height: 44px;
+      font-size: 1.3rem;
+      cursor: pointer;
+      color: #94a3b8;
+      transition: transform 0.12s ease, background 0.15s ease, color 0.15s ease;
+    }
+    .star-btn.active {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #d97706;
+      transform: translateY(-1px);
+    }
+    .status-banner {
+      padding: 0.9rem 1.1rem;
+      border-radius: 12px;
+      margin-bottom: 1rem;
+      font-size: 0.94rem;
+      display: none;
+    }
+    .status-banner.error {
+      display: block;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #b91c1c;
+    }
+    .status-banner.success {
+      display: block;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #047857;
+    }
+    .history-item {
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 1rem 1.15rem;
+      margin-bottom: 0.9rem;
+      background: #f8fafc;
+    }
+    .history-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.45rem;
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    .badge-new { background: #dbeafe; color: #1d4ed8; }
+    .badge-in_review { background: #fef3c7; color: #b45309; }
+    .badge-resolved { background: #d1fae5; color: #047857; }
+    .badge-closed { background: #e2e8f0; color: #475569; }
+    .admin-reply-box {
+      margin-top: 0.7rem;
+      padding: 0.75rem 0.9rem;
+      border-left: 3px solid #2563eb;
+      background: #eff6ff;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar" style="padding: 0.9rem 1.5rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; background: #fff;">
+    <a href="/home.html" style="font-weight: 800; font-size: 1.2rem; text-decoration: none; color: #0f172a;">MyCollegio</a>
+    <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
+      <button type="button" id="btnBackPrev" class="btn btn-outline" style="padding: 0.45rem 0.9rem; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; cursor: pointer;">
+        &larr; Return to Previous Page
+      </button>
+      <a id="navDashboardLink" href="/home.html" style="text-decoration: none; font-weight: 600; color: #2563eb;">Home</a>
+    </div>
+  </header>
+
+  <main class="feedback-page">
+    <div class="feedback-topbar">
+      <div>
+        <h1 style="margin: 0 0 0.35rem; font-size: 1.75rem;">Share Platform Feedback</h1>
+        <p id="feedbackSubtitle" style="margin: 0; color: #475569;">Help us improve MyCollegio's tools, accuracy, and mentoring experience.</p>
+      </div>
+      <span id="roleBadge" class="role-pill" style="display: none;"></span>
+    </div>
+
+    <section id="authRequiredCard" class="feedback-card" style="display: none; text-align: center;">
+      <h2 style="margin-top: 0;">Sign in to Share Feedback</h2>
+      <p style="color: #475569; max-width: 520px; margin: 0.5rem auto 1.25rem;">
+        Feedback submissions are linked to your verified MyCollegio student or mentor account so our team can follow up on your report.
+      </p>
+      <a id="btnSignInRedirect" href="/index.html?next=/feedback" class="btn btn-primary" style="display: inline-block; padding: 0.75rem 1.5rem; border-radius: 10px; background: #2563eb; color: #fff; text-decoration: none; font-weight: 600;">
+        Sign In to Continue
+      </a>
+    </section>
+
+    <section id="networkErrorCard" class="feedback-card" style="display: none; text-align: center;">
+      <h2 style="margin-top: 0; color: #b91c1c;">Unable to Verify Session</h2>
+      <p id="networkErrorMsg" style="color: #475569; max-width: 520px; margin: 0.5rem auto 1.25rem;">
+        A network or server error occurred while checking your session. Please try again.
+      </p>
+      <button type="button" onclick="window.location.reload()" style="padding: 0.65rem 1.3rem; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; cursor: pointer; font-weight: 600;">
+        Retry
+      </button>
+    </section>
+
+    <section id="adminNoticeCard" class="feedback-card" style="display: none;">
+      <h2 style="margin-top: 0;">Admin Account Detected</h2>
+      <p style="color: #475569;">
+        Platform feedback submissions are reserved for Student and Mentor accounts. You can review, filter, and respond to all submitted feedback from the Admin Dashboard.
+      </p>
+      <a href="/admin.html" class="btn btn-primary" style="display: inline-block; padding: 0.7rem 1.3rem; border-radius: 10px; background: #2563eb; color: #fff; text-decoration: none; font-weight: 600;">
+        Open Admin Feedback Console
+      </a>
+    </section>
+
+    <section id="feedbackFormCard" class="feedback-card" style="display: none;">
+      <div id="feedbackBanner" class="status-banner" role="alert" aria-live="polite"></div>
+
+      <form id="feedbackForm" novalidate>
+        <div class="feedback-grid">
+          <div class="form-group">
+            <div class="form-label-row">
+              <label for="fbCategory">Category *</label>
+            </div>
+            <select id="fbCategory" class="form-control" required>
+              <option value="general">General Experience</option>
+              <option value="bug_report">Bug / Issue Report</option>
+              <option value="feature_request">Feature Request</option>
+              <option value="ux">Design &amp; Usability (UX)</option>
+              <option value="performance">Speed &amp; Performance</option>
+              <option value="content">Cutoffs / College / Exam Data</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <div class="form-label-row">
+              <span>Overall Rating *</span>
+              <span id="ratingLabel" class="char-counter">Select 1–5 stars</span>
+            </div>
+            <div class="star-rating" id="starRatingGroup" role="radiogroup" aria-label="Overall rating">
+              <button type="button" class="star-btn" data-value="1" aria-label="1 star">&#9733;</button>
+              <button type="button" class="star-btn" data-value="2" aria-label="2 stars">&#9733;</button>
+              <button type="button" class="star-btn" data-value="3" aria-label="3 stars">&#9733;</button>
+              <button type="button" class="star-btn" data-value="4" aria-label="4 stars">&#9733;</button>
+              <button type="button" class="star-btn" data-value="5" aria-label="5 stars">&#9733;</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="feedback-grid">
+          <div class="form-group">
+            <div class="form-label-row">
+              <label for="fbSubject">Subject *</label>
+              <span id="subjectCounter" class="char-counter">0 / 120</span>
+            </div>
+            <input id="fbSubject" type="text" class="form-control" maxlength="120" required placeholder="Short summary of your feedback" />
+          </div>
+
+          <div class="form-group">
+            <div class="form-label-row">
+              <label for="fbFeature">Page or Feature (Optional)</label>
+              <span id="featureCounter" class="char-counter">0 / 120</span>
+            </div>
+            <input id="fbFeature" type="text" list="featureSuggestions" class="form-control" maxlength="120" placeholder="e.g., College Predictor, AI Chat, Senior Connect" />
+            <datalist id="featureSuggestions"></datalist>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="form-label-row">
+            <label for="fbDescription">Detailed Feedback *</label>
+            <span id="descCounter" class="char-counter">0 / 2000</span>
+          </div>
+          <textarea id="fbDescription" class="form-control" rows="5" maxlength="2000" required placeholder="Describe what worked well, what went wrong, or what you'd like to see improved (at least 10 characters)..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <div class="form-label-row">
+            <label for="fbSuggestions">Suggestions for Improvement (Optional)</label>
+            <span id="suggCounter" class="char-counter">0 / 1000</span>
+          </div>
+          <textarea id="fbSuggestions" class="form-control" rows="3" maxlength="1000" placeholder="Any specific ideas or steps we can take?"></textarea>
+        </div>
+
+        <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center;">
+          <button type="submit" id="btnSubmitFeedback" style="padding: 0.75rem 1.5rem; border-radius: 10px; border: none; background: #2563eb; color: #fff; font-weight: 600; cursor: pointer;">
+            Submit Feedback
+          </button>
+          <span id="submitHint" style="font-size: 0.85rem; color: #64748b;"></span>
+        </div>
+      </form>
+    </section>
+
+    <section id="myFeedbackSection" class="feedback-card" style="display: none;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+        <h2 style="margin: 0; font-size: 1.25rem;">My Submitted Feedback</h2>
+        <button type="button" id="btnRefreshHistory" style="padding: 0.4rem 0.8rem; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; cursor: pointer; font-size: 0.85rem;">Refresh</button>
+      </div>
+      <div id="myFeedbackList">
+        <p style="color: #64748b;">Loading your feedback history...</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="/js/platform.js"></script>
+  <script src="/js/footer.js"></script>
+  <script>
+    (function () {
+      const authFetch = window.MyCollegioAuth && window.MyCollegioAuth.authFetch
+        ? window.MyCollegioAuth.authFetch
+        : (url, opts = {}) => fetch(url, Object.assign({ credentials: 'include' }, opts));
+
+      let selectedRating = 0;
+      let isSubmitting = false;
+
+      const btnBackPrev = document.getElementById('btnBackPrev');
+      btnBackPrev.addEventListener('click', () => {
+        if (window.history.length > 1 && document.referrer && document.referrer.startsWith(window.location.origin)) {
+          window.history.back();
+        } else {
+          window.location.href = '/home.html';
+        }
+      });
+
+      function escHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function showBanner(type, message) {
+        const banner = document.getElementById('feedbackBanner');
+        banner.className = 'status-banner ' + type;
+        banner.textContent = message;
+      }
+
+      function clearBanner() {
+        const banner = document.getElementById('feedbackBanner');
+        banner.className = 'status-banner';
+        banner.textContent = '';
+      }
+
+      function bindCounter(inputId, counterId, max) {
+        const input = document.getElementById(inputId);
+        const counter = document.getElementById(counterId);
+        const update = () => {
+          counter.textContent = `${input.value.length} / ${max}`;
+        };
+        input.addEventListener('input', update);
+        update();
+      }
+
+      bindCounter('fbSubject', 'subjectCounter', 120);
+      bindCounter('fbFeature', 'featureCounter', 120);
+      bindCounter('fbDescription', 'descCounter', 2000);
+      bindCounter('fbSuggestions', 'suggCounter', 1000);
+
+      const starBtns = Array.from(document.querySelectorAll('.star-btn'));
+      const ratingLabel = document.getElementById('ratingLabel');
+      const ratingTextMap = { 1: '1 / 5 (Poor)', 2: '2 / 5 (Fair)', 3: '3 / 5 (Good)', 4: '4 / 5 (Very Good)', 5: '5 / 5 (Excellent)' };
+
+      function setRating(val) {
+        selectedRating = val;
+        starBtns.forEach((btn) => {
+          const v = Number(btn.dataset.value);
+          btn.classList.toggle('active', v <= val);
+          btn.setAttribute('aria-checked', String(v === val));
+        });
+        ratingLabel.textContent = ratingTextMap[val] || 'Select 1–5 stars';
+      }
+
+      starBtns.forEach((btn) => {
+        btn.addEventListener('click', () => setRating(Number(btn.dataset.value)));
+      });
+
+      function populateFeatureSuggestions(role) {
+        const list = document.getElementById('featureSuggestions');
+        const options = role === 'senior'
+          ? ['Mentor Dashboard', 'Session Bookings', 'Senior Videos', 'Profile & Availability', 'Payout / Wallet']
+          : ['College Predictor', 'Counselling Guide', 'Hackathons & Opportunities', 'MyCollegio AI Chat', 'Senior Connect', 'Document Locker'];
+        list.innerHTML = options.map((opt) => `<option value="${escHtml(opt)}"></option>`).join('');
+      }
+
+      async function loadMyFeedback() {
+        const container = document.getElementById('myFeedbackList');
+        try {
+          const res = await authFetch('/api/feedback/mine');
+          const data = await res.json();
+          if (!res.ok || !data.success) {
+            container.innerHTML = '<p style="color:#b91c1c;">Could not load your feedback history.</p>';
+            return;
+          }
+          const items = data.feedback || [];
+          if (!items.length) {
+            container.innerHTML = '<p style="color:#64748b;">You have not submitted any feedback yet.</p>';
+            return;
+          }
+          container.innerHTML = items.map((item) => {
+            const stars = '★'.repeat(item.rating) + '☆'.repeat(5 - item.rating);
+            const dateStr = item.created_at ? new Date(item.created_at).toLocaleString() : '';
+            const replyHtml = item.admin_response
+              ? `<div class="admin-reply-box"><strong>Admin Response:</strong><div style="margin-top:0.25rem;">${escHtml(item.admin_response)}</div></div>`
+              : '';
+            return `
+              <div class="history-item">
+                <div class="history-header">
+                  <strong>${escHtml(item.subject)}</strong>
+                  <div style="display:flex; gap:0.5rem; align-items:center;">
+                    <span style="color:#d97706; font-weight:700;">${stars}</span>
+                    <span class="badge badge-${escHtml(item.status)}">${escHtml(item.status.replace('_', ' '))}</span>
+                  </div>
+                </div>
+                <div style="font-size:0.82rem; color:#64748b; margin-bottom:0.45rem;">
+                  Category: ${escHtml(item.category.replace('_', ' '))}${item.page_or_feature ? ' • Feature: ' + escHtml(item.page_or_feature) : ''}${dateStr ? ' • ' + escHtml(dateStr) : ''}
+                </div>
+                <p style="margin:0; white-space:pre-wrap; font-size:0.93rem;">${escHtml(item.description)}</p>
+                ${item.suggestions ? `<p style="margin:0.45rem 0 0; font-size:0.88rem; color:#475569;"><strong>Suggestion:</strong> ${escHtml(item.suggestions)}</p>` : ''}
+                ${replyHtml}
+              </div>
+            `;
+          }).join('');
+        } catch (err) {
+          container.innerHTML = '<p style="color:#b91c1c;">Network error loading feedback history.</p>';
+        }
+      }
+
+      document.getElementById('btnRefreshHistory').addEventListener('click', loadMyFeedback);
+
+      document.getElementById('feedbackForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (isSubmitting) return;
+        clearBanner();
+
+        const category = document.getElementById('fbCategory').value;
+        const subject = document.getElementById('fbSubject').value.trim();
+        const pageOrFeature = document.getElementById('fbFeature').value.trim();
+        const description = document.getElementById('fbDescription').value.trim();
+        const suggestions = document.getElementById('fbSuggestions').value.trim();
+
+        if (!selectedRating) {
+          showBanner('error', 'Please select an overall rating from 1 to 5 stars.');
+          return;
+        }
+        if (subject.length < 3) {
+          showBanner('error', 'Subject must be at least 3 characters.');
+          return;
+        }
+        if (description.length < 10) {
+          showBanner('error', 'Detailed feedback must be at least 10 characters.');
+          return;
+        }
+
+        const btn = document.getElementById('btnSubmitFeedback');
+        isSubmitting = true;
+        btn.disabled = true;
+        btn.textContent = 'Submitting...';
+
+        try {
+          const res = await authFetch('/api/feedback', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              category,
+              rating: selectedRating,
+              subject,
+              pageOrFeature,
+              description,
+              suggestions
+            })
+          });
+          const data = await res.json();
+          if (!res.ok || !data.success) {
+            showBanner('error', data.error || 'Could not submit feedback. Please check your inputs.');
+            return;
+          }
+
+          showBanner('success', data.message || 'Thank you! Your feedback has been submitted.');
+          document.getElementById('feedbackForm').reset();
+          setRating(0);
+          ['fbSubject', 'fbFeature', 'fbDescription', 'fbSuggestions'].forEach((id) => {
+            document.getElementById(id).dispatchEvent(new Event('input'));
+          });
+          await loadMyFeedback();
+        } catch (err) {
+          showBanner('error', 'Network error while submitting feedback. Your inputs were preserved.');
+        } finally {
+          isSubmitting = false;
+          btn.disabled = false;
+          btn.textContent = 'Submit Feedback';
+        }
+      });
+
+      async function initFeedbackPage() {
+        const signInLink = document.getElementById('btnSignInRedirect');
+        if (signInLink) {
+          signInLink.addEventListener('click', () => {
+            try { sessionStorage.setItem('mc_redirect_after_login', '/feedback'); } catch (_) {}
+          });
+        }
+        try {
+          const res = await fetch('/api/auth/me', { credentials: 'include' });
+          if (res.status === 401 || res.status === 403) {
+            try { sessionStorage.setItem('mc_redirect_after_login', '/feedback'); } catch (_) {}
+            document.getElementById('authRequiredCard').style.display = 'block';
+            return;
+          }
+          if (!res.ok) {
+            document.getElementById('networkErrorMsg').textContent = `Server returned status ${res.status} while verifying your session. Please retry.`;
+            document.getElementById('networkErrorCard').style.display = 'block';
+            return;
+          }
+          const data = await res.json();
+          const user = data && (data.user || data);
+          if (!user || !user.role) {
+            document.getElementById('authRequiredCard').style.display = 'block';
+            return;
+          }
+
+          const role = String(user.role).toLowerCase();
+          const navDash = document.getElementById('navDashboardLink');
+          if (role === 'admin' || role === 'super_admin') {
+            navDash.href = '/admin.html';
+            navDash.textContent = 'Admin Dashboard';
+            document.getElementById('adminNoticeCard').style.display = 'block';
+            return;
+          }
+
+          const roleBadge = document.getElementById('roleBadge');
+          roleBadge.style.display = 'inline-flex';
+          if (role === 'senior') {
+            roleBadge.className = 'role-pill mentor';
+            roleBadge.textContent = 'Mentor (Senior) Feedback';
+            navDash.href = '/mentor-dashboard.html';
+            navDash.textContent = 'Mentor Dashboard';
+            document.getElementById('feedbackSubtitle').textContent = 'Share mentor insights on bookings, session tools, and platform workflows.';
+          } else {
+            roleBadge.className = 'role-pill';
+            roleBadge.textContent = 'Student Feedback';
+            navDash.href = '/dashboard.html';
+            navDash.textContent = 'Student Dashboard';
+            document.getElementById('feedbackSubtitle').textContent = 'Tell us about predictors, counselling guides, AI chat, or mentor sessions.';
+          }
+
+          populateFeatureSuggestions(role);
+          document.getElementById('feedbackFormCard').style.display = 'block';
+          document.getElementById('myFeedbackSection').style.display = 'block';
+          await loadMyFeedback();
+        } catch (err) {
+          document.getElementById('networkErrorMsg').textContent = 'Network error while verifying your session. Please check your connection and retry.';
+          document.getElementById('networkErrorCard').style.display = 'block';
+        }
+      }
+
+      initFeedbackPage();
+    })();
+  </script>
+</body>
+</html>

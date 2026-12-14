@@ -165,7 +165,15 @@ test('6. Counselling Services: GET student purchase orders history', async () =>
 });
 
 let createdCaseId;
+let choiceStudentToken;
 test('7. Dedicated Choice-Filling: Submit intake case and generate Ambitious, Realistic, Safer categories', async () => {
+    const { run } = require('../src/db/sqlite');
+    const { issueSessionToken } = require('../src/services/auth_service');
+    const u = await run(
+        `INSERT INTO users (name, email, role, status, approval_status, email_verified)
+         VALUES ('Priya Verma', 'priya.verma@example.com', 'student', 'active', 'approved', 1)`
+    );
+    choiceStudentToken = (await issueSessionToken({ id: u.lastID, role: 'student' }, { ipAddress: '127.0.0.1', userAgent: 'choice-test' })).token;
     const payload = {
         student_name: 'Priya Verma',
         student_email: 'priya.verma@example.com',
@@ -182,7 +190,7 @@ test('7. Dedicated Choice-Filling: Submit intake case and generate Ambitious, Re
 
     const res = await fetch(`${baseUrl}/api/choice-filling/cases`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${choiceStudentToken}` },
         body: JSON.stringify(payload)
     });
 
@@ -202,7 +210,9 @@ test('7. Dedicated Choice-Filling: Submit intake case and generate Ambitious, Re
 
 test('8. Dedicated Choice-Filling: Export choice list as CSV with correct headers and download attributes', async () => {
     assert.ok(createdCaseId);
-    const res = await fetch(`${baseUrl}/api/choice-filling/cases/${createdCaseId}/export?format=csv`);
+    const res = await fetch(`${baseUrl}/api/choice-filling/cases/${createdCaseId}/export?format=csv`, {
+        headers: { Authorization: `Bearer ${choiceStudentToken}` }
+    });
     assert.equal(res.status, 200);
     assert.ok(res.headers.get('content-type').includes('text/csv'));
     const csv = await res.text();
@@ -212,7 +222,9 @@ test('8. Dedicated Choice-Filling: Export choice list as CSV with correct header
 
 test('9. Dedicated Choice-Filling: Export choice list as JSON with metadata and disclaimer', async () => {
     assert.ok(createdCaseId);
-    const res = await fetch(`${baseUrl}/api/choice-filling/cases/${createdCaseId}/export?format=json`);
+    const res = await fetch(`${baseUrl}/api/choice-filling/cases/${createdCaseId}/export?format=json`, {
+        headers: { Authorization: `Bearer ${choiceStudentToken}` }
+    });
     assert.equal(res.status, 200);
     const data = await res.json();
     assert.ok(data.export_metadata);
@@ -224,7 +236,7 @@ test('10. Dedicated Choice-Filling: Send discussion message between student and 
     assert.ok(createdCaseId);
     const res = await fetch(`${baseUrl}/api/choice-filling/cases/${createdCaseId}/messages`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${choiceStudentToken}` },
         body: JSON.stringify({
             sender_name: 'Priya Verma',
             sender_role: 'student',

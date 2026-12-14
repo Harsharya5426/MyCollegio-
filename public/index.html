@@ -1015,7 +1015,7 @@
       <form id="passwordForm" class="tab-panel stagger-item stagger-4" onsubmit="handlePasswordLogin(event)" novalidate>
         <div class="form-group-center">
           <label class="form-label-clean" for="loginEmail">Email Address <span style="color:#EF4444;">*</span></label>
-          <input type="text" id="loginEmail" class="form-input-clean" placeholder="Enter your email address" required autocomplete="email">
+          <input type="text" id="loginEmail" class="form-input-clean" placeholder="Enter your email address" required autocomplete="username">
         </div>
         <div class="form-group-center">
           <label class="form-label-clean" for="loginPassword">Password <span style="color:#EF4444;">*</span></label>
@@ -1087,20 +1087,20 @@
           <button type="button" onclick="switchAuthTab('password')" class="btn-send-otp" style="background:#EEF2F6; color:#082447;">Back</button>
         </div>
         <small id="resetHint" style="display:block; margin-bottom:10px; font-weight:600; font-size:0.8rem;"></small>
-        <div id="resetCompleteFields" style="display:none;">
+        <form id="resetCompleteFields" style="display:none;" onsubmit="event.preventDefault(); handleConfirmReset();" novalidate>
           <div class="form-group-center">
             <label class="form-label-clean" for="resetTokenInput">Reset Token <span style="color:#EF4444;">*</span></label>
-            <input type="text" id="resetTokenInput" class="form-input-clean" placeholder="Paste password reset token">
+            <input type="text" id="resetTokenInput" class="form-input-clean" placeholder="Paste password reset token" autocomplete="one-time-code">
           </div>
           <div class="form-group-center">
             <label class="form-label-clean" for="resetNewPassword">New Password (8+ chars, Upper + Lower + Digit) <span style="color:#EF4444;">*</span></label>
             <div style="position:relative; display:flex; align-items:center;">
-              <input type="password" id="resetNewPassword" class="form-input-clean" placeholder="New strong password" minlength="8" style="padding-right: 68px; width:100%;">
+              <input type="password" id="resetNewPassword" class="form-input-clean" placeholder="New strong password" minlength="8" autocomplete="new-password" style="padding-right: 68px; width:100%;">
               <button type="button" onclick="togglePwdVisibility('resetNewPassword', this)" style="position:absolute; right:10px; background:none; border:none; font-size:0.75rem; font-weight:700; color:#0A74DA; cursor:pointer;">Show</button>
             </div>
           </div>
-          <button type="button" onclick="handleConfirmReset()" class="btn-submit-main">Reset Password →</button>
-        </div>
+          <button type="submit" class="btn-submit-main">Reset Password →</button>
+        </form>
       </div>
 
       <!-- Registration Form (Student 10 Fields / Mentor 11 Fields) -->

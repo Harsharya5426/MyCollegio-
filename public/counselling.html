@@ -2179,7 +2179,8 @@
         };
 
         try {
-          const res = await fetch('/api/choice-filling/cases', {
+          const apiFetch = window.MyCollegioAuth?.authFetch?.bind(window.MyCollegioAuth) || ((u, o = {}) => fetch(u, Object.assign({ credentials: 'include' }, o)));
+          const res = await apiFetch('/api/choice-filling/cases', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload)
@@ -2206,7 +2207,8 @@
       window.loadActiveChoiceCase = async function (caseId) {
         if (!caseId) return;
         try {
-          const res = await fetch(`/api/choice-filling/cases/${caseId}`);
+          const apiFetch = window.MyCollegioAuth?.authFetch?.bind(window.MyCollegioAuth) || ((u, o = {}) => fetch(u, Object.assign({ credentials: 'include' }, o)));
+          const res = await apiFetch(`/api/choice-filling/cases/${caseId}`);
           if (!res.ok) return;
           const data = await res.json();
           const c = data.case;
@@ -2268,12 +2270,11 @@
 
         if (currentChoiceCaseId) {
           try {
-            await fetch(`/api/choice-filling/cases/${currentChoiceCaseId}/messages`, {
+            const apiFetch = window.MyCollegioAuth?.authFetch?.bind(window.MyCollegioAuth) || ((u, o = {}) => fetch(u, Object.assign({ credentials: 'include' }, o)));
+            await apiFetch(`/api/choice-filling/cases/${currentChoiceCaseId}/messages`, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
-                sender_name: document.getElementById('cfName')?.value || 'Student',
-                sender_role: 'student',
                 message: msg
               })
             });

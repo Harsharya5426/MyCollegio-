@@ -2,15 +2,6 @@
 <html lang="en" data-theme="light">
 
 <head>
-  <script>
-    (function(){
-      var isAuth = sessionStorage.getItem('mc_session_authenticated') === 'true' && localStorage.getItem('mc_user');
-      if (!isAuth) {
-        sessionStorage.setItem('mc_redirect_after_login', window.location.pathname + window.location.search);
-        window.location.replace('/index.html');
-      }
-    })();
-  </script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Student Dashboard &bull; MyCollegio</title>
@@ -435,7 +426,7 @@
           <div>
             <label for="dashDreamCollegeInput" style="display:block; font-size:0.74rem; text-transform:uppercase; font-weight:700; color:#64748B; letter-spacing:0.6px;">Dream College / University</label>
             <div style="display:flex; gap:8px; margin-top:4px;">
-              <input type="text" id="dashDreamCollegeInput" class="form-control" placeholder="e.g. IIT Delhi, DU, AIIMS Delhi" style="flex:1; padding:7px 10px; font-size:0.86rem; background:#FFFFFF; color:#082447; border:1px solid #CBD5E1; border-radius:8px;">
+              <input type="text" id="dashDreamCollegeInput" aria-label="Dream college or target institute" class="form-control" placeholder="e.g. IIT Delhi, DU, AIIMS Delhi" style="flex:1; padding:7px 10px; font-size:0.86rem; background:#FFFFFF; color:#082447; border:1px solid #CBD5E1; border-radius:8px;">
               <button type="button" onclick="saveDreamCollegeFromDashboard()" class="btn btn-primary" style="padding:7px 14px; font-size:0.82rem; white-space:nowrap;">Save</button>
             </div>
             <small id="dashDreamCollegeStatus" style="display:block; font-size:0.74rem; color:#0D3B70; margin-top:3px;"></small>
@@ -806,12 +797,12 @@
           <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 14px;">
             <div class="mc-span-2-desktop">
               <label style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 4px;">Search Keyword</label>
-              <input type="text" id="oppSearch" class="form-control" placeholder="Search hackathon, AI/ML, Unstop, Devfolio..." oninput="debounceOppSearch()" style="width: 100%;">
+              <input type="text" id="oppSearch" aria-label="Search opportunities by keyword, domain, or platform" class="form-control" placeholder="Search hackathon, AI/ML, Unstop, Devfolio..." oninput="debounceOppSearch()" style="width: 100%;">
             </div>
 
             <div>
               <label style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 4px;">Source Platform</label>
-              <select id="oppFilterPlatform" class="form-control" onchange="loadOpportunitiesList(1)" style="width: 100%;">
+              <select id="oppFilterPlatform" aria-label="Filter opportunities by platform" class="form-control" onchange="loadOpportunitiesList(1)" style="width: 100%;">
                 <option value="all">All Platforms</option>
                 <option value="Brabble">Verified Partner Feeds</option>
                 <option value="Unstop">Unstop</option>
@@ -822,7 +813,7 @@
 
             <div>
               <label style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 4px;">Opportunity Type</label>
-              <select id="oppFilterType" class="form-control" onchange="loadOpportunitiesList(1)" style="width: 100%;">
+              <select id="oppFilterType" aria-label="Filter opportunities by type" class="form-control" onchange="loadOpportunitiesList(1)" style="width: 100%;">
                 <option value="all">All Opportunity Types</option>
                 <option value="Hackathon">Hackathons</option>
                 <option value="Coding Competition">Coding Competitions</option>
@@ -834,7 +825,7 @@
 
             <div>
               <label style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 4px;">Mode</label>
-              <select id="oppFilterMode" class="form-control" onchange="loadOpportunitiesList(1)" style="width: 100%;">
+              <select id="oppFilterMode" aria-label="Filter opportunities by mode" class="form-control" onchange="loadOpportunitiesList(1)" style="width: 100%;">
                 <option value="all">All Modes (Online &amp; Campus)</option>
                 <option value="Online">Online / Virtual</option>
                 <option value="Offline">Offline / Campus</option>
@@ -844,7 +835,7 @@
 
             <div>
               <label style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 4px;">Participation Fee</label>
-              <select id="oppFilterFee" class="form-control" onchange="loadOpportunitiesList(1)" style="width: 100%;">
+              <select id="oppFilterFee" aria-label="Filter opportunities by entry fee" class="form-control" onchange="loadOpportunitiesList(1)" style="width: 100%;">
                 <option value="all">All Participation Fees</option>
                 <option value="1">Free Entry Only</option>
                 <option value="0">Paid Entry</option>
@@ -853,7 +844,7 @@
 
             <div>
               <label style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 4px;">Registration Status</label>
-              <select id="oppFilterStatus" class="form-control" onchange="loadOpportunitiesList(1)" style="width: 100%;">
+              <select id="oppFilterStatus" aria-label="Filter opportunities by status" class="form-control" onchange="loadOpportunitiesList(1)" style="width: 100%;">
                 <option value="all">All Active &amp; Upcoming</option>
                 <option value="Open">Registrations Open</option>
                 <option value="Closing Soon">Closing Soon (&lt; 7 Days)</option>
@@ -862,7 +853,7 @@
 
             <div>
               <label style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 4px;">Sort By</label>
-              <select id="oppSort" class="form-control" onchange="loadOpportunitiesList(1)" style="width: 100%;">
+              <select id="oppSort" aria-label="Sort opportunities" class="form-control" onchange="loadOpportunitiesList(1)" style="width: 100%;">
                 <option value="deadline">Soonest Deadline</option>
                 <option value="newest">Newest Added</option>
                 <option value="popular">Most Popular</option>
@@ -902,9 +893,9 @@
       <form id="feedbackForm" onsubmit="submitFeedback(event)">
         <input type="hidden" id="feedbackBookingId">
         <div style="margin-bottom: 16px;">
-          <label style="display: block; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 6px;">Star
+          <label for="feedbackRating" style="display: block; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 6px;">Star
             Rating</label>
-          <select id="feedbackRating" class="form-control" style="width: 100%;" required>
+          <select id="feedbackRating" aria-label="Session feedback rating" class="form-control" style="width: 100%;" required>
             <option value="5">★★★★★ (5 Stars - Extremely Helpful)</option>
             <option value="4">★★★★☆ (4 Stars - Good Guidance)</option>
             <option value="3">★★★☆☆ (3 Stars - Average)</option>
@@ -914,9 +905,9 @@
         </div>
 
         <div style="margin-bottom: 20px;">
-          <label style="display: block; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 6px;">Your Comments
+          <label for="feedbackText" style="display: block; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 6px;">Your Comments
             & Advice</label>
-          <textarea id="feedbackText" class="form-control" rows="4"
+          <textarea id="feedbackText" aria-label="Session feedback comments" class="form-control" rows="4"
             placeholder="Rahul bhaiya answered all my branch sliding and hostel queries patiently..." required
             style="width: 100%;"></textarea>
         </div>
@@ -932,7 +923,7 @@
   <!-- ========== MODAL: OPPORTUNITY DETAILS & REGISTRATION ========== -->
   <div id="modalOpportunityDetails" style="display: none; position: fixed; inset: 0; background: rgba(8, 36, 71, 0.88); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); z-index: 99999; align-items: center; justify-content: center; padding: 20px;">
     <div style="background: #FFFDF5; border: 2px solid #FCE6A4; border-radius: 24px; max-width: 680px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 28px 32px; box-shadow: 0 24px 60px rgba(0,0,0,0.5); position: relative; color: #082447;">
-      <button onclick="closeOpportunityModal()" style="position: absolute; top: 18px; right: 20px; background: rgba(0,0,0,0.06); border: 1px solid rgba(0,0,0,0.1); color: #082447; width: 34px; height: 34px; border-radius: 50%; font-size: 1.1rem; cursor: pointer; display: flex; align-items: center; justify-content: center;">✕</button>
+      <button type="button" aria-label="Close opportunity details modal" onclick="closeOpportunityModal()" style="position: absolute; top: 18px; right: 20px; background: rgba(0,0,0,0.06); border: 1px solid rgba(0,0,0,0.1); color: #082447; width: 34px; height: 34px; border-radius: 50%; font-size: 1.1rem; cursor: pointer; display: flex; align-items: center; justify-content: center;">✕</button>
 
       <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 8px;" id="oppModalBadges">
         <span class="badge-pill badge-blue" id="oppModalPlatform">Partner Portal</span>
@@ -1021,9 +1012,9 @@
         return null;
       }
     }
-    const activeUser = getStoredAuthUser();
-    const studentEmail = activeUser?.email || (activeUser?.role === 'student' ? activeUser?.phone : '') || '';
-    const studentName = activeUser?.name || 'Student';
+    let activeUser = getStoredAuthUser();
+    let studentEmail = activeUser?.email || (activeUser?.role === 'student' ? activeUser?.phone : '') || '';
+    let studentName = activeUser?.name || 'Student';
 
     let liveDashboardIdentity = null;
 
@@ -1047,23 +1038,46 @@
           headers: getDashAuthHeaders()
         });
         if (res.status === 401) {
+          try { sessionStorage.setItem('mc_redirect_after_login', window.location.pathname + window.location.search); } catch (_) {}
           window.location.replace('/index.html?authRequired=1');
-          return;
+          return null;
         }
-        if (!res.ok) return;
+        if (res.status === 403) {
+          window.location.replace('/home.html');
+          return null;
+        }
+        if (!res.ok) {
+          const grid = document.getElementById('dashRecGrid');
+          if (grid) grid.innerHTML = `<div style="color:#b91c1c;">Unable to verify session right now (HTTP ${res.status}). Please retry.</div>`;
+          return null;
+        }
         const data = await res.json();
-        if (!data.success || !data.user) return;
+        if (!data.success || !data.user) return null;
 
-        localStorage.setItem('mc_user', JSON.stringify(data.user));
+        activeUser = data.user;
+        studentEmail = data.user.email || '';
+        try {
+          sessionStorage.setItem('mc_session_authenticated', 'true');
+          localStorage.setItem('mc_user', JSON.stringify(data.user));
+        } catch (_) {}
         liveDashboardIdentity = data.identity || null;
 
-        if (data.user.role === 'admin' || data.user.role === 'super_admin') {
+        if (['admin', 'super_admin', 'counselling_admin', 'hackathon_admin', 'mentorship_admin'].includes(data.user.role)) {
           window.location.replace('/admin-dashboard');
-          return;
+          return null;
         }
         if (data.user.role === 'senior') {
           window.location.replace(data.user.approval_status && data.user.approval_status !== 'approved' ? '/mentor-pending.html' : '/mentor-dashboard');
-          return;
+          return null;
+        }
+
+        document.getElementById('dashUserName').innerText = data.user.name || 'Student Account';
+        document.getElementById('dashUserEmail').innerText = data.user.email || data.user.phone || 'Active Student Session';
+        if (window.MyCollegioAvatar) {
+          window.MyCollegioAvatar.mountProfileAvatarEditor('studentAvatarEditor', data.user, (u) => {
+            activeUser = u;
+            localStorage.setItem('mc_user', JSON.stringify(u));
+          });
         }
 
         if (data.user.role === 'student' && liveDashboardIdentity) {
@@ -1086,8 +1100,12 @@
           if (dreamInput && !dreamInput.value) dreamInput.value = dreamCol;
           await loadDreamCollegeRecommendations(dreamCol);
         }
+        return data.user;
       } catch (err) {
         console.warn('Could not refresh live dashboard identity:', err);
+        const grid = document.getElementById('dashRecGrid');
+        if (grid) grid.innerHTML = '<div style="color:#b91c1c;">Network error verifying session. Please check your connection and refresh.</div>';
+        return null;
       }
     }
 
@@ -1188,53 +1206,20 @@
         grid.innerHTML = cards.length ? cards.join('') : '<div style="color:#64748B;">Set your Dream College above to see personalized resources.</div>';
       } catch (err) {
         grid.innerHTML = '<div style="color:#64748B;">Unable to load personalized recommendations right now.</div>';
+        return null;
       }
     }
 
-    document.addEventListener('DOMContentLoaded', () => {
-      // Enforce strict student-only dashboard access
-      if (!activeUser) {
-        window.location.replace('/index.html?authRequired=1');
-        return;
-      }
-      const role = activeUser.role || 'student';
-      if (role === 'admin' || role === 'super_admin') {
-        window.location.replace('/admin-dashboard');
-        return;
-      }
-      if (role === 'senior') {
-        window.location.replace(activeUser.approval_status && activeUser.approval_status !== 'approved' ? '/mentor-pending.html' : '/mentor-dashboard');
-        return;
-      }
-
-      // Sync active student header
-      if (activeUser) {
-        document.getElementById('dashUserName').innerText = activeUser.name || 'Student Account';
-        document.getElementById('dashUserEmail').innerText = activeUser.email || activeUser.phone || 'Active Student Session';
-        if (window.MyCollegioAvatar) {
-          window.MyCollegioAvatar.mountProfileAvatarEditor('studentAvatarEditor', activeUser, (u) => {
-            activeUser = u;
-            localStorage.setItem('mc_user', JSON.stringify(u));
-          });
-        }
-        const nameEl = document.getElementById('stuIdentityName');
-        const idEl = document.getElementById('stuIdentityCode');
-        const dreamInput = document.getElementById('dashDreamCollegeInput');
-        if (nameEl) nameEl.textContent = activeUser.name || 'Student Account';
-        if (idEl && activeUser.student_id) idEl.textContent = activeUser.student_id;
-        if (dreamInput && activeUser.target_college) dreamInput.value = activeUser.target_college;
-      }
-
-      loadDashboardIdentityAndRecommendations();
+    document.addEventListener('DOMContentLoaded', async () => {
+      const verifiedUser = await loadDashboardIdentityAndRecommendations();
+      if (!verifiedUser) return;
 
       const passEmailEl = document.getElementById('dashPassEmail');
       if (passEmailEl) {
         passEmailEl.textContent = studentEmail || 'Student Account';
       }
 
-      if (studentEmail || role === 'student') {
-        loadStudentData();
-      }
+      loadStudentData();
     });
 
     // Student Sub-tabs
@@ -1327,7 +1312,7 @@
               `).join('')}
             </div>
             <form class="chat-input-bar" onsubmit="sendCounsellorMessage(event, ${req.id})">
-              <input type="text" id="chatInputMessage" class="form-control" placeholder="Ask your counsellor about colleges, branch sequences, or cutoff safety..." required style="flex: 1;">
+              <input type="text" id="chatInputMessage" aria-label="Message to your counsellor" class="form-control" placeholder="Ask your counsellor about colleges, branch sequences, or cutoff safety..." required style="flex: 1;">
               <button type="submit" class="btn btn-primary" style="padding: 0 20px;">Send</button>
             </form>
           </div>
@@ -1980,17 +1965,18 @@
 
     async function saveOpportunity(id) {
       try {
-        const res = await fetch(`/api/opportunities/${id}/save`, {
+        const apiFetch = window.MyCollegioAuth?.authFetch?.bind(window.MyCollegioAuth) || ((u, o = {}) => fetch(u, Object.assign({ credentials: 'include' }, o)));
+        const res = await apiFetch(`/api/opportunities/${encodeURIComponent(id)}/save`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email: studentEmail || 'student@mycollegio.in' })
+          body: JSON.stringify({})
         });
         const data = await res.json();
-        if (data.success) {
+        if (res.ok && data.success) {
           alert('Opportunity bookmarked to your dashboard vault! 🔖');
           loadStudentSavedHackathons();
         } else {
-          alert(data.message || 'Already saved or unable to bookmark.');
+          alert(data.error || data.message || 'Already saved or unable to bookmark.');
         }
       } catch (err) {
         alert('Error saving opportunity: ' + err.message);

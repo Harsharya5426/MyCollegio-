@@ -758,10 +758,11 @@
       return;
     }
     try {
-      const res = await fetch(`/api/opportunities/${encodeURIComponent(id)}/save`, {
+      const apiFetch = window.MyCollegioAuth?.authFetch?.bind(window.MyCollegioAuth) || ((u, o = {}) => fetch(u, Object.assign({ credentials: 'include' }, o)));
+      const res = await apiFetch(`/api/opportunities/${encodeURIComponent(id)}/save`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...getAuthHeader() },
-        body: JSON.stringify({ student_email: email })
+        body: JSON.stringify({})
       });
       const data = await res.json();
       if (res.ok && data.success) {

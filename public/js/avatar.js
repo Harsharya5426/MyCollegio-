@@ -44,7 +44,7 @@
             <div style="font-weight:700;color:#F8FAFC;font-size:0.95rem;margin-bottom:4px;">Profile Picture</div>
             <div style="font-size:0.78rem;color:#94A3B8;margin-bottom:10px;">JPEG, JPG, PNG, or WebP (max 5 MB).</div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-              <input type="file" id="${containerId}_input" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" style="display:none;">
+              <input type="file" id="${containerId}_input" aria-label="Upload profile picture" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" style="display:none;">
               <button type="button" id="${containerId}_choose" style="padding:7px 12px;border-radius:8px;border:1px solid #D9A136;background:rgba(217,161,54,0.16);color:#F4C27A;font-weight:600;font-size:0.8rem;cursor:pointer;">
                 ${hasCustom ? 'Change Profile Picture' : 'Upload Profile Picture'}
               </button>

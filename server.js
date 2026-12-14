@@ -28,6 +28,7 @@ const admissionsRoutes = require('./src/routes/admissions');
 const opportunitiesRoutes = require('./src/routes/opportunities');
 const recommendationsRoutes = require('./src/routes/recommendations');
 const announcementsRoutes = require('./src/routes/announcements');
+const feedbackRoutes = require('./src/routes/feedback');
 const announcementsService = require('./src/services/announcements_service');
 const opportunityDiscoveryService = require('./src/services/opportunity_discovery_service');
 
@@ -108,6 +109,11 @@ function createApp() {
         res.sendFile(path.join(__dirname, 'public', 'mycollegio-ai.html'));
     });
 
+    // Dedicated Platform Feedback Webpage
+    app.get(['/feedback', '/feedback.html'], (req, res) => {
+        res.sendFile(path.join(__dirname, 'public', 'feedback.html'));
+    });
+
     // Public static frontend (never exposes storage/documents)
     app.use(express.static(path.join(__dirname, 'public')));
 
@@ -161,6 +167,7 @@ function createApp() {
     app.use('/api/admissions', admissionsRoutes);
     app.use('/api/recommendations', recommendationsRoutes);
     app.use('/api/announcements', announcementsRoutes);
+    app.use('/api/feedback', feedbackRoutes);
     app.use('/api/opportunities', opportunitiesRoutes);
     app.use('/api/competitions', (req, res, next) => {
         if (!req.query.opportunity_type) req.query.opportunity_type = 'Competition';

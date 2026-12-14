@@ -3,6 +3,7 @@ const router = express.Router();
 const opportunityDiscoveryService = require('../services/opportunity_discovery_service');
 const hackathonsCacheService = require('../services/hackathons_cache_service');
 const { all, get, run } = require('../db/sqlite');
+const { requireAuth } = require('../middleware/auth');
 
 /**
  * Helper to parse JSON fields safely
@@ -539,21 +540,28 @@ router.get('/:id', async (req, res) => {
  * POST /api/opportunities/:id/save
  * Student bookmarking
  */
-router.post('/:id/save', async (req, res) => {
+router.post('/:id/save', requireAuth, async (req, res) => {
     try {
-        const email = req.body?.student_email || req.body?.email || req.query?.student_email || req.query?.email || req.user?.email;
-        if (!email) {
-            return res.status(400).json({ success: false, error: 'student_email or email is required.' });
+        const oppId = String(req.params.id || '').trim();
+        if (!oppId) {
+            return res.status(400).json({ success: false, error: 'Valid opportunity ID is required.' });
         }
 
-        const opp = await get('SELECT id FROM opportunities WHERE id = ?', [req.params.id]);
+        const userEmail = String(req.user.email || '').trim().toLowerCase();
+        const requestedEmail = String(req.body?.student_email || req.body?.email || req.query?.student_email || req.query?.email || '').trim().toLowerCase();
+        if (requestedEmail && requestedEmail !== userEmail && !['admin', 'super_admin'].includes(req.user.role)) {
+            return res.status(403).json({ success: false, error: 'Forbidden: Cannot save opportunities for another student.' });
+        }
+        const email = userEmail;
+
+        const opp = await get('SELECT id FROM opportunities WHERE id = ?', [oppId]);
         if (!opp) {
             return res.status(404).json({ success: false, error: 'Opportunity not found' });
         }
 
         await run(
             'INSERT OR IGNORE INTO saved_opportunities (student_email, opportunity_id) VALUES (?, ?)',
-            [email, req.params.id]
+            [email, oppId]
         );
 
         res.json({ success: true, message: 'Opportunity saved to your dashboard.' });
@@ -566,14 +574,20 @@ router.post('/:id/save', async (req, res) => {
  * DELETE /api/opportunities/:id/save
  * Remove student bookmark
  */
-router.delete('/:id/save', async (req, res) => {
+router.delete('/:id/save', requireAuth, async (req, res) => {
     try {
-        const email = req.body?.student_email || req.body?.email || req.query?.student_email || req.query?.email || req.user?.email;
-        if (!email) {
-            return res.status(400).json({ success: false, error: 'student_email or email is required.' });
+        const oppId = String(req.params.id || '').trim();
+        if (!oppId) {
+            return res.status(400).json({ success: false, error: 'Valid opportunity ID is required.' });
         }
 
-        await run('DELETE FROM saved_opportunities WHERE student_email = ? AND opportunity_id = ?', [email, req.params.id]);
+        const userEmail = String(req.user.email || '').trim().toLowerCase();
+        const requestedEmail = String(req.body?.student_email || req.body?.email || req.query?.student_email || req.query?.email || '').trim().toLowerCase();
+        if (requestedEmail && requestedEmail !== userEmail && !['admin', 'super_admin'].includes(req.user.role)) {
+            return res.status(403).json({ success: false, error: 'Forbidden: Cannot remove another student\'s saved opportunity.' });
+        }
+
+        await run('DELETE FROM saved_opportunities WHERE student_email = ? AND opportunity_id = ?', [userEmail, oppId]);
         res.json({ success: true, message: 'Opportunity removed from saved list.' });
     } catch (err) {
         res.status(500).json({ success: false, error: err.message });
@@ -584,12 +598,15 @@ router.delete('/:id/save', async (req, res) => {
  * GET /api/opportunities/saved
  * List student saved opportunities
  */
-router.get('/student/saved', async (req, res) => {
+router.get('/student/saved', requireAuth, async (req, res) => {
     try {
-        const email = req.query.email || req.user?.email;
-        if (!email) {
-            return res.status(400).json({ success: false, error: 'email is required' });
+        const userEmail = String(req.user.email || '').trim().toLowerCase();
+        const requestedEmail = String(req.query.email || '').trim().toLowerCase();
+        const isAdmin = ['admin', 'super_admin'].includes(req.user.role);
+        if (requestedEmail && requestedEmail !== userEmail && !isAdmin) {
+            return res.status(403).json({ success: false, error: 'Forbidden: Cannot view another student\'s saved opportunities.' });
         }
+        const email = isAdmin && requestedEmail ? requestedEmail : userEmail;
 
         const rows = await all(`
             SELECT o.* FROM opportunities o

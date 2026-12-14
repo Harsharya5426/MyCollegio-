@@ -32,13 +32,13 @@
         const docSec = createSection('prdDocumentsPanel', '📁 Secure Documents Vault', 'Upload marksheets, JEE scorecards, and IDs in private student storage');
         docSec.innerHTML += `
             <form id="mcDocUploadForm" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:center;">
-                <select id="mcDocType" style="padding:8px 12px;border-radius:8px;background:var(--bg-surface);color:var(--text-primary);border:1px solid var(--border-subtle);">
+                <select id="mcDocType" aria-label="Document type" style="padding:8px 12px;border-radius:8px;background:var(--bg-surface);color:var(--text-primary);border:1px solid var(--border-subtle);">
                     <option value="scorecard">JEE Scorecard</option>
                     <option value="marksheet">Academic Marksheet</option>
                     <option value="identity">Identity / Domicile</option>
                     <option value="admission">Admission Letter</option>
                 </select>
-                <input type="file" id="mcDocFile" accept=".pdf,.png,.jpg,.jpeg,.webp" required style="color:var(--text-secondary);">
+                <input type="file" id="mcDocFile" aria-label="Select document file to upload" accept=".pdf,.png,.jpg,.jpeg,.webp" required style="color:var(--text-secondary);">
                 <button type="submit" class="mc-dock-btn primary" style="padding:8px 14px;">Upload Securely</button>
             </form>
             <div id="mcDocsList" style="font-size:0.9rem;color:var(--text-secondary);">Sign in to manage private documents.</div>

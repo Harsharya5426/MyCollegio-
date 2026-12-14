@@ -45,6 +45,10 @@
     {
       "source": "/mycollegio-ai",
       "destination": "/mycollegio-ai.html"
+    },
+    {
+      "source": "/feedback",
+      "destination": "/feedback.html"
     }
   ]
 }
