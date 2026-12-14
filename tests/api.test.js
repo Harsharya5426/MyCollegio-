@@ -116,7 +116,7 @@ test('2. Email-only OTP verification (mobile OTP removed), profile update, and R
 test('3. Unified AI Assistant auto-detects Counselling vs Hackathon and logs feedback', async () => {
     const cRes = await fetch(`${baseUrl}/api/ai/chat`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${studentToken}` },
         body: JSON.stringify({ prompt: 'At 45000 rank in UPTAC which college can I get?' })
     });
     const cData = await cRes.json();
@@ -126,7 +126,7 @@ test('3. Unified AI Assistant auto-detects Counselling vs Hackathon and logs fee
 
     const hRes = await fetch(`${baseUrl}/api/ai/chat`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${studentToken}` },
         body: JSON.stringify({ prompt: 'Tell me about Smart India Hackathon SIH team rules' })
     });
     const hData = await hRes.json();
@@ -135,7 +135,7 @@ test('3. Unified AI Assistant auto-detects Counselling vs Hackathon and logs fee
 
     const fRes = await fetch(`${baseUrl}/api/ai/feedback`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${studentToken}` },
         body: JSON.stringify({ interactionId: hData.interactionId, rating: 'helpful' })
     });
     assert.equal((await fRes.json()).success, true);
@@ -215,7 +215,7 @@ test('6. Payments idempotency, coupons, notifications, search, and hackathon mod
 
     const ord1 = await fetch(`${baseUrl}/api/payments/create-order`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${studentToken}` },
         body: JSON.stringify({
             student_email: 'teststudent@mycollegio.in',
             item_type: 'premium_videos',
@@ -229,7 +229,7 @@ test('6. Payments idempotency, coupons, notifications, search, and hackathon mod
 
     const ord2 = await fetch(`${baseUrl}/api/payments/create-order`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${studentToken}` },
         body: JSON.stringify({
             student_email: 'teststudent@mycollegio.in',
             item_type: 'premium_videos',
@@ -243,7 +243,7 @@ test('6. Payments idempotency, coupons, notifications, search, and hackathon mod
 
     const verRes = await fetch(`${baseUrl}/api/payments/verify`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${studentToken}` },
         body: JSON.stringify({ order_id: ordData1.order.order_id })
     });
     const verData = await verRes.json();

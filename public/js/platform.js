@@ -782,6 +782,20 @@
             const path = window.location.pathname.toLowerCase();
             const isHomePage = path.endsWith('/home.html') || path.endsWith('/home') || path === '/' || path === '';
 
+            // Show pending-approval notice across the site when a mentor's profile awaits admin approval
+            let pendingBanner = document.getElementById('mcMentorPendingBanner');
+            if (user && user.role === 'senior' && user.approval_status && user.approval_status !== 'approved' && !path.includes('mentor-pending')) {
+                if (!pendingBanner && document.body) {
+                    pendingBanner = document.createElement('div');
+                    pendingBanner.id = 'mcMentorPendingBanner';
+                    pendingBanner.style.cssText = 'background:#FEF3C7;color:#92400E;border-bottom:1px solid #F59E0B;padding:9px 16px;font-size:0.84rem;font-weight:600;text-align:center;z-index:9998;position:relative;';
+                    pendingBanner.innerHTML = '⏳ <strong>Mentor Profile Pending Admin Approval:</strong> You can explore the full MyCollegio platform while an administrator reviews and approves your mentor profile. <a href="/mentor-pending.html" style="color:#082447;text-decoration:underline;margin-left:6px;">View Status</a>';
+                    document.body.prepend(pendingBanner);
+                }
+            } else if (pendingBanner) {
+                pendingBanner.remove();
+            }
+
             navCtas.forEach(cta => {
                 let pill = cta.querySelector('.user-auth-pill');
                 let signInBtn = cta.querySelector('.btn-signin, a[href*="index.html"]');
@@ -845,7 +859,7 @@
                         </div>
 
                         <!-- Password Login Form (Registered Accounts Only) -->
-                        <form id="mcAuthGoogleForm">
+                        <form id="mcAuthLoginForm">
                             <div style="margin-bottom:12px;">
                                 <label style="display:block;font-size:0.78rem;font-weight:700;margin-bottom:4px;color:var(--text-muted);text-transform:uppercase;">Email Address</label>
                                 <input type="text" id="mcAuthEmail" class="mc-card-input" placeholder="Enter your email address" required>
@@ -866,10 +880,10 @@
                 // Wiring modal buttons
                 document.getElementById('mcCloseAuth').onclick = () => modal.classList.remove('open');
 
-                const formGoogle = document.getElementById('mcAuthGoogleForm');
+                const formLogin = document.getElementById('mcAuthLoginForm');
 
                 // Email & Password login submit (Enforces registration first)
-                formGoogle.onsubmit = async (e) => {
+                formLogin.onsubmit = async (e) => {
                     e.preventDefault();
                     const identifier = document.getElementById('mcAuthEmail').value.trim();
                     const password = document.getElementById('mcAuthPassword').value;

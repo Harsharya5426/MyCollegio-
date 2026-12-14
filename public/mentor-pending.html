@@ -30,9 +30,7 @@
       <button type="button" onclick="window.MyCollegioAuth ? window.MyCollegioAuth.logout() : window.location.replace('/index.html')" class="btn btn-secondary">Sign Out</button>
     </div>
   </main>
-  <footer style="padding: 18px 20px; text-align: center;">
-    <div class="footer-dev-credit">Developed by TechnoCat Arya</div>
-  </footer>
+  <footer id="mcSharedFooter" class="footer mc-shared-footer"></footer>
   <script src="/js/platform.js"></script>
   <script>
     async function recheckStatus() {
@@ -52,5 +50,6 @@
     }
     document.addEventListener('DOMContentLoaded', recheckStatus);
   </script>
+  <script src="/js/footer.js"></script>
 </body>
 </html>

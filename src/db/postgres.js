@@ -49,7 +49,8 @@ function translateSqlToPostgres(sql) {
         .replace(/INSERT\s+OR\s+(?:IGNORE|REPLACE)\s+INTO\s+/gi, 'INSERT INTO ')
         .replace(/BEGIN\s+IMMEDIATE/gi, 'BEGIN')
         .replace(/DATE\(\s*'now'\s*\)/gi, 'CURRENT_DATE')
-        .replace(/DATETIME\(\s*'now'\s*\)/gi, 'CURRENT_TIMESTAMP');
+        .replace(/DATETIME\(\s*'now'\s*\)/gi, 'CURRENT_TIMESTAMP')
+        .replace(/DATETIME\(\s*([^)]+?)\s*\)/gi, '($1)::timestamptz');
 
     if (hasConflictDirective && !/ON\s+CONFLICT/i.test(out)) {
         out = out.trim().replace(/;$/, '') + ' ON CONFLICT DO NOTHING';

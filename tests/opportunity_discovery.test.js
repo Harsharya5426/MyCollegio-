@@ -1,10 +1,26 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { run, get, all, initDB } = require('../src/db/sqlite');
+const fs = require('node:fs');
+const path = require('node:path');
+const http = require('node:http');
+
+const TEST_DB_PATH = path.join(__dirname, '..', 'test_opportunity_discovery.db');
+try { fs.unlinkSync(TEST_DB_PATH); } catch (_) {}
+process.env.SQLITE_PATH = TEST_DB_PATH;
+process.env.NODE_ENV = 'test';
+delete process.env.DATABASE_URL;
+if (!process.env.BRABBLE_API_KEY) process.env.BRABBLE_API_KEY = 'test-brabble-key';
+if (!process.env.APISH_API_KEY) process.env.APISH_API_KEY = 'test-apish-key';
+
+const { run, get, all, initDB, getDb } = require('../src/db/sqlite');
+const { createApp } = require('../server');
 const opportunityDiscoveryService = require('../src/services/opportunity_discovery_service');
 const config = require('../src/config/env');
 
-const BASE_URL = 'http://localhost:3000';
+let BASE_URL = '';
+let server = null;
+const futureDeadlineIso = new Date(Date.now() + 30 * 86400000).toISOString();
+const futureDeadlineSql = futureDeadlineIso.slice(0, 19).replace('T', ' ');
 
 test('Multi-Platform College Opportunity Discovery Test Suite', async (t) => {
 
@@ -18,6 +34,28 @@ test('Multi-Platform College Opportunity Discovery Test Suite', async (t) => {
 
     await t.test('2. Database Schema: opportunities and saved_opportunities tables exist', async () => {
         await initDB();
+        const hackathonsCacheService = require('../src/services/hackathons_cache_service');
+        await hackathonsCacheService.syncProvider('brabble', {
+            triggeredBy: 'test_setup',
+            force: true,
+            customFetcher: async () => ({
+                success: true,
+                requestCount: 1,
+                refreshedAt: new Date().toISOString(),
+                items: [
+                    { id: 'opp_m1', title: 'Mock National AI Hackathon 1', description: 'AI hackathon', organiser: 'IIT Delhi', type: 'HACKATHON', url: 'https://brabble.ai/h/1', source: 'Brabble', status: 'open', deadline: futureDeadlineIso, fee: 'Free', mode: 'ONLINE', tags: ['AI', 'Hackathon'] },
+                    { id: 'opp_m2', title: 'Mock National AI Hackathon 2', description: 'ML hackathon', organiser: 'IIT Bombay', type: 'HACKATHON', url: 'https://brabble.ai/h/2', source: 'Brabble', status: 'open', deadline: futureDeadlineIso, fee: 'Free', mode: 'ONLINE', tags: ['ML', 'Hackathon'] },
+                    { id: 'opp_m3', title: 'Mock Cloud Challenge 3', description: 'Cloud hackathon', organiser: 'NIT Trichy', type: 'HACKATHON', url: 'https://brabble.ai/h/3', source: 'Brabble', status: 'open', deadline: futureDeadlineIso, fee: 'Free', mode: 'ONLINE', tags: ['Cloud', 'Hackathon'] },
+                    { id: 'opp_m4', title: 'Mock Systems Hackathon 4', description: 'Systems hackathon', organiser: 'IIIT Hyderabad', type: 'HACKATHON', url: 'https://brabble.ai/h/4', source: 'Brabble', status: 'open', deadline: futureDeadlineIso, fee: 'Free', mode: 'ONLINE', tags: ['Systems', 'Hackathon'] },
+                    { id: 'opp_m5', title: 'Mock Web3 Hackathon 5', description: 'Web3 hackathon', organiser: 'IIT Kanpur', type: 'HACKATHON', url: 'https://brabble.ai/h/5', source: 'Brabble', status: 'open', deadline: futureDeadlineIso, fee: 'Free', mode: 'ONLINE', tags: ['Web3', 'Hackathon'] },
+                    { id: 'opp_m6', title: 'Mock Coding Competition 6', description: 'Coding competition', organiser: 'BITS Pilani', type: 'COMPETITION', url: 'https://brabble.ai/c/6', source: 'Brabble', status: 'open', deadline: futureDeadlineIso, fee: 'Free', mode: 'ONLINE', tags: ['Coding', 'Competition'] }
+                ]
+            })
+        });
+        const app = createApp();
+        server = http.createServer(app);
+        await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+        BASE_URL = `http://127.0.0.1:${server.address().port}`;
         const oppCols = await all('PRAGMA table_info(opportunities)');
         const colNames = oppCols.map(c => c.name);
 
@@ -49,7 +87,7 @@ test('Multi-Platform College Opportunity Discovery Test Suite', async (t) => {
             url: 'https://brabble.ai/hackathons/global-ai-2026',
             source: 'Unstop',
             status: 'open',
-            deadline: '2026-12-15T18:30:00.000Z',
+            deadline: futureDeadlineIso,
             prize: { label: '$25,000 in Cash & API Credits', inr: 2000000 },
             eligibility: ['Open to all university students'],
             team: '1-4 Members',
@@ -79,9 +117,9 @@ test('Multi-Platform College Opportunity Discovery Test Suite', async (t) => {
             organisation: { name: 'IIT Delhi Techfest' },
             type: 'competitions',
             url: 'https://unstop.com/competitions/national-coding-championship-2026-1836017',
-            registration_end: '2026-12-10 23:59:59',
-            start_date: '2026-12-12',
-            end_date: '2026-12-14',
+            registration_end: futureDeadlineSql,
+            start_date: futureDeadlineIso.slice(0, 10),
+            end_date: futureDeadlineIso.slice(0, 10),
             prizes: 'INR 1,50,000',
             team_size: '2-4 members',
             paid: 0,
@@ -318,5 +356,14 @@ test('Multi-Platform College Opportunity Discovery Test Suite', async (t) => {
         const sample = await get('SELECT * FROM hackathons ORDER BY id DESC LIMIT 1');
         assert.ok(sample.title);
         assert.ok(sample.registration_url);
+    });
+
+    t.after(async () => {
+        if (server) await new Promise((resolve) => server.close(resolve));
+        const db = getDb();
+        if (db && typeof db.close === 'function') {
+            await new Promise((resolve) => db.close(() => resolve()));
+        }
+        try { fs.unlinkSync(TEST_DB_PATH); } catch (_) {}
     });
 });

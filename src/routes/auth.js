@@ -516,6 +516,173 @@ router.put('/profile', requireAuth, async (req, res) => {
     }
 });
 
+const fs = require('fs');
+const path = require('path');
+const { isSupabaseConfigured, uploadToSupabaseStorage, deleteFromSupabaseStorage } = require('../db/supabase');
+
+function parseMultipartAvatar(req) {
+    return new Promise((resolve, reject) => {
+        const ct = String(req.headers['content-type'] || '');
+        const bm = /boundary=([^;\s]+)/i.exec(ct);
+        if (!bm) return resolve(null);
+        const boundary = bm[1].replace(/^"|"$/g, '');
+        const chunks = [];
+        let total = 0;
+        const maxStream = 6 * 1024 * 1024;
+        req.on('data', (chunk) => {
+            total += chunk.length;
+            if (total > maxStream) {
+                reject(new Error('Profile picture exceeds the 5 MB upload limit.'));
+                req.destroy();
+                return;
+            }
+            chunks.push(chunk);
+        });
+        req.on('end', () => {
+            const buf = Buffer.concat(chunks);
+            const marker = Buffer.from(`--${boundary}`);
+            const parts = [];
+            let start = buf.indexOf(marker);
+            while (start !== -1) {
+                const next = buf.indexOf(marker, start + marker.length);
+                if (next === -1) break;
+                parts.push(buf.subarray(start + marker.length, next));
+                start = next;
+            }
+            for (const part of parts) {
+                const sep = part.indexOf(Buffer.from('\r\n\r\n'));
+                if (sep === -1) continue;
+                const hdr = part.subarray(0, sep).toString('utf8');
+                if (!/name="avatar"/i.test(hdr)) continue;
+                let body = part.subarray(sep + 4);
+                if (body.subarray(body.length - 2).toString('utf8') === '\r\n') {
+                    body = body.subarray(0, body.length - 2);
+                }
+                const fnMatch = /filename="([^"]*)"/i.exec(hdr);
+                return resolve({ filename: fnMatch ? fnMatch[1] : 'avatar.png', buffer: body });
+            }
+            resolve(null);
+        });
+        req.on('error', reject);
+    });
+}
+
+function detectImageType(buf) {
+    if (!Buffer.isBuffer(buf) || buf.length < 12) return null;
+    if (buf[0] === 0xFF && buf[1] === 0xD8 && buf[2] === 0xFF) return 'jpg';
+    if (buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4E && buf[3] === 0x47) return 'png';
+    if (buf.subarray(0, 4).toString('ascii') === 'RIFF' && buf.subarray(8, 12).toString('ascii') === 'WEBP') return 'webp';
+    return null;
+}
+
+function parseSupabaseAvatarKey(avatarUrl) {
+    const u = String(avatarUrl || '').trim();
+    const m = /\/storage\/v1\/object\/public\/avatars\/([^?#]+)/.exec(u);
+    return m ? decodeURIComponent(m[1]) : null;
+}
+
+async function removeStoredAvatar(avatarUrl) {
+    const sbKey = parseSupabaseAvatarKey(avatarUrl);
+    if (sbKey) {
+        await deleteFromSupabaseStorage('avatars', sbKey);
+        return;
+    }
+    const u = String(avatarUrl || '').trim();
+    if (!u.startsWith('/uploads/avatars/')) return;
+    const base = path.basename(u);
+    if (!base || base.includes('..')) return;
+    const fp = path.join(process.cwd(), 'public', 'uploads', 'avatars', base);
+    if (fs.existsSync(fp)) {
+        try { fs.unlinkSync(fp); } catch (_) {}
+    }
+}
+
+// POST /api/auth/profile/avatar
+router.post('/profile/avatar', requireAuth, async (req, res) => {
+    try {
+        const maxBytes = 5 * 1024 * 1024;
+        let rawBuf = null;
+        const ct = String(req.headers['content-type'] || '').toLowerCase();
+        if (ct.includes('multipart/form-data')) {
+            const parsed = await parseMultipartAvatar(req);
+            if (parsed && parsed.buffer) rawBuf = parsed.buffer;
+        } else if (req.body && (req.body.imageBase64 || req.body.dataUrl)) {
+            let b64 = String(req.body.imageBase64 || req.body.dataUrl).trim();
+            const m = /^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/s.exec(b64);
+            if (m) {
+                if (!['image/jpeg', 'image/png', 'image/webp'].includes(m[1].toLowerCase())) {
+                    return res.status(400).json({ success: false, error: 'Only JPEG, JPG, PNG, and WebP images are allowed.' });
+                }
+                b64 = m[2];
+            }
+            rawBuf = Buffer.from(b64, 'base64');
+        }
+
+        if (!rawBuf || rawBuf.length === 0) {
+            return res.status(400).json({ success: false, error: 'No profile picture file provided.' });
+        }
+        if (rawBuf.length > maxBytes) {
+            return res.status(400).json({ success: false, error: 'Profile picture exceeds the 5 MB upload limit.' });
+        }
+        const ext = detectImageType(rawBuf);
+        if (!ext) {
+            return res.status(400).json({ success: false, error: 'Invalid image file. Only JPEG, PNG, and WebP are accepted.' });
+        }
+
+        const safeName = `avatar_${req.user.id}_${crypto.randomBytes(12).toString('hex')}.${ext}`;
+        const mimeByExt = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
+        let newUrl;
+        let uploadedLocalPath = null;
+        let uploadedSbKey = null;
+
+        if (isSupabaseConfigured()) {
+            const up = await uploadToSupabaseStorage('avatars', safeName, rawBuf, mimeByExt[ext] || 'image/png', true);
+            newUrl = up.publicUrl;
+            uploadedSbKey = safeName;
+        } else {
+            const dir = path.join(process.cwd(), 'public', 'uploads', 'avatars');
+            fs.mkdirSync(dir, { recursive: true });
+            uploadedLocalPath = path.join(dir, safeName);
+            fs.writeFileSync(uploadedLocalPath, rawBuf);
+            newUrl = `/uploads/avatars/${safeName}`;
+        }
+
+        const oldUrl = req.user.avatar_url || null;
+        try {
+            await run('UPDATE users SET avatar_url = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?', [newUrl, req.user.id]);
+            if (req.user.role === 'senior') {
+                await run('UPDATE seniors SET avatar_url = ? WHERE user_id = ? OR LOWER(email) = LOWER(?)', [newUrl, req.user.id, req.user.email || '']);
+            }
+        } catch (dbErr) {
+            if (uploadedSbKey) await deleteFromSupabaseStorage('avatars', uploadedSbKey);
+            if (uploadedLocalPath) { try { fs.unlinkSync(uploadedLocalPath); } catch (_) {} }
+            throw dbErr;
+        }
+
+        if (oldUrl && oldUrl !== newUrl) await removeStoredAvatar(oldUrl);
+        const updated = await get('SELECT * FROM users WHERE id = ?', [req.user.id]);
+        return res.json({ success: true, avatar_url: newUrl, user: sanitizeUser(updated) });
+    } catch (err) {
+        return res.status(400).json({ success: false, error: err.message });
+    }
+});
+
+// DELETE /api/auth/profile/avatar
+router.delete('/profile/avatar', requireAuth, async (req, res) => {
+    try {
+        const oldUrl = req.user.avatar_url || null;
+        await run('UPDATE users SET avatar_url = NULL, updated_at = CURRENT_TIMESTAMP WHERE id = ?', [req.user.id]);
+        if (req.user.role === 'senior') {
+            await run('UPDATE seniors SET avatar_url = NULL WHERE user_id = ? OR LOWER(email) = LOWER(?)', [req.user.id, req.user.email || '']);
+        }
+        await removeStoredAvatar(oldUrl);
+        const updated = await get('SELECT * FROM users WHERE id = ?', [req.user.id]);
+        return res.json({ success: true, avatar_url: null, user: sanitizeUser(updated) });
+    } catch (err) {
+        return res.status(500).json({ success: false, error: err.message });
+    }
+});
+
 // DELETE /api/auth/account (PRD §7, §17 personal data deletion control)
 router.delete('/account', requireAuth, async (req, res) => {
     try {

@@ -15,9 +15,14 @@ let dbInstance = null;
 
 let warnedInvalidPgUrl = false;
 function usePostgres() {
-    const isTestSqlite = Boolean(process.env.SQLITE_PATH && process.env.SQLITE_PATH.includes('test_'));
+    const isTestRunner = process.env.NODE_ENV === 'test' || Boolean(process.env.NODE_TEST_CONTEXT);
+    const testDbPath = String(process.env.SQLITE_PATH || process.env.DB_PATH || '');
+    const isTestSqlite = testDbPath.includes('test_');
+    if (isTestSqlite || (isTestRunner && process.env.ALLOW_TEST_POSTGRES !== 'true')) {
+        return false;
+    }
     const rawUrl = String(process.env.DATABASE_URL || '').trim();
-    if (!rawUrl || isTestSqlite) return false;
+    if (!rawUrl) return false;
     const isValidPg = /^postgres(ql)?:\/\/[^:\s]+:[^@\s]+@[^/\s]+/i.test(rawUrl) && !/\[YOUR-PASSWORD\]/i.test(rawUrl);
     if (!isValidPg) {
         if (!warnedInvalidPgUrl && process.env.NODE_ENV !== 'test') {
@@ -27,6 +32,14 @@ function usePostgres() {
         return false;
     }
     return true;
+}
+
+function shouldRunStartupSeed() {
+    const env = String(process.env.NODE_ENV || config.nodeEnv || 'development').toLowerCase();
+    if (env === 'production' || env === 'staging') {
+        return process.env.RUN_STARTUP_SEED === 'true';
+    }
+    return process.env.RUN_STARTUP_SEED !== 'false';
 }
 
 function getDb() {
@@ -90,7 +103,11 @@ async function ensureColumns(tableName, columns) {
 async function initDB() {
     if (usePostgres()) {
         await postgres.initDB();
-        await seedDatabase();
+        if (shouldRunStartupSeed()) {
+            await seedDatabase();
+        } else {
+            console.log('[Seed] Skipping automatic startup seeding (set RUN_STARTUP_SEED=true or run `npm run seed` to seed explicitly).');
+        }
         return;
     }
     await run('PRAGMA foreign_keys = ON');
@@ -1557,7 +1574,11 @@ async function initDB() {
     ]);
     await run("UPDATE cutoff_records SET status = 'published' WHERE status IS NULL OR status = ''");
 
-    await seedDatabase();
+    if (shouldRunStartupSeed()) {
+        await seedDatabase();
+    } else {
+        console.log('[Seed] Skipping automatic startup seeding (set RUN_STARTUP_SEED=true or run `npm run seed` to seed explicitly).');
+    }
 }
 
 async function seedDatabase() {
@@ -2738,4 +2759,4 @@ async function backfillPermanentIdsAndPackageDetails() {
     }
 }
 
-module.exports = { getDb, run, get, all, initDB };
+module.exports = { getDb, run, get, all, initDB, seedDatabase, shouldRunStartupSeed };

@@ -222,28 +222,20 @@ async function runTests() {
             const verData = await verRes.json();
             assert.strictEqual(verRes.status, 200);
             assert.strictEqual(verData.activated, true);
-            assert.strictEqual(verData.redirectTo, '/home.html');
+            assert.strictEqual(verData.pendingApproval, true);
+            assert.strictEqual(verData.redirectTo, '/mentor-pending.html');
             assert.strictEqual(verData.user.role, 'senior');
             assert.ok(verData.user.mentor_id, 'Unique Mentor ID must be generated');
-            assert.ok(verData.token, 'Mentor session token must be issued');
 
-            // Mentor login with email & password
+            // Pending mentor login must remain blocked (403) until admin approval
             const loginRes = await fetch(`${baseUrl}/api/auth/login`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ identifier: mentorEmail, password: mentorPass })
             });
             const loginData = await loginRes.json();
-            assert.strictEqual(loginRes.status, 200);
-            assert.strictEqual(loginData.user.role, 'senior');
-
-            const { map } = extractCookies(loginRes.headers.getSetCookie());
-            const meRes = await fetch(`${baseUrl}/api/auth/me`, {
-                headers: { Cookie: cookieHeaderFromMap(map) }
-            });
-            assert.strictEqual(meRes.status, 200);
-            const meData = await meRes.json();
-            assert.strictEqual(meData.user.role, 'senior');
+            assert.strictEqual(loginRes.status, 403);
+            assert.strictEqual(loginData.code, 'MENTOR_PENDING_APPROVAL');
         });
     } finally {
         server.close();

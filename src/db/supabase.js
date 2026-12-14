@@ -38,15 +38,15 @@ function getSupabaseAdmin() {
 /**
  * Upload a document, video, or image to a Supabase Storage bucket
  */
-async function uploadToSupabaseStorage(bucketName, filePath, buffer, contentType) {
+async function uploadToSupabaseStorage(bucketName, filePath, buffer, contentType, isPublic = false) {
     const admin = getSupabaseAdmin();
     if (!admin) {
         throw new Error('Supabase Storage is not configured. Falling back to local storage.');
     }
 
-    // Ensure bucket exists
+    // Ensure bucket exists with explicit public/private visibility
     try {
-        await admin.storage.createBucket(bucketName, { public: true });
+        await admin.storage.createBucket(bucketName, { public: Boolean(isPublic) });
     } catch (_) {}
 
     const { data, error } = await admin.storage.from(bucketName).upload(filePath, buffer, {
@@ -56,16 +56,38 @@ async function uploadToSupabaseStorage(bucketName, filePath, buffer, contentType
 
     if (error) throw error;
 
-    const { data: publicUrlData } = admin.storage.from(bucketName).getPublicUrl(filePath);
+    const publicUrl = isPublic
+        ? admin.storage.from(bucketName).getPublicUrl(filePath)?.data?.publicUrl || null
+        : null;
+
     return {
         path: data.path,
-        publicUrl: publicUrlData.publicUrl
+        publicUrl
     };
+}
+
+async function downloadFromSupabaseStorage(bucketName, filePath) {
+    const admin = getSupabaseAdmin();
+    if (!admin) {
+        throw new Error('Supabase Storage is not configured.');
+    }
+    const { data, error } = await admin.storage.from(bucketName).download(filePath);
+    if (error) throw error;
+    const ab = await data.arrayBuffer();
+    return Buffer.from(ab);
+}
+
+async function deleteFromSupabaseStorage(bucketName, filePath) {
+    const admin = getSupabaseAdmin();
+    if (!admin) return;
+    await admin.storage.from(bucketName).remove([filePath]).catch(() => {});
 }
 
 module.exports = {
     isSupabaseConfigured,
     getSupabaseClient,
     getSupabaseAdmin,
-    uploadToSupabaseStorage
+    uploadToSupabaseStorage,
+    downloadFromSupabaseStorage,
+    deleteFromSupabaseStorage
 };

@@ -1,12 +1,25 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const path = require('node:path');
 const http = require('node:http');
-require('../src/config/env');
-const { run, get, all, initDB } = require('../src/db/sqlite');
+
+const TEST_DB_PATH = path.join(__dirname, '..', 'test_ai_assistant_gemini.db');
+try { fs.unlinkSync(TEST_DB_PATH); } catch (_) {}
+process.env.SQLITE_PATH = TEST_DB_PATH;
+process.env.NODE_ENV = 'test';
+delete process.env.DATABASE_URL;
+if (!process.env.GEMINI_API_KEY) process.env.GEMINI_API_KEY = 'test-mock-gemini-key';
+
+const { run, get, all, initDB, getDb } = require('../src/db/sqlite');
+const { createApp } = require('../server');
+const { signToken } = require('../src/middleware/auth');
 const aiService = require('../src/services/ai_service');
 
-const BASE_URL = 'http://localhost:3000';
+let BASE_URL = '';
+let server = null;
+let studentToken = '';
+const origFetch = global.fetch;
 
 function fetchJson(path, options = {}) {
     return new Promise((resolve, reject) => {
@@ -39,6 +52,32 @@ test('MyCollegio Grounded AI Assistant & Gemini Integration Test Suite', async (
 
     await t.test('1. Dynamic Grounded Context Retrieval from SQLite', async () => {
         await initDB();
+        const app = createApp();
+        server = http.createServer(app);
+        await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+        BASE_URL = `http://127.0.0.1:${server.address().port}`;
+
+        // Mock Gemini API network calls deterministically when running isolated tests
+        global.fetch = async (url, opts) => {
+            const u = String(url);
+            if (u.includes('generativelanguage.googleapis.com')) {
+                const body = opts && opts.body ? JSON.parse(opts.body) : {};
+                const lastText = body.contents && body.contents.length
+                    ? (body.contents[body.contents.length - 1].parts?.[0]?.text || '')
+                    : '';
+                const replyText = /IIT Delhi/i.test(lastText)
+                    ? 'Based on your target IIT Delhi and JoSAA cutoff trends, you can evaluate safe, target, and reach branches cleanly.'
+                    : 'Based on JEE Main rank 25000 in OPEN category, you can target NITs and IIITs via JoSAA and CSAB as safe backup options.';
+                return new Response(JSON.stringify({
+                    candidates: [{ content: { parts: [{ text: replyText }] } }],
+                    usageMetadata: { promptTokenCount: 25, candidatesTokenCount: 30, totalTokens: 55 }
+                }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+            }
+            return origFetch(url, opts);
+        };
+
+        const stu = await get("SELECT * FROM users WHERE role = 'student' LIMIT 1");
+        studentToken = signToken({ userId: stu.id, role: 'student' });
 
         // Cutoffs retrieval
         const cutoffCtx = await aiService.retrieveDynamicGroundedContext('What college can I get at rank 35000 in UPTAC?');
@@ -118,9 +157,17 @@ test('MyCollegio Grounded AI Assistant & Gemini Integration Test Suite', async (
     });
 
     await t.test('4. POST /api/ai/chat and Feedback Logging', async () => {
-        const chatRes = await fetchJson('/api/ai/chat', {
+        // Unauthenticated request must be blocked
+        const unauthRes = await fetchJson('/api/ai/chat', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
+            body: { prompt: 'At 38000 rank in UPTAC which colleges can I target?' }
+        });
+        assert.equal(unauthRes.status, 401);
+
+        const chatRes = await fetchJson('/api/ai/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${studentToken}` },
             body: { prompt: 'At 38000 rank in UPTAC which colleges can I target?' }
         });
 
@@ -133,7 +180,7 @@ test('MyCollegio Grounded AI Assistant & Gemini Integration Test Suite', async (
         // Submit Feedback
         const fbRes = await fetchJson('/api/ai/feedback', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${studentToken}` },
             body: { interactionId: chatRes.body.interactionId, rating: 'helpful', comment: 'Accurate cutoffs!' }
         });
         assert.equal(fbRes.status, 200);
@@ -171,7 +218,7 @@ test('MyCollegio Grounded AI Assistant & Gemini Integration Test Suite', async (
         // Test 1st turn: rank-based JEE Main query -> should use active Gemini model when key present
         const turn1 = await fetchJson('/api/chat', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${studentToken}` },
             body: {
                 message: 'I have a JEE Main rank of 25000 in OPEN category. Which colleges can I target cleanly?',
                 createConversation: true
@@ -187,7 +234,7 @@ test('MyCollegio Grounded AI Assistant & Gemini Integration Test Suite', async (
         // Test 2nd turn follow-up retaining conversationId
         const turn2 = await fetchJson('/api/chat', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${studentToken}` },
             body: {
                 message: 'Which of those should I keep as safe backup options?',
                 conversationId: turn1.body.conversationId
@@ -260,14 +307,14 @@ test('MyCollegio Grounded AI Assistant & Gemini Integration Test Suite', async (
     await t.test('8. Request validation rejects empty/oversized prompts safely', async () => {
         const emptyRes = await fetchJson('/api/chat', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${studentToken}` },
             body: { message: '   ' }
         });
         assert.equal(emptyRes.status, 400);
 
         const longRes = await fetchJson('/api/chat', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${studentToken}` },
             body: { message: 'A'.repeat(2100) }
         });
         assert.equal(longRes.status, 400);
@@ -278,7 +325,7 @@ test('MyCollegio Grounded AI Assistant & Gemini Integration Test Suite', async (
         assert.equal(res.status, 200);
         const aiHtml = await res.text();
         assert.match(aiHtml, /Meet .*MyCollegio AI.* Your Personal AI Admission Counsellor/);
-        assert.match(aiHtml, /Hello! I'm <strong>MyCollegio AI<\/strong>/);
+        assert.match(aiHtml, /Your AI Admission Companion/);
         assert.match(aiHtml, /Find Colleges Based on My Rank/);
         assert.match(aiHtml, /Explore Scholarship Opportunities/);
         assert.match(aiHtml, /id="aiPageForm"/);
@@ -302,6 +349,16 @@ test('MyCollegio Grounded AI Assistant & Gemini Integration Test Suite', async (
 
         const jsContent = fs.readFileSync('public/js/platform.js', 'utf8');
         assert.match(jsContent, /window\.location\.href\s*=\s*'\/mycollegio-ai'/);
+    });
+
+    t.after(async () => {
+        global.fetch = origFetch;
+        if (server) await new Promise((resolve) => server.close(resolve));
+        const db = getDb();
+        if (db && typeof db.close === 'function') {
+            await new Promise((resolve) => db.close(() => resolve()));
+        }
+        try { fs.unlinkSync(TEST_DB_PATH); } catch (_) {}
     });
 
 });
