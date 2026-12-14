@@ -1,4 +1,10 @@
-const sqlite3 = require('sqlite3').verbose();
+let sqlite3Lib = null;
+function getSqlite3() {
+    if (!sqlite3Lib) {
+        sqlite3Lib = require('sqlite3').verbose();
+    }
+    return sqlite3Lib;
+}
 const config = require('../config/env');
 const postgres = require('./postgres');
 const {
@@ -22,10 +28,17 @@ function usePostgres() {
         return false;
     }
     const rawUrl = String(process.env.DATABASE_URL || '').trim();
-    if (!rawUrl) return false;
-    const isValidPg = /^postgres(ql)?:\/\/[^:\s]+:[^@\s]+@[^/\s]+/i.test(rawUrl) && !/\[YOUR-PASSWORD\]/i.test(rawUrl);
+    const env = String(process.env.NODE_ENV || config.nodeEnv || 'development').toLowerCase();
+    const requirePostgres = env === 'production' || env === 'staging';
+    const isValidPg = Boolean(rawUrl)
+        && /^postgres(ql)?:\/\/[^:\s]+:[^@\s]+@[^/\s]+/i.test(rawUrl)
+        && !/\[YOUR-PASSWORD\]/i.test(rawUrl);
+
     if (!isValidPg) {
-        if (!warnedInvalidPgUrl && process.env.NODE_ENV !== 'test') {
+        if (requirePostgres) {
+            throw new Error('FATAL: DATABASE_URL must be configured with a valid PostgreSQL connection string in staging/production.');
+        }
+        if (rawUrl && !warnedInvalidPgUrl && process.env.NODE_ENV !== 'test') {
             warnedInvalidPgUrl = true;
             console.warn('[DB Warning] DATABASE_URL is invalid or missing @host; falling back to local SQLite until fixed.');
         }
@@ -45,6 +58,7 @@ function shouldRunStartupSeed() {
 function getDb() {
     if (usePostgres()) return postgres.getDb();
     if (!dbInstance) {
+        const sqlite3 = getSqlite3();
         dbInstance = new sqlite3.Database(config.sqlitePath, (err) => {
             if (err) {
                 console.error('Error connecting to SQLite database:', err.message);
@@ -2759,4 +2773,4 @@ async function backfillPermanentIdsAndPackageDetails() {
     }
 }
 
-module.exports = { getDb, run, get, all, initDB, seedDatabase, shouldRunStartupSeed };
+module.exports = { getDb, run, get, all, initDB, seedDatabase, shouldRunStartupSeed, usePostgres };

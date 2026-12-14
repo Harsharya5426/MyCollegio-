@@ -1,9 +1,50 @@
 {
   "version": 2,
-  "crons": [
+  "outputDirectory": "public",
+  "rewrites": [
     {
-      "path": "/api/cron/sync-opportunities",
-      "schedule": "0 */12 * * *"
+      "source": "/api/:path*",
+      "destination": "https://mycollegio-staging.onrender.com/api/:path*"
+    },
+    {
+      "source": "/admin.html",
+      "destination": "https://mycollegio-staging.onrender.com/admin.html"
+    },
+    {
+      "source": "/admin-dashboard",
+      "destination": "https://mycollegio-staging.onrender.com/admin-dashboard"
+    },
+    {
+      "source": "/admin-dashboard.html",
+      "destination": "https://mycollegio-staging.onrender.com/admin-dashboard.html"
+    },
+    {
+      "source": "/dashboard",
+      "destination": "https://mycollegio-staging.onrender.com/dashboard"
+    },
+    {
+      "source": "/dashboard.html",
+      "destination": "https://mycollegio-staging.onrender.com/dashboard.html"
+    },
+    {
+      "source": "/student-dashboard",
+      "destination": "https://mycollegio-staging.onrender.com/student-dashboard"
+    },
+    {
+      "source": "/student-dashboard.html",
+      "destination": "https://mycollegio-staging.onrender.com/student-dashboard.html"
+    },
+    {
+      "source": "/mentor-dashboard",
+      "destination": "https://mycollegio-staging.onrender.com/mentor-dashboard"
+    },
+    {
+      "source": "/mentor-dashboard.html",
+      "destination": "https://mycollegio-staging.onrender.com/mentor-dashboard.html"
+    },
+    {
+      "source": "/mycollegio-ai",
+      "destination": "/mycollegio-ai.html"
     }
   ]
 }

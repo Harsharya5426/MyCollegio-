@@ -6761,3 +6761,87 @@ body {
     grid-template-columns: 1fr !important;
   }
 }
+
+/* ===================================================================
+   GLOBAL RESPONSIVE SAFEGUARDS (Mobile 320px–430px, Tablet 768px–1024px, Desktop 1280px–1920px)
+   =================================================================== */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+img, svg, video, iframe {
+  max-width: 100%;
+}
+
+.container,
+main,
+section,
+.card {
+  min-width: 0;
+}
+
+@media (max-width: 1024px) {
+  .container {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .admin-grid,
+  .dashboard-grid,
+  .dash-grid,
+  .counselling-grid,
+  .predictor-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+@media (max-width: 768px) {
+  table,
+  .data-table,
+  .admin-table {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .modal-box,
+  .booking-modal-box,
+  .mc-ai-modal-card {
+    width: calc(100vw - 24px) !important;
+    max-width: 100% !important;
+    max-height: 90vh !important;
+    overflow-y: auto;
+  }
+
+  .btn,
+  .btn-primary,
+  .btn-secondary,
+  button[type="submit"] {
+    min-height: 40px;
+  }
+}
+
+@media (max-width: 430px) {
+  .container {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .page-header,
+  .section-header {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .modal-box,
+  .booking-modal-box {
+    padding: 16px !important;
+  }
+}

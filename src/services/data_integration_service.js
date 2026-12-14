@@ -904,6 +904,49 @@ class DataIntegrationService {
         return await all('SELECT * FROM source_sync_logs ORDER BY created_at DESC LIMIT ?', [limit]);
     }
 
+    async cleanupStaleLocks(maxAgeMinutes = 10) {
+        try {
+            const cutoffIso = new Date(Date.now() - maxAgeMinutes * 60 * 1000).toISOString();
+            await run(
+                `UPDATE source_sync_logs
+                 SET status = 'failed',
+                     errors_count = COALESCE(errors_count, 0) + 1,
+                     log_details = COALESCE(log_details, '{"error":"stale_interrupted_lock"}')
+                 WHERE sync_type = 'discovery' AND status = 'in_progress' AND created_at <= ?`,
+                [cutoffIso]
+            );
+        } catch (_) {}
+    }
+
+    async isDueForSync(intervalMinutes = (require('../config/env').syncIntervalHours || 12) * 60) {
+        const lastRun = await get(
+            "SELECT created_at FROM source_sync_logs WHERE sync_type = 'discovery' AND status IN ('success', 'partial') ORDER BY created_at DESC LIMIT 1"
+        ).catch(() => null);
+        if (!lastRun || !lastRun.created_at) return true;
+        const lastMs = Date.parse(String(lastRun.created_at).replace(' ', 'T') + (String(lastRun.created_at).includes('Z') || String(lastRun.created_at).includes('+') ? '' : 'Z'));
+        if (!Number.isFinite(lastMs)) return true;
+        return (Date.now() - lastMs) >= (intervalMinutes || 720) * 60 * 1000;
+    }
+
+    async triggerScheduledSyncIfDue(triggeredBy = 'scheduled_cron', intervalMinutes = (require('../config/env').syncIntervalHours || 12) * 60) {
+        await this.cleanupStaleLocks(10);
+        const due = await this.isDueForSync(intervalMinutes);
+        if (!due) {
+            return { success: true, skipped: true, reason: 'fresh_within_window' };
+        }
+        const activeSources = await all('SELECT source_key FROM external_sources WHERE CAST(is_active AS INTEGER) = 1');
+        const results = [];
+        for (const src of activeSources) {
+            try {
+                const r = await this.syncSource(src.source_key, triggeredBy);
+                results.push(r);
+            } catch (err) {
+                results.push({ source_key: src.source_key, status: 'failed', error: err.message });
+            }
+        }
+        return { success: true, skipped: false, synced: results.length, results };
+    }
+
     /**
      * Background recurring scheduler
      * Default synchronization: every 12 hours (720 mins)
@@ -911,13 +954,15 @@ class DataIntegrationService {
     startScheduler(intervalMinutes = (require('../config/env').syncIntervalHours || 12) * 60) {
         if (this.schedulerInterval) return;
 
+        // Recover missed 12h runs on boot/wake without blocking server listen
+        setTimeout(() => {
+            this.triggerScheduledSyncIfDue('boot_due_check', intervalMinutes).catch(() => {});
+        }, 4000).unref();
+
         // Run sync check on schedule
         this.schedulerInterval = setInterval(async () => {
             try {
-                const activeSources = await all('SELECT source_key FROM external_sources WHERE CAST(is_active AS INTEGER) = 1');
-                for (const src of activeSources) {
-                    await this.syncSource(src.source_key, 'scheduled_cron').catch(() => {});
-                }
+                await this.triggerScheduledSyncIfDue('scheduled_cron', intervalMinutes);
             } catch (_) {}
         }, intervalMinutes * 60 * 1000);
     }
