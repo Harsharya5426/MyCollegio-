@@ -178,8 +178,19 @@ function createApp() {
         }
         try {
             const hackathonsCacheService = require('./src/services/hackathons_cache_service');
-            const result = await hackathonsCacheService.triggerScheduledSyncIfDue('production_cron');
-            res.json({ success: true, result });
+            const intervalHours = config.syncIntervalHours || 12;
+            const [oppRes, annRes, dataRes] = await Promise.allSettled([
+                hackathonsCacheService.triggerScheduledSyncIfDue('production_cron'),
+                announcementsService.triggerScheduledSyncIfDue('production_cron', intervalHours),
+                dataIntegrationService.triggerScheduledSyncIfDue('production_cron', intervalHours * 60)
+            ]);
+            const result = oppRes.status === 'fulfilled' ? oppRes.value : { status: 'failed', error: oppRes.reason?.message };
+            res.json({
+                success: true,
+                result,
+                announcements: annRes.status === 'fulfilled' ? annRes.value : { success: false, error: annRes.reason?.message },
+                dataIntegration: dataRes.status === 'fulfilled' ? dataRes.value : { success: false, error: dataRes.reason?.message }
+            });
         } catch (err) {
             res.status(500).json({ success: false, error: err.message });
         }
@@ -247,8 +258,8 @@ if (require.main === module) {
             opportunityDiscoveryService.startScheduler(config.syncIntervalHours);
             announcementsService.startScheduler(config.syncIntervalHours || 12);
             setTimeout(() => {
-                announcementsService.syncAllOfficialAnnouncements('startup_sync').catch(() => {});
-            }, 2500);
+                announcementsService.triggerScheduledSyncIfDue('startup_sync', config.syncIntervalHours || 12).catch(() => {});
+            }, 2500).unref();
             const app = createApp();
             const server = app.listen(config.port, () => {
                 console.log(`MYCOLLEGIO Modular Server running on http://localhost:${config.port}`);

@@ -602,6 +602,14 @@ class AnnouncementsService {
                     totalDuplicates += stats.duplicatesSkipped;
                     onlineSources++;
                     sourceReports.push({ source_key: src.source_key, authority: src.authority_code, status: 'online', ...stats });
+                } else if (res.ok) {
+                    onlineSources++;
+                    sourceReports.push({
+                        source_key: src.source_key,
+                        authority: src.authority_code,
+                        status: 'no_new_items',
+                        error: null
+                    });
                 } else {
                     unavailableSources++;
                     await run(
@@ -611,7 +619,7 @@ class AnnouncementsService {
                     sourceReports.push({
                         source_key: src.source_key,
                         authority: src.authority_code,
-                        status: res.ok ? 'no_new_items' : 'temporarily_unavailable',
+                        status: 'temporarily_unavailable',
                         error: res.error || null
                     });
                 }
@@ -704,13 +712,39 @@ class AnnouncementsService {
     }
 
     /**
+     * Checks persistent source_sync_logs to determine whether >= intervalHours have elapsed
+     * since the last successful or partial announcement sync (recovering missed runs on wake).
+     */
+    async isDueForSync(intervalHours = 12) {
+        const lastRun = await get(
+            "SELECT created_at, status FROM source_sync_logs WHERE source_key = 'official_announcements_all' AND status IN ('success', 'partial') ORDER BY created_at DESC LIMIT 1"
+        ).catch(() => null);
+        if (!lastRun || !lastRun.created_at) return true;
+        const lastMs = Date.parse(String(lastRun.created_at).replace(' ', 'T') + (String(lastRun.created_at).includes('Z') || String(lastRun.created_at).includes('+') ? '' : 'Z'));
+        if (!Number.isFinite(lastMs)) return true;
+        return (Date.now() - lastMs) >= (intervalHours || 12) * 60 * 60 * 1000;
+    }
+
+    async triggerScheduledSyncIfDue(triggeredBy = 'scheduled_cron', intervalHours = 12) {
+        if (this.syncRunning) {
+            return { success: true, skipped: true, reason: 'already_running' };
+        }
+        const due = await this.isDueForSync(intervalHours);
+        if (!due) {
+            return { success: true, skipped: true, reason: 'fresh_within_window' };
+        }
+        return await this.syncAllOfficialAnnouncements(triggeredBy);
+    }
+
+    /**
      * Background scheduler running every 12 hours (720 minutes).
      */
     startScheduler(intervalHours = 12) {
         if (this.schedulerHandle) return;
-        const intervalMs = (intervalHours || 12) * 60 * 60 * 1000;
+        const hrs = intervalHours || 12;
+        const intervalMs = hrs * 60 * 60 * 1000;
         this.schedulerHandle = setInterval(() => {
-            this.syncAllOfficialAnnouncements('scheduled_12h_cron').catch(() => {});
+            this.triggerScheduledSyncIfDue('scheduled_12h_cron', hrs).catch(() => {});
         }, intervalMs);
     }
 
