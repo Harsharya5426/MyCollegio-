@@ -1,14 +1,30 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { run, get, all, initDB } = require('../src/db/sqlite');
+const fs = require('node:fs');
+const path = require('node:path');
+const http = require('node:http');
+
+const TEST_DB_PATH = path.join(__dirname, '..', 'test_data_integration.db');
+try { fs.unlinkSync(TEST_DB_PATH); } catch (_) {}
+process.env.SQLITE_PATH = TEST_DB_PATH;
+process.env.NODE_ENV = 'test';
+delete process.env.DATABASE_URL;
+
+const { run, get, all, initDB, getDb } = require('../src/db/sqlite');
+const { createApp } = require('../server');
 const dataIntegrationService = require('../src/services/data_integration_service');
 
-const BASE_URL = 'http://localhost:3000';
+let BASE_URL = '';
+let server = null;
 
 test('Automated Data Integration System Test Suite', async (t) => {
 
     await t.test('1. Database initialized with integration tables and default sources', async () => {
         await initDB();
+        const app = createApp();
+        server = http.createServer(app);
+        await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+        BASE_URL = `http://127.0.0.1:${server.address().port}`;
         const sources = await all('SELECT * FROM external_sources');
         assert.ok(sources.length >= 4, `Expected at least 4 default sources, found ${sources.length}`);
         
@@ -231,5 +247,14 @@ test('Automated Data Integration System Test Suite', async (t) => {
         assert.ok(data.logs[0].source_key);
         assert.ok(data.logs[0].status);
         assert.ok(data.logs[0].duration_ms >= 0);
+    });
+
+    t.after(async () => {
+        if (server) await new Promise((resolve) => server.close(resolve));
+        const db = getDb();
+        if (db && typeof db.close === 'function') {
+            await new Promise((resolve) => db.close(() => resolve()));
+        }
+        try { fs.unlinkSync(TEST_DB_PATH); } catch (_) {}
     });
 });

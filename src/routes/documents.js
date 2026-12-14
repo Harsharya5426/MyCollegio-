@@ -4,7 +4,7 @@ const router = express.Router();
 const { all, get, run } = require('../db/sqlite');
 const { requireAuth } = require('../middleware/auth');
 const { logAudit } = require('../middleware/audit');
-const { saveBase64Document, getDocumentPath, deleteDocumentFile } = require('../services/document_service');
+const { saveBase64Document, readDocumentBuffer, deleteDocumentFile } = require('../services/document_service');
 
 // POST /api/documents/upload
 router.post('/upload', requireAuth, async (req, res) => {
@@ -16,7 +16,7 @@ router.post('/upload', requireAuth, async (req, res) => {
             return res.status(400).json({ success: false, error: 'File name, MIME type, and file data are required.' });
         }
 
-        const { storedFilename, sizeBytes } = saveBase64Document({ originalName, mimeType, base64Data });
+        const { storedFilename, sizeBytes } = await saveBase64Document({ originalName, mimeType, base64Data });
         const result = await run(
             `INSERT INTO documents (student_email, doc_type, original_name, stored_filename, mime_type, size_bytes, share_with_counsellor)
              VALUES (?, ?, ?, ?, ?, ?, ?)`,
@@ -87,8 +87,13 @@ router.get('/:id/download', requireAuth, async (req, res) => {
             return res.status(403).json({ success: false, error: 'Unauthorized document access.' });
         }
 
-        const filePath = getDocumentPath(doc.stored_filename);
-        if (!fs.existsSync(filePath)) {
+        let fileBuffer = null;
+        try {
+            fileBuffer = await readDocumentBuffer(doc.stored_filename);
+        } catch (_) {
+            fileBuffer = null;
+        }
+        if (!fileBuffer) {
             return res.status(404).json({ success: false, error: 'Stored file missing.' });
         }
 
@@ -103,7 +108,7 @@ router.get('/:id/download', requireAuth, async (req, res) => {
 
         res.setHeader('Content-Type', doc.mime_type);
         res.setHeader('Content-Disposition', `attachment; filename="${doc.original_name.replace(/"/g, '')}"`);
-        fs.createReadStream(filePath).pipe(res);
+        res.send(fileBuffer);
     } catch (err) {
         res.status(500).json({ success: false, error: err.message });
     }
@@ -120,7 +125,7 @@ router.delete('/:id', requireAuth, async (req, res) => {
             return res.status(403).json({ success: false, error: 'You can only delete your own documents.' });
         }
 
-        deleteDocumentFile(doc.stored_filename);
+        await deleteDocumentFile(doc.stored_filename);
         await run(`UPDATE documents SET status = 'deleted' WHERE id = ?`, [doc.id]);
 
         await logAudit({

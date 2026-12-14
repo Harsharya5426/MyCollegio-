@@ -681,36 +681,6 @@
       }
     }
 
-    /* Google Sign-In Enhancements */
-    .btn-google-oneclick {
-      width: 100%;
-      height: 48px;
-      background: #FFFFFF;
-      border: 1.5px solid #FCE6A4;
-      border-radius: 12px;
-      color: #082447;
-      font-size: 0.95rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
-      transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-
-    .btn-google-oneclick:hover {
-      background: #FFF9EB;
-      border-color: #F7B519;
-      transform: translateY(-2px);
-      box-shadow: 0 8px 20px rgba(247, 181, 25, 0.25);
-    }
-
-    .btn-google-oneclick:active {
-      transform: translateY(0);
-    }
-
     /* Centered Tabs */
     .auth-tab-bar {
       display: flex;
@@ -1091,7 +1061,7 @@
             <span>📧 Email: <strong id="verifyMaskedEmail">---</strong></span>
             <span id="verifyEmailDeliveryBadge" style="padding:2px 8px; border-radius:999px; background:#E2E8F0; color:#334155; font-weight:700;">Pending</span>
           </div>
-          <div id="verifyExpiryHint" style="margin-top:8px; font-size:0.75rem; color:#64748B;">Code expires in 5 minutes.</div>
+          <div id="verifyExpiryHint" style="margin-top:8px; font-size:0.75rem; color:#64748B;">Code expires in 10 minutes.</div>
         </div>
         <div class="form-group-center">
           <label class="form-label-clean" for="verifySharedOtpInput">Enter 6-Digit Email Verification Code <span style="color:#EF4444;">*</span></label>
@@ -1137,9 +1107,6 @@
       <form id="registerForm" class="tab-panel stagger-item stagger-4" style="display:none;" onsubmit="handleRoleRegisterSubmit(event)" novalidate>
         <!-- Student Mandatory Fields -->
         <div id="studentRegFields">
-          <div style="background:#EFF6FF; border:1px solid #BFDBFE; border-radius:10px; padding:8px 12px; margin-bottom:10px; font-size:0.76rem; color:#1E3A8A;">
-            Your unique <strong>Student Enrollment ID (MC-STU-...)</strong> is generated automatically upon registration and saved permanently to your profile.
-          </div>
           <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap:10px;">
             <div class="form-group-center">
               <label class="form-label-clean" for="stuFullName">Full Name <span style="color:#EF4444;">*</span></label>
@@ -1162,9 +1129,6 @@
 
         <!-- Mentor Mandatory Fields -->
         <div id="mentorRegFields" style="display:none;">
-          <div style="background:#FFF9EB; border:1px solid #FCE6A4; border-radius:10px; padding:8px 12px; margin-bottom:10px; font-size:0.76rem; color:#92400E;">
-            Note: Your unique <strong>Mentor ID (MC-MNT-...)</strong> is automatically generated on registration. Mentor accounts require email verification and administrator approval.
-          </div>
           <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap:10px;">
             <div class="form-group-center">
               <label class="form-label-clean" for="menFullName">Full Name <span style="color:#EF4444;">*</span></label>
@@ -1232,9 +1196,7 @@
       </form>
 
       <!-- Trust Footer -->
-      <footer class="auth-security-footer stagger-item stagger-5">
-        <span class="auth-motto-cursive">Guide Students for Lifetime Success</span>
-      </footer>
+      <footer id="mcSharedFooter" class="footer mc-shared-footer"></footer>
 
     </main>
   </div>
@@ -1540,10 +1502,17 @@
         const res = await authPost(endpoint, { ...payload, termsAccepted: true, termsVersion: '2026.1', privacyVersion: '2026.1' });
         const data = await res.json();
         if (res.ok && data.success) {
-          pendingVerifyEmail = payload.email;
+          pendingVerifyEmail = data.email || payload.email;
+          const challenge = data.otpChallenge || {
+            email: pendingVerifyEmail,
+            maskedEmail: data.maskedEmail || pendingVerifyEmail,
+            resendCooldownSeconds: data.resendCooldownSeconds ?? 60,
+            resendAvailableAt: data.resendAvailableAt || new Date(Date.now() + 60000).toISOString(),
+            delivery: { email: data.email_delivery || {} }
+          };
           sessionStorage.setItem('mc_pending_verify_email', pendingVerifyEmail);
-          sessionStorage.setItem('mc_pending_verify_state', JSON.stringify(data.otpChallenge || {}));
-          renderVerifyChallengeState(data.otpChallenge || {}, data.user || {});
+          sessionStorage.setItem('mc_pending_verify_state', JSON.stringify(challenge));
+          renderVerifyChallengeState(challenge);
           switchAuthTab('verify');
           showAuthAlert('Registration pending email verification. Enter the 6-digit code sent to your email.', 'success');
         } else {
@@ -1589,9 +1558,21 @@
       return { text: 'Pending', bg: '#E2E8F0', color: '#334155' };
     }
 
+    function maskEmailClient(email) {
+      if (!email || !email.includes('@')) return email || '';
+      const [local, domain] = email.split('@');
+      if (local.length <= 2) return local[0] + '***@' + domain;
+      return local.slice(0, 2) + '***' + local.slice(-1) + '@' + domain;
+    }
+
     function renderVerifyChallengeState(challenge) {
+      challenge = challenge || {};
+      if (!pendingVerifyEmail) {
+        pendingVerifyEmail = challenge.email || sessionStorage.getItem('mc_pending_verify_email') || '';
+      }
       const mEmail = document.getElementById('verifyMaskedEmail');
-      if (mEmail && challenge.maskedEmail) mEmail.textContent = challenge.maskedEmail;
+      const displayEmail = challenge.maskedEmail || (pendingVerifyEmail ? maskEmailClient(pendingVerifyEmail) : '---');
+      if (mEmail) mEmail.textContent = displayEmail;
 
       const emailBadge = document.getElementById('verifyEmailDeliveryBadge');
       const eInfo = formatDeliveryStatus(challenge.delivery?.email?.status);
@@ -1603,26 +1584,51 @@
 
       const btnEmail = document.getElementById('btnVerifyEmailChannel');
       if (btnEmail) { btnEmail.disabled = false; btnEmail.textContent = 'Verify Email →'; }
-      startResendCooldown(60);
+
+      let remaining = 0;
+      if (challenge.resendAvailableAt) {
+        const availMs = Date.parse(challenge.resendAvailableAt);
+        if (!Number.isNaN(availMs)) {
+          remaining = Math.max(0, Math.ceil((availMs - Date.now()) / 1000));
+        }
+      } else if (typeof challenge.resendCooldownSeconds === 'number') {
+        remaining = Math.max(0, challenge.resendCooldownSeconds);
+      }
+
+      if (remaining > 0) {
+        startResendCooldown(remaining, challenge.resendAvailableAt);
+      } else {
+        if (resendCountdownTimer) clearInterval(resendCountdownTimer);
+        const btn = document.getElementById('btnResendSharedOtp');
+        if (btn) { btn.disabled = false; btn.textContent = 'Resend OTP'; }
+      }
     }
 
-    function startResendCooldown(seconds) {
+    function startResendCooldown(seconds, targetIso = null) {
       const btn = document.getElementById('btnResendSharedOtp');
       if (!btn) return;
       if (resendCountdownTimer) clearInterval(resendCountdownTimer);
-      let remaining = seconds;
-      btn.disabled = true;
-      btn.textContent = `Resend OTP (${remaining}s)`;
-      resendCountdownTimer = setInterval(() => {
-        remaining -= 1;
+      const targetMs = targetIso && !Number.isNaN(Date.parse(targetIso))
+        ? Date.parse(targetIso)
+        : (Date.now() + Math.max(0, seconds) * 1000);
+
+      const tick = () => {
+        const remaining = Math.max(0, Math.ceil((targetMs - Date.now()) / 1000));
         if (remaining <= 0) {
           clearInterval(resendCountdownTimer);
+          resendCountdownTimer = null;
           btn.disabled = false;
           btn.textContent = 'Resend OTP';
-        } else {
-          btn.textContent = `Resend OTP (${remaining}s)`;
+          return true;
         }
-      }, 1000);
+        btn.disabled = true;
+        btn.textContent = `Resend OTP (${remaining}s)`;
+        return false;
+      };
+
+      if (!tick()) {
+        resendCountdownTimer = setInterval(tick, 1000);
+      }
     }
 
     async function handleVerifyChannelOtp() {
@@ -1673,6 +1679,9 @@
 
     async function handleResendSharedOtp() {
       if (!pendingVerifyEmail) {
+        pendingVerifyEmail = sessionStorage.getItem('mc_pending_verify_email') || '';
+      }
+      if (!pendingVerifyEmail) {
         showAuthAlert('No email address queued for verification.', 'error');
         return;
       }
@@ -1680,10 +1689,19 @@
         const res = await authPost('/api/auth/resend-registration-otp', { email: pendingVerifyEmail });
         const data = await res.json();
         if (!res.ok || !data.success) {
+          if (res.status === 429 && typeof data.retryAfterSeconds === 'number') {
+            const avail = data.resendAvailableAt || new Date(Date.now() + data.retryAfterSeconds * 1000).toISOString();
+            const saved = JSON.parse(sessionStorage.getItem('mc_pending_verify_state') || '{}');
+            saved.resendAvailableAt = avail;
+            sessionStorage.setItem('mc_pending_verify_state', JSON.stringify(saved));
+            startResendCooldown(data.retryAfterSeconds, avail);
+          }
           showAuthAlert(data.error || 'Could not resend OTP.', 'error');
           return;
         }
-        renderVerifyChallengeState(data);
+        const challenge = data.otpChallenge || data;
+        sessionStorage.setItem('mc_pending_verify_state', JSON.stringify(challenge));
+        renderVerifyChallengeState(challenge);
         showAuthAlert('A new 6-digit verification code has been sent to your registered email address.', 'success');
       } catch (err) {
         showAuthAlert('Network error: ' + err.message, 'error');
@@ -1794,12 +1812,15 @@
 
       if (role === 'admin') {
         if (tabRegister) tabRegister.style.display = 'none';
-        if (authTabBar) authTabBar.style.gridTemplateColumns = '1fr';
+        if (authTabBar) authTabBar.style.display = 'none';
         if (regLink) regLink.style.display = 'none';
         switchAuthTab('password');
       } else {
         if (tabRegister) tabRegister.style.display = '';
-        if (authTabBar) authTabBar.style.gridTemplateColumns = 'repeat(2, 1fr)';
+        if (authTabBar) {
+          authTabBar.style.display = 'grid';
+          authTabBar.style.gridTemplateColumns = 'repeat(2, 1fr)';
+        }
         if (regLink) regLink.style.display = '';
         if (studentFields) studentFields.style.display = role === 'student' ? 'block' : 'none';
         if (mentorFields) mentorFields.style.display = role === 'senior' ? 'block' : 'none';
@@ -1839,78 +1860,6 @@
       }
 
       window.location.replace(defaultTarget);
-    }
-
-    async function loginWithGoogleAccount(email, password, e) {
-      if (e) createSparkleBurst(e);
-      const role = currentSelectedRole;
-      const profileData = getProfileData(role);
-      const cleanEmail = String(email || '').trim();
-
-      if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
-        alert('Please enter a valid Google email address.');
-        return;
-      }
-
-      try {
-        const res = await fetch('/api/auth/google', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            email: cleanEmail,
-            name: cleanEmail.split('@')[0],
-            password: password || undefined,
-            role,
-            profileData
-          })
-        });
-        const data = await res.json();
-        if (data.success) {
-          saveAuthAndRedirect(data);
-        } else {
-          alert(data.error || 'Google login failed');
-        }
-      } catch (err) {
-        alert('Network error: ' + err.message);
-      }
-    }
-
-    function handleGoogleEmailPasswordLogin(e) {
-      if (e) e.preventDefault();
-      const email = document.getElementById('googleEmail')?.value.trim();
-      const password = document.getElementById('googlePassword')?.value;
-      if (!email) {
-        alert('Please enter your Google email address.');
-        return;
-      }
-      if (!password) {
-        alert('Please enter your password.');
-        return;
-      }
-      loginWithGoogleAccount(email, password, e);
-    }
-
-    function handleContinueWithGoogle(e) {
-      if (e) createSparkleBurst(e);
-      const typedEmail = document.getElementById('googleEmail')?.value.trim();
-      if (typedEmail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(typedEmail)) {
-        loginWithGoogleAccount(typedEmail, '', e);
-        return;
-      }
-      const chosen = window.prompt('Continue with Google \u2014 Enter your Google profile email:', '');
-      if (chosen && chosen.trim()) {
-        const email = chosen.trim();
-        if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-          if (document.getElementById('googleEmail')) document.getElementById('googleEmail').value = email;
-          loginWithGoogleAccount(email, '', e);
-        } else {
-          alert('Please enter a valid Google email address.');
-        }
-      }
-    }
-
-    async function handleGoogleLogin() {
-      handleContinueWithGoogle();
     }
 
     // Initialize role selector & email verification/reset query params on load
@@ -2035,6 +1984,7 @@
     })();
   </script>
   <script src="/js/platform.js"></script>
+  <script src="/js/footer.js"></script>
 </body>
 
 </html>

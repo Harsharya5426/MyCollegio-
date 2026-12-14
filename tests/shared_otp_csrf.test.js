@@ -180,8 +180,8 @@ test('3. Mentor Temporary Registration: no mentor row before OTP, Mentor ID gene
     assert.equal(ver.status, 200);
     const verData = await ver.json();
     assert.equal(verData.activated, true);
-    assert.equal(verData.pendingApproval, false);
-    assert.equal(verData.redirectTo, '/home.html');
+    assert.equal(verData.pendingApproval, true);
+    assert.equal(verData.redirectTo, '/mentor-pending.html');
     assert.ok(verData.user.mentor_id.startsWith('MC-MNT-'));
 });
 

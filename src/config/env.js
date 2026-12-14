@@ -28,7 +28,7 @@ module.exports = {
     apiBaseUrl: process.env.API_BASE_URL || '/api',
     emailRedirectUrl: process.env.EMAIL_REDIRECT_URL || `${(process.env.FRONTEND_URL || process.env.APP_URL || 'http://localhost:3000').replace(/\/+$/, '')}/index.html`,
     authCallbackUrl: process.env.AUTH_CALLBACK_URL || `${(process.env.BACKEND_URL || process.env.APP_URL || 'http://localhost:3000').replace(/\/+$/, '')}/api/auth/google`,
-    sqlitePath: process.env.SQLITE_PATH || path.join(process.cwd(), 'mycollegio.db'),
+    sqlitePath: process.env.SQLITE_PATH || process.env.DB_PATH || path.join(process.cwd(), 'mycollegio.db'),
     storageDir: path.join(process.cwd(), 'storage', 'documents'),
     supabase: {
         url: String(process.env.SUPABASE_URL || '').trim().replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, ''),

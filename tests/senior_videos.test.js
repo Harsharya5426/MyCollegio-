@@ -2,15 +2,30 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('path');
 const fs = require('fs');
-const { signToken } = require('../src/middleware/auth');
-const { run, get, all, initDB } = require('../src/db/sqlite');
+const http = require('http');
 
-const BASE_URL = 'http://localhost:3000';
+const TEST_DB_PATH = path.join(__dirname, '..', 'test_senior_videos.db');
+try { fs.unlinkSync(TEST_DB_PATH); } catch (_) {}
+process.env.SQLITE_PATH = TEST_DB_PATH;
+process.env.NODE_ENV = 'test';
+delete process.env.DATABASE_URL;
+
+const { signToken } = require('../src/middleware/auth');
+const { run, get, all, initDB, getDb } = require('../src/db/sqlite');
+const { createApp } = require('../server');
+
+let BASE_URL = '';
+let server = null;
 
 test('Senior Experience Videos End-to-End Test Suite', async (t) => {
 
     await t.test('1. Database initialized and seeded with experience videos', async () => {
         await initDB();
+        const app = createApp();
+        server = http.createServer(app);
+        await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+        BASE_URL = `http://127.0.0.1:${server.address().port}`;
+
         const count = await get('SELECT COUNT(*) as count FROM senior_experience_videos');
         assert.ok(count.count >= 14, `Expected at least 14 seeded videos, found ${count.count}`);
     });
@@ -107,6 +122,13 @@ test('Senior Experience Videos End-to-End Test Suite', async (t) => {
     });
 
     await t.test('10. Senior can upload a new experience video', async () => {
+        const unauthRes = await fetch(`${BASE_URL}/api/senior-videos/upload`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ title: 'Unauthorized Video' })
+        });
+        assert.equal(unauthRes.status, 401);
+
         const seniorUser = await get("SELECT * FROM users WHERE role = 'senior' LIMIT 1");
         const token = signToken({ userId: seniorUser.id, role: 'senior' });
 
@@ -187,5 +209,14 @@ test('Senior Experience Videos End-to-End Test Suite', async (t) => {
         assert.equal(approveRes.status, 200);
         const approveData = await approveRes.json();
         assert.equal(approveData.video.status, 'approved');
+    });
+
+    t.after(async () => {
+        if (server) await new Promise((resolve) => server.close(resolve));
+        const db = getDb();
+        if (db && typeof db.close === 'function') {
+            await new Promise((resolve) => db.close(() => resolve()));
+        }
+        try { fs.unlinkSync(TEST_DB_PATH); } catch (_) {}
     });
 });

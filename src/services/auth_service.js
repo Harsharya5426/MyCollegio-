@@ -1188,7 +1188,7 @@ async function activatePendingRegistration(pending, meta = {}) {
                 `INSERT INTO users
                  (name, email, phone, mentor_id, password_hash, role, status, approval_status, email_verified,
                   terms_accepted, terms_version, privacy_version, terms_accepted_at, target_college, referral_code, profile_completion)
-                 VALUES (?, ?, ?, ?, ?, 'senior', 'active', 'approved', 1, 1, ?, ?, ?, ?, ?, 90)`,
+                 VALUES (?, ?, ?, ?, ?, 'senior', 'active', 'pending', 1, 1, ?, ?, ?, ?, ?, 90)`,
                 [
                     pending.full_name, pending.email, pending.mobile_number, cleanMentorId, pending.password_hash,
                     pending.terms_version, pending.privacy_version, pending.terms_accepted_at,
@@ -1199,7 +1199,7 @@ async function activatePendingRegistration(pending, meta = {}) {
             await run(
                 `INSERT INTO mentor_profiles
                  (user_id, full_name, email, mobile_number, employee_mentor_id, organization_name, department, area_of_expertise, years_of_experience, qualification, approval_status)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'approved')`,
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')`,
                 [
                     userId, pending.full_name, pending.email, pending.mobile_number, cleanMentorId,
                     extra.organizationName || '', extra.department || '', extra.areaOfExpertise || '',
@@ -1208,7 +1208,7 @@ async function activatePendingRegistration(pending, meta = {}) {
             );
             await run(
                 `INSERT OR IGNORE INTO seniors (user_id, mentor_code, name, email, phone, college_name, branch, year_of_study, bio, expertise, is_verified, status)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 'approved')`,
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 'pending')`,
                 [
                     userId, cleanMentorId, pending.full_name, pending.email, pending.mobile_number,
                     extra.organizationName || '', extra.department || '', extra.qualification || '',

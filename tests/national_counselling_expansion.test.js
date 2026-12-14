@@ -1,11 +1,22 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 const http = require('node:http');
-const { run, get, all, initDB } = require('../src/db/sqlite');
+
+const TEST_DB_PATH = path.join(__dirname, '..', 'test_national_counselling.db');
+try { fs.unlinkSync(TEST_DB_PATH); } catch (_) {}
+process.env.SQLITE_PATH = TEST_DB_PATH;
+process.env.NODE_ENV = 'test';
+delete process.env.DATABASE_URL;
+
+const { run, get, all, initDB, getDb } = require('../src/db/sqlite');
+const { createApp } = require('../server');
 const admissionService = require('../src/services/admission_counselling_service');
 const aiService = require('../src/services/ai_service');
 
-const BASE_URL = 'http://localhost:3000';
+let BASE_URL = '';
+let server = null;
 
 function fetchJson(path) {
     return new Promise((resolve, reject) => {
@@ -27,6 +38,10 @@ test('National & State-Level Admission & Counselling Data Integration Test Suite
 
     await t.test('1. Database Tables & Schema Validation', async () => {
         await initDB();
+        const app = createApp();
+        server = http.createServer(app);
+        await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+        BASE_URL = `http://127.0.0.1:${server.address().port}`;
         const tables = await all("SELECT name FROM sqlite_master WHERE type='table'");
         const tableNames = tables.map(t => t.name);
 
@@ -301,6 +316,15 @@ test('National & State-Level Admission & Counselling Data Integration Test Suite
         const guidance = await fetchJson('/api/admissions/guidance');
         assert.equal(guidance.status, 200);
         assert.equal(guidance.body.guidance.pipelineStages.length, 6);
+    });
+
+    t.after(async () => {
+        if (server) await new Promise((resolve) => server.close(resolve));
+        const db = getDb();
+        if (db && typeof db.close === 'function') {
+            await new Promise((resolve) => db.close(() => resolve()));
+        }
+        try { fs.unlinkSync(TEST_DB_PATH); } catch (_) {}
     });
 
 });

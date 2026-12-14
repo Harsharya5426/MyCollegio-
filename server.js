@@ -125,7 +125,7 @@ function createApp() {
                 get("SELECT COUNT(*) as count FROM cutoff_records WHERE status IS NULL OR status = 'published'"),
                 get("SELECT COUNT(*) as count FROM opportunities WHERE (is_active IS NULL OR is_active = 1) AND (registration_deadline IS NULL OR datetime(registration_deadline) > datetime('now'))"),
                 get('SELECT COUNT(*) as count FROM counselling_authorities'),
-                get("SELECT COUNT(*) as count FROM seniors WHERE verification_status = 'verified' OR verification_status IS NULL")
+                get("SELECT COUNT(*) as count FROM seniors WHERE (status IN ('active', 'approved', 'verified') OR status IS NULL)")
             ]);
             res.json({
                 success: true,
@@ -256,6 +256,16 @@ if (require.main === module) {
             server.on('error', (err) => {
                 console.error('[Server listen error]', err);
             });
+
+            const shutdown = (sig) => {
+                console.log(`[Shutdown] Received ${sig}, closing HTTP server...`);
+                server.close(() => {
+                    process.exit(0);
+                });
+                setTimeout(() => process.exit(0), 8000).unref();
+            };
+            process.on('SIGTERM', () => shutdown('SIGTERM'));
+            process.on('SIGINT', () => shutdown('SIGINT'));
         })
         .catch((err) => {
             console.error('Failed to initialize database:', err);

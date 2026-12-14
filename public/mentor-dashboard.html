@@ -299,7 +299,7 @@
         <!-- Quick Profile Indicator -->
         <div class="user-badge-meta"
           style="background: var(--pale-honey, #FFF3D1); padding: 8px 18px; border-radius: var(--radius-pill); border: 1.5px solid var(--pale-honey-border, #FCE6A4); box-shadow: 0 4px 14px var(--pale-honey-glow);">
-          <img src="/images/mentor_hero.jpg" alt="Mentor Profile" class="user-avatar-mini" id="dashUserAvatar">
+          <img src="" alt="Mentor Profile" class="user-avatar-mini mc-user-avatar" id="dashUserAvatar">
           <div>
             <div style="font-weight: 700; color: #082447;" id="dashUserName">Verified Mentor</div>
             <div style="font-size: 0.78rem; color: #0D3B70; font-weight: 600;" id="dashUserEmail">Active Mentor Session</div>
@@ -327,7 +327,7 @@
         style="background: linear-gradient(135deg, #FFFFFF 0%, #FFF9EB 100%); border: 1.5px solid #FCE6A4;">
         <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 20px;">
           <div style="display: flex; align-items: center; gap: 20px;">
-            <img src="/images/mentor_hero.jpg" alt="Mentor Profile" id="mentorBannerAvatar"
+            <img src="" alt="Mentor Profile" id="mentorBannerAvatar" class="mc-user-avatar"
               style="width: 80px; height: 80px; border-radius: 50%; border: 3px solid var(--primary); object-fit: cover; box-shadow: none !important; filter: none !important;">
             <div>
               <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
@@ -484,19 +484,7 @@
   </div>
 
   <!-- ========== FOOTER ========== -->
-  <footer class="footer">
-    <div class="container">
-      <div class="footer-bottom">
-        <div>&copy; 2026 MyCollegio. All rights reserved. Right College &bull; Real Guidance &bull; Brighter Future.</div>
-        <div class="footer-bottom-links">
-          <a href="/home.html">Home</a>
-          <a href="/counselling.html">Counselling</a>
-          <a href="mailto:support@mycollegio.in">support@mycollegio.in</a>
-        </div>
-      </div>
-      <div class="footer-dev-credit">Developed by TechnoCat Arya</div>
-    </div>
-  </footer>
+  <footer id="mcSharedFooter" class="footer mc-shared-footer"></footer>
 
   <script>
     function getStoredAuthUser() {
@@ -581,6 +569,18 @@
         if (!data.success || !data.user) return;
 
         localStorage.setItem('mc_user', JSON.stringify(data.user));
+        if (window.MyCollegioAvatar) {
+          const mentorCard = document.getElementById('mentorBannerAvatar')?.closest('.dash-grid-card');
+          if (mentorCard && !document.getElementById('mentorAvatarEditor')) {
+            const ed = document.createElement('div');
+            ed.id = 'mentorAvatarEditor';
+            ed.style.marginTop = '16px';
+            mentorCard.appendChild(ed);
+          }
+          window.MyCollegioAvatar.mountProfileAvatarEditor('mentorAvatarEditor', data.user, (u) => {
+            localStorage.setItem('mc_user', JSON.stringify(u));
+          });
+        }
         if (data.user.role !== 'senior') {
           window.location.replace('/student-dashboard');
           return;
@@ -770,6 +770,8 @@
     }
   </script>
   <script src="/js/platform.js"></script>
+  <script src="/js/avatar.js"></script>
+  <script src="/js/footer.js"></script>
 </body>
 
 </html>
